@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThreatLens dashboard mock-up</title>
+<meta name="description" content="Design mock-up of the ThreatLens dashboard (proposal section 8). Not working code. Sample data only.">
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    color-scheme: light;
+    --bg: #f4f4f2;
+    --surface: #fcfcfb;
+    --surface-2: #efeeea;
+    --border: #dcdbd6;
+    --text: #0b0b0b;
+    --text-2: #52514e;
+    --text-3: #7a7974;
+    --accent: #2a78d6;
+    --accent-ink: #ffffff;
+    /* severity = status colours; always paired with a word */
+    --sev-critical: #d03b3b;
+    --sev-high: #ec835a;
+    --sev-medium: #fab219;
+    --sev-low: #2a78d6;
+    --sev-unrated: #8d8c86;
+    --good: #0ca30c;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #33332f;
+      --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86; --accent: #3987e5;
+      --sev-low: #3987e5; --sev-unrated: #9a9992;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #33332f;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86; --accent: #3987e5;
+    --sev-low: #3987e5; --sev-unrated: #9a9992;
+    --shadow: none;
+  }
+
+  /* ---------- base ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  a { color: var(--accent); }
+  button, select, input { font: inherit; color: inherit; }
+  .muted { color: var(--text-2); }
+  .tiny { font-size: 12px; color: var(--text-3); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+  }
+
+  /* mock-up banner */
+  .banner {
+    background: #3a2f00; color: #ffe9a3; text-align: center; font-size: 12px; padding: 4px 16px;
+  }
+  :root[data-theme="dark"] .banner, :root:not([data-theme="light"]) .banner { background: #3a2f00; }
+
+  /* ---------- top bar ---------- */
+  .top {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+    padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .brand .logo { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); font-size: 13px; }
+  .search { display: flex; align-items: center; gap: 8px; max-width: 520px; width: 100%;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text-3); }
+  .search input { flex: 1; border: 0; background: transparent; outline: none; color: var(--text); }
+  .top-right { display: flex; align-items: center; gap: 10px; }
+  .counters { display: flex; gap: 8px; }
+  .counter { display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; min-width: 92px; }
+  .counter b { font-size: 18px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .counter span { font-size: 11px; color: var(--text-2); }
+  .counter .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .iconbtn { border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+
+  /* ---------- layout ---------- */
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 380px; gap: 0; flex: 1; min-height: 0; }
+  aside, main, .detail { min-height: 0; overflow: auto; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 14px 16px; }
+  main { padding: 14px 18px; }
+  .detail { background: var(--surface); border-left: 1px solid var(--border); padding: 16px 18px; }
+
+  /* ---------- filters ---------- */
+  .f-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .f-head h2 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+  .f-group { margin: 12px 0 14px; }
+  .f-group h3 { font-size: 12px; margin: 0 0 6px; color: var(--text-2); font-weight: 600; }
+  .f-group label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .f-group label .n { margin-left: auto; color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .f-group select, .f-group input[type=text] { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); }
+  .saved { display: flex; flex-wrap: wrap; gap: 6px; }
+  .saved .pill { cursor: pointer; }
+  .saved .pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  /* ---------- feed ---------- */
+  .feed-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .feed-head h1 { font-size: 15px; margin: 0; }
+  .sort { display: flex; align-items: center; gap: 6px; }
+  .sort select { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--shadow); cursor: pointer;
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+  }
+  .card:hover { border-color: var(--text-3); }
+  .card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .card .row1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card .title { grid-column: 1 / -1; font-size: 15px; font-weight: 600; margin: 2px 0; }
+  .card .title .cve { font-weight: 400; color: var(--text-3); font-size: 13px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .card .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .card .meta { text-align: right; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+  .sev { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; color: #fff; }
+  .sev::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .9; }
+  .sev-critical { background: var(--sev-critical); }
+  .sev-high { background: var(--sev-high); color: #1a1a19; } .sev-high::before { background: #1a1a19; }
+  .sev-medium { background: var(--sev-medium); color: #1a1a19; } .sev-medium::before { background: #1a1a19; }
+  .sev-low { background: var(--sev-low); }
+  .sev-unrated { background: var(--sev-unrated); }
+  .type { font-size: 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; font-weight: 600; }
+  .exploited { color: var(--sev-critical); font-weight: 700; font-size: 12px; }
+  .updated { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+
+  /* ---------- detail ---------- */
+  .detail h2 { font-size: 17px; margin: 6px 0 4px; }
+  .facts { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 13px; margin: 12px 0; }
+  .facts dt { color: var(--text-2); } .facts dd { margin: 0; }
+  .explain { border: 1px dashed var(--border); border-radius: var(--radius); padding: 12px; margin: 14px 0; background: var(--surface-2); }
+  .explain h3 { font-size: 12px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+  .explain h4 { font-size: 13px; margin: 10px 0 2px; }
+  .explain p { margin: 0; color: var(--text-2); }
+  .ask { display: flex; gap: 6px; margin-top: 8px; }
+  .ask input { flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+  .ask button { padding: 7px 12px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink); }
+  .sources li { margin: 4px 0; }
+  .stage { font-size: 11px; font-weight: 700; color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: middle; }
+
+  /* ---------- status footer ---------- */
+  footer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 6px 16px; border-top: 1px solid var(--border); background: var(--surface); font-size: 12px; color: var(--text-2); }
+  .st { display: inline-flex; align-items: center; gap: 5px; }
+  .st i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--good); }
+  .st.bad i { background: var(--sev-critical); }
+  .st.bad { color: var(--sev-critical); font-weight: 600; }
+
+  /* ---------- phone layout ---------- */
+  .only-mobile { display: none; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 230px minmax(0,1fr); } .detail { display: none; } .detail.open { display: block; position: fixed; inset: 0; z-index: 20; } }
+  @media (max-width: 720px) {
+    .top { grid-template-columns: 1fr auto; } .search { grid-column: 1 / -1; max-width: none; }
+    .counters { overflow-x: auto; } .counter { min-width: 84px; }
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; } aside.open { display: block; position: fixed; inset: 0; z-index: 20; }
+    .only-mobile { display: inline-flex; }
+    .card { grid-template-columns: 1fr; } .card .meta { text-align: left; }
+    main { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="banner">Design mock-up for approval · proposal §8 · all items below are <strong>sample data</strong>, not real records · not working code</div>
+
+<!-- ========== TOP BAR ========== -->
+<header class="top">
+  <div class="brand"><span class="logo">TL</span> ThreatLens</div>
+  <div class="search">🔍 <input placeholder="Search titles, CVE IDs, products…" aria-label="Search"></div>
+  <div class="top-right">
+    <div class="counters" title="Today · click a counter to apply that filter">
+      <div class="counter"><b>142</b><span>new today</span></div>
+      <div class="counter"><b><span class="dot" style="background:var(--sev-critical)"></span>9</b><span>critical</span></div>
+      <div class="counter"><b>4</b><span>exploited now</span></div>
+      <div class="counter"><b>2</b><span>breaches</span></div>
+    </div>
+    <button class="iconbtn only-mobile" onclick="document.querySelector('aside').classList.toggle('open')">Filters</button>
+    <button class="iconbtn" onclick="toggleTheme()" title="Light / dark">◐</button>
+    <button class="iconbtn" title="Settings">⚙</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ========== LEFT: FILTERS ========== -->
+  <aside>
+    <div class="f-head"><h2>Filters</h2><a href="#" class="tiny">Clear all</a> <button class="iconbtn only-mobile" onclick="this.closest('aside').classList.remove('open')">Close</button></div>
+
+    <div class="f-group">
+      <h3>Saved views</h3>
+      <div class="saved">
+        <span class="pill active">All</span><span class="pill">My servers</span><span class="pill">Breaches in my region</span><span class="pill">+ Save current</span>
+      </div>
+    </div>
+
+    <div class="f-group">
+      <h3>Type</h3>
+      <label><input type="checkbox" checked> Vulnerability <span class="n">98</span></label>
+      <label><input type="checkbox" checked> Exploited vulnerability <span class="n">4</span></label>
+      <label><input type="checkbox" checked> Patch / advisory <span class="n">21</span></label>
+      <label><input type="checkbox" checked> Attack <span class="n">7</span></label>
+      <label><input type="checkbox" checked> Breach <span class="n">2</span></label>
+      <label><input type="checkbox" checked> News <span class="n">10</span></label>
+    </div>
+
+    <div class="f-group">
+      <h3>Severity</h3>
+      <label><input type="checkbox"> <span class="swatch" style="background:var(--sev-critical)"></span> Critical <span class="n">9</span></label>
+      <label><input type="checkbox"> <span class="swatch" style="background:var(--sev-high)"></span> High <span class="n">31</span></label>
+      <label><input type="checkbox"> <span class="swatch" style="background:var(--sev-medium)"></span> Medium <span class="n">44</span></label>
+      <label><input type="checkbox"> <span class="swatch" style="background:var(--sev-low)"></span> Low <span class="n">12</span></label>
+      <label><input type="checkbox"> <span class="swatch" style="background:var(--sev-unrated)"></span> Unrated <span class="n">46</span></label>
+    </div>
+
+    <div class="f-group">
+      <h3>Exploitation</h3>
+      <label><input type="radio" name="ex" checked> Any</label>
+      <label><input type="radio" name="ex"> Exploited now</label>
+      <label><input type="radio" name="ex"> Likely to be exploited (EPSS ≥ 10 %)</label>
+      <label><input type="radio" name="ex"> Not known</label>
+    </div>
+
+    <div class="f-group">
+      <h3>Platform</h3>
+      <label><input type="checkbox"> Windows</label>
+      <label><input type="checkbox"> Linux</label>
+      <label><input type="checkbox"> macOS</label>
+      <label><input type="checkbox"> Android</label>
+      <label><input type="checkbox"> iOS</label>
+      <label><input type="checkbox"> Network devices</label>
+      <label><input type="checkbox"> Cloud</label>
+      <label><input type="checkbox"> Web applications</label>
+    </div>
+
+    <div class="f-group">
+      <h3>Product or vendor</h3>
+      <input type="text" placeholder="e.g. Windows Server, Cisco…">
+    </div>
+
+    <div class="f-group">
+      <h3>Category</h3>
+      <select><option>Any</option><option>Ransomware</option><option>Phishing</option><option>Data breach</option><option>Zero-day</option><option>Supply chain</option><option>Denial of service</option><option>Patch release</option></select>
+    </div>
+
+    <div class="f-group">
+      <h3>Country and sector</h3>
+      <select><option>Any country</option><option>Oman</option><option>United States</option><option>United Kingdom</option><option>Germany</option></select>
+      <div style="height:6px"></div>
+      <select><option>Any sector</option><option>Government</option><option>Health</option><option>Finance</option><option>Energy</option><option>Education</option></select>
+    </div>
+
+    <div class="f-group">
+      <h3>Time</h3>
+      <select><option>Last 24 hours</option><option selected>Last 7 days</option><option>Last 30 days</option><option>Custom range…</option></select>
+    </div>
+
+    <div class="f-group">
+      <h3>Source</h3>
+      <select><option>Any source</option><option>— Vulnerabilities —</option><option>CVE Program</option><option>NVD</option><option>— Exploitation —</option><option>CISA KEV</option><option>FIRST EPSS</option><option>— Patches —</option><option>Microsoft MSRC</option><option>Red Hat</option><option>— News —</option><option>BleepingComputer</option><option>The Hacker News</option></select>
+    </div>
+
+    <div class="f-group">
+      <label><input type="checkbox"> Watchlist only <span class="stage">Stage 2</span></label>
+    </div>
+  </aside>
+
+  <!-- ========== CENTRE: FEED ========== -->
+  <main>
+    <div class="feed-head">
+      <h1>Feed <span class="muted" style="font-weight:400">· 142 items · last 7 days</span></h1>
+      <div class="sort"><span class="tiny">Sort</span>
+        <select><option>Most relevant</option><option selected>Newest first</option><option>Highest severity</option><option>Most likely to be exploited</option><option>Most reported</option></select>
+      </div>
+    </div>
+
+    <article class="card selected" onclick="select(this)">
+      <div class="row1"><span class="sev sev-critical">Critical 9.8</span><span class="type">Exploited vulnerability</span><span class="exploited">● Exploited now</span><span class="pill updated">Updated · added to CISA KEV</span></div>
+      <div class="meta">2 h ago · 3 sources</div>
+      <div class="title">Remote code execution in a Windows print service <span class="cve">CVE-2026-00001</span></div>
+      <div class="tags"><span class="pill">Windows Server</span><span class="pill">Microsoft</span><span class="pill">Windows</span><span class="pill">EPSS 64 %</span></div>
+    </article>
+
+    <article class="card" onclick="select(this)">
+      <div class="row1"><span class="sev sev-high">High 8.1</span><span class="type">Patch / advisory</span></div>
+      <div class="meta">3 h ago · 1 source</div>
+      <div class="title">Red Hat releases kernel update fixing privilege escalation <span class="cve">CVE-2026-00002</span></div>
+      <div class="tags"><span class="pill">RHEL 9</span><span class="pill">Red Hat</span><span class="pill">Linux</span></div>
+    </article>
+
+    <article class="card" onclick="select(this)">
+      <div class="row1"><span class="sev sev-unrated">Unrated</span><span class="type">Breach</span><span class="pill">reported</span></div>
+      <div class="meta">5 h ago · 2 sources</div>
+      <div class="title">Regional hospital group reports patient data exposure after ransomware incident</div>
+      <div class="tags"><span class="pill">Ransomware</span><span class="pill">Data breach</span><span class="pill">Health</span><span class="pill">Germany</span></div>
+    </article>
+
+    <article class="card" onclick="select(this)">
+      <div class="row1"><span class="sev sev-medium">Medium 6.5</span><span class="type">Vulnerability</span><span class="pill updated">Updated · NVD score added</span></div>
+      <div class="meta">6 h ago · 2 sources</div>
+      <div class="title">Cross-site scripting in a popular web forum plugin <span class="cve">CVE-2026-00003</span></div>
+      <div class="tags"><span class="pill">Web applications</span><span class="pill">PHP</span><span class="pill">EPSS 3 %</span></div>
+    </article>
+
+    <article class="card" onclick="select(this)">
+      <div class="row1"><span class="sev sev-high">High 7.5</span><span class="type">Attack</span></div>
+      <div class="meta">9 h ago · 4 sources</div>
+      <div class="title">Phishing campaign abuses fake cloud-storage notifications to steal credentials</div>
+      <div class="tags"><span class="pill">Phishing</span><span class="pill">Cloud</span><span class="pill">Finance</span></div>
+    </article>
+
+    <article class="card" onclick="select(this)">
+      <div class="row1"><span class="sev sev-low">Low 3.3</span><span class="type">Vulnerability</span></div>
+      <div class="meta">12 h ago · 1 source</div>
+      <div class="title">Information disclosure in a network router's admin page <span class="cve">CVE-2026-00004</span></div>
+      <div class="tags"><span class="pill">Network devices</span><span class="pill">EPSS 1 %</span></div>
+    </article>
+
+    <article class="card" onclick="select(this)">
+      <div class="row1"><span class="sev sev-unrated">Unrated</span><span class="type">News</span></div>
+      <div class="meta">14 h ago · 1 source</div>
+      <div class="title">Security agency publishes guidance on hardening remote-access gateways</div>
+      <div class="tags"><span class="pill">Guidance</span><span class="pill">Government</span></div>
+    </article>
+
+    <p class="tiny" style="text-align:center;margin:14px 0">Loading older items when you scroll · older than 90 days loads one month at a time</p>
+  </main>
+
+  <!-- ========== RIGHT: DETAIL ========== -->
+  <section class="detail" id="detail">
+    <div class="row1" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="sev sev-critical">Critical 9.8</span><span class="type">Exploited vulnerability</span>
+      <button class="iconbtn only-mobile" style="margin-left:auto" onclick="document.getElementById('detail').classList.remove('open')">Close</button>
+    </div>
+    <h2>Remote code execution in a Windows print service</h2>
+    <div class="tiny">CVE-2026-00001 · first seen 15 Nov 2026 09:20 UTC · updated 2 h ago (added to CISA KEV)</div>
+
+    <dl class="facts">
+      <dt>Severity</dt><dd><b>Critical</b> · CVSS 9.8 · from vendor (CNA)</dd>
+      <dt>Exploited</dt><dd><span class="exploited">Yes</span> · CISA KEV since 15 Nov 2026 · EPSS 64 %</dd>
+      <dt>Products</dt><dd>Windows Server 2019, 2022, 2025</dd>
+      <dt>Vendor</dt><dd>Microsoft</dd>
+      <dt>Platform</dt><dd>Windows</dd>
+      <dt>Category</dt><dd>Remote code execution</dd>
+      <dt>Patch</dt><dd>Available · MSRC, November 2026 update</dd>
+      <dt>Due date</dt><dd>6 Dec 2026 (CISA)</dd>
+    </dl>
+
+    <div class="explain">
+      <h3>Plain-language explanation <span class="stage">Stage 4</span></h3>
+      <h4>What happened</h4><p>Two or three sentences in plain words. Generated once when the item arrives, saved, and labelled "AI-generated summary".</p>
+      <h4>How it works</h4><p>Step by step, at the level of understanding. Technique names link to a one-line definition.</p>
+      <h4>Who is affected</h4><p>Products, versions, organisations.</p>
+      <h4>What to do</h4><p>Update, change a setting, or nothing.</p>
+      <div class="ask"><input placeholder="Ask about this item, e.g. does this affect Windows Server 2019?"><button>Ask</button></div>
+      <div class="tiny" style="margin-top:6px">Stage 1 shows this panel without the explanation and question box.</div>
+    </div>
+
+    <h3 class="tiny" style="text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px">Sources (3)</h3>
+    <ul class="sources" style="padding-left:18px;margin:0">
+      <li><a href="#">CVE record · cve.org</a> <span class="tiny">15 Nov 09:20</span></li>
+      <li><a href="#">Microsoft Security Update Guide</a> <span class="tiny">15 Nov 10:05</span></li>
+      <li><a href="#">CISA Known Exploited Vulnerabilities</a> <span class="tiny">15 Nov 11:40</span></li>
+    </ul>
+
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="iconbtn">☆ Watch <span class="stage">S2</span></button>
+      <button class="iconbtn">Correct a tag <span class="stage">S3</span></button>
+      <button class="iconbtn">Share link</button>
+    </div>
+
+    <h3 class="tiny" style="text-transform:uppercase;letter-spacing:.04em;margin:18px 0 4px">Change history</h3>
+    <ul class="tiny" style="padding-left:18px;margin:0">
+      <li>11:40 · added to CISA KEV (exploited: no → yes)</li>
+      <li>10:05 · patch published by vendor</li>
+      <li>09:20 · first seen (CVE Program)</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ========== STATUS FOOTER (honest states) ========== -->
+<footer>
+  <span><b>Last updated</b> 15 Nov 2026 12:30 UTC (12 min ago)</span>
+  <span class="st"><i></i>CVE Program</span>
+  <span class="st"><i></i>NVD</span>
+  <span class="st"><i></i>CISA KEV</span>
+  <span class="st"><i></i>EPSS</span>
+  <span class="st"><i></i>MSRC</span>
+  <span class="st bad"><i></i>Red Hat · failed 3 runs · last OK 09:00 UTC</span>
+  <span class="st"><i></i>BleepingComputer</span>
+  <span class="st"><i></i>The Hacker News</span>
+  <span style="margin-left:auto"><a href="#">RSS</a> · <a href="#">JSON</a> · <a href="#">Status</a> · <a href="#">GitHub</a></span>
+</footer>
+
+<script>
+  // Mock-up interactions only: theme toggle and card selection. No data is loaded.
+  function toggleTheme() {
+    const r = document.documentElement;
+    const dark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    r.dataset.theme = dark ? 'light' : 'dark';
+  }
+  function select(card) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    if (innerWidth <= 1100) document.getElementById('detail').classList.add('open');
+  }
+</script>
+</body>
+</html>

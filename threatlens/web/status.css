@@ -1,0 +1,78 @@
+/* ThreatLens status page. Colour tokens live in style.css; levels are always paired with a word. */
+
+.status-page { max-width: 980px; width: 100%; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.status-page h2 { font-size: 15px; margin: 0 0 10px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+
+.verdict {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 14px 16px;
+  border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+  border-left: 6px solid var(--text-3);
+}
+.verdict b { font-size: 20px; }
+.verdict span { color: var(--text-2); }
+.verdict.lvl-ok { border-left-color: var(--ok); }
+.verdict.lvl-warn { border-left-color: var(--warn); }
+.verdict.lvl-bad { border-left-color: var(--bad); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 10px; }
+.tile {
+  display: flex; flex-direction: column; padding: 10px 12px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.tile b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 12px; color: var(--text-2); }
+
+/* min(…, 100%): with large text on a phone a 300px minimum would push the page sideways */
+.graphs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
+.graph { margin: 0; }
+.graph figcaption { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.graph svg { width: 100%; height: auto; display: block; }
+.graph .grid { stroke: var(--border); stroke-width: 1; }
+.graph .axis { fill: var(--text-3); font-size: 11px; }
+.graph .col { fill: var(--accent); }
+.graph .col-bad { fill: var(--bad); }
+.graph .col-none { fill: var(--surface-2); }
+.graph .slot-ok { fill: var(--ok); }
+.graph .slot-warn { fill: var(--warn); }
+.graph .slot-bad { fill: var(--bad); }
+.graph .slot-gap { fill: var(--text-3); opacity: .45; }
+.graph .ref { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.graph .ref-label { fill: var(--warn-text); font-size: 11px; font-weight: 600; }
+
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: grid; grid-template-columns: 70px 110px 1fr; gap: 10px; align-items: baseline; }
+.badge {
+  font-size: 12px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.lvl-ok .badge { color: var(--ok-text); }
+.lvl-warn .badge { color: var(--warn-text); }
+.lvl-bad .badge { color: var(--bad-text); }
+
+.table-wrap { overflow-x: auto; }
+table.sources { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sources th, .sources td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.sources th { color: var(--text-2); font-weight: 600; }
+.sources td.err { color: var(--text-2); word-break: break-word; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 8px; }
+tr.lvl-warn .dot { background: var(--warn); }
+tr.lvl-bad .dot { background: var(--bad); }
+
+.budget { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 220px 1fr 52px; gap: 10px; align-items: center; }
+.bar { height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.fill { height: 100%; background: var(--ok); }
+.lvl-warn .fill { background: var(--warn); }
+.lvl-bad .fill { background: var(--bad); }
+.bar-pct { text-align: right; font-variant-numeric: tabular-nums; }
+
+.consoles { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+footer { padding: 10px 16px; }
+
+@media (max-width: 640px) {
+  .checks li { grid-template-columns: 64px 1fr; }
+  .checks li > span:last-child { grid-column: 1 / -1; }
+  .bar-row { grid-template-columns: 1fr 52px; }
+  .bar-row .bar { grid-column: 1 / -1; grid-row: 2; }
+}

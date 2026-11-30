@@ -1,0 +1,121 @@
+<!doctype html><html><body><main>
+    <section class="top_section d-flex flex-column justify-content-center">
+        <h1 class="top_section--title text-center">Security Advisory 2026-022</h1>
+        <ul class="top_section--breadcrumb d-flex flex-row justify-content-center mt-20">
+            <li><a class="a-norm" href="/">Home</a></li>
+            <li><a class="a-norm" href="/publications/security-advisories/">Security Advisories</a></li>
+        </ul>
+    </section>
+
+    <section class="news py-30 publication">
+        <article class="container d-flex flex-column">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center">
+                <div class="d-flex flex-row flex-wrap">
+                    <span class="mr-5 text-grey">Release Date:</span>
+                    <time class="text-grey">18-11-2026 17:30:42</time>
+                </div>
+                <aside
+                    class="mt-30-sm mt-40-lg align-self-center align-self-sm-end mt-20 mt-sm-0">
+                    <div class="font-amender">
+                        <a data-font-amender-class="font-amender-small">A</a>
+                        <a data-font-amender-class="font-amender-normal" class="font-amender-selected">A</a>
+                        <a data-font-amender-class="font-amender-medium">A</a>
+                        <a data-font-amender-class="font-amender-big">A</a>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-30">
+                <h2 class="publication--title">Critical vulnerabilities in Nginx</h2>
+
+                
+                <div class="align-self-center mt-20 mt-sm-0 ml-0 ml-sm-20 btn-dropdown">
+                    <div class="btn btn-lg">Download</div>
+                    <ul>
+                        
+                        <li class="publication--download">
+                            <a href="/publications/security-advisories/2026-022/pdf"
+                               class="d-flex align-items-center a-norm"
+                               download="CERT-EU-SA2026-022.pdf">
+                                <div class="share-icon-download-grey share-xs"></div>
+                                <div class="ml-5">Download PDF</div>
+                            </a>
+                            <div class="d-flex flex-wrap justify-content-between">
+                                <div class="share-icon-copy-grey mt-10 publication--download--checksum"
+                                     data-value="(checksum removed)">MD5
+                                </div>
+                                <div class="share-icon-copy-grey mt-10 publication--download--checksum"
+                                     data-value="(checksum removed)">SHA-1
+                                </div>
+                                <div class="share-icon-copy-grey mt-10 publication--download--checksum"
+                                     data-value="(checksum removed)">SHA-256
+                                </div>
+                                <div class="share-icon-copy-grey mt-10 publication--download--checksum"
+                                     data-value="(checksum removed)">SHA-512
+                                </div>
+                            </div>
+                        </li>
+                        
+                        
+                        <li class="publication--download">
+                            <a href="/publications/security-advisories/2026-022/markdown"
+                               target="_blank"
+                               class="d-flex align-items-center a-norm">
+                                <div class="share-icon-download-grey share-xs"></div>
+                                <div class="ml-5">Download MARKDOWN</div>
+                            </a>
+                        </li>
+                        
+                        <li class="publication--download">
+                            <a href="/publications/security-advisories/2026-022/json"
+                               target="_blank"
+                               class="d-flex align-items-center a-norm">
+                                <div class="share-icon-download-grey share-xs"></div>
+                                <div class="ml-5">Download JSON</div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+            </div>
+
+            <div class="mt-sm-30 publication--body font-amender-apply">
+                
+                <p><em>History:</em></p><ul><li><em>18/11/2026 --- v1.0 -- Initial publication</em></li></ul><h2 id="summary">Summary</h2><p>On 18 November 2026, F5 published an advisory addressing five vulnerabilities in NGINX that allow an unauthenticated remote attacker to execute code with the privileges of the NGINX worker process [1, 2]. </p><p>While researchers managed to successfully demonstrate the use of CVE-2026-123007 [1], no exploitation in the wild has been reported yet.</p><p>It is recommended to swiftly update NGINX as soon as possible, prioritising internet facing appliances. </p><h2 id="technical-details">Technical Details</h2><p>The vulnerability <strong>CVE-2026-123007</strong>, with a CVSS score of 8.1, is an integer overflow in HTTP/2 flow control which causes an out-of-bounds write on the heap. The only precondition is HTTP/2 enabled on a listening port.</p><p>The vulnerability <strong>CVE-2026-123633</strong>, with a CVSS score of 8.1, is a use-after-free flaw occurring when connection draining closes an active HTTP/2 connection while NGINX connects to an upstream server. HTTP/2 should be enabled and requests should be forwarded to an upstream server.</p><p>The vulnerability <strong>CVE-2026-121810</strong>, with a CVSS score of 8.1, is a use-after-free flaw occurring when a QUIC connection is drained during stream creation and upstream connection. HTTP/3 should be enabled and requests should be forwarded to an upstream server.</p><p>The vulnerability <strong>CVE-2026-123634</strong>, with a CVSS score of 8.1, is a use-after-free flaw occurring in the processing of the DNS resolver waiting list. a <code>resolver</code> must be set, a <code>proxy_pass</code> destination built from request data, and <code>mirror</code> with <code>mirror_request_body off</code> should be configured.</p><p>The vulnerability <strong>CVE-2026-113425</strong>, with a CVSS score of 8.1, is a use-after-free occurring when the client closes the connection during the <code>auth_http</code> authentication lookup. A mail proxy must be configured with <code>proxy on</code> and <code>auth_http</code>.</p><p>All five vulnerabilities can lead to unauthenticated code execution with the privileges of the NGINX worker process [1]. </p><h2 id="affected-products">Affected Products</h2><p>The following products and versions are affected by one or more of the above vulnerabilities:</p><ul><li>NGINX Open Source (mainline) from version 1.9.5 to 1.31.8 (range depends on the vulnerability, see Technical Details) [1]. Refer to the vendor advisory for the information on fixed versions [2].</li><li>NGINX Open Source (stable) versions 1.30.x, including the current stable version 1.30.6 [1, 3]. Refer to the vendor advisory for the information on fixed versions [2].</li><li>NGINX Plus from version 37.0.0 to 37.0.7.1, and 37.1.0 to 37.2.0.1. The versions R34, R35 and R36 are also affected [2]. Refer to the vendor advisory for the information on fixed versions [2].</li></ul><h2 id="recommendations">Recommendations</h2><p>CERT-EU recommends updating vulnerable instance as soon as possible, prioritising internet-facing devices.</p><h3 id="compromise-assessment">Compromise assessment</h3><p>It is possible to monitor for crashes of the Nginx worker (<code>worker process … exited on signal</code> in the error log). However, this is not a high-fidelity indicator of successful remote code execution but rather an indication of exploitation attempts. Further checks in the process creation logs are necessary.</p><h3 id="mitigation">Mitigation</h3><p>When updating is not immediately possible, disabling HTTP/2 on exposed listeners (by removing the <code>http2</code> from the <code>listen</code> directives, or set <code>http2 off;</code>) mitigates the vulnerabilities CVE-2026-123007 and CVE-2026-123633 [1].</p><h2 id="references">References</h2><p>[1] <a rel="noopener" target="_blank" href="https://xint.io/blog/nginx2root-remote-code-execution">https://xint.io/blog/nginx2root-remote-code-execution</a></p><p>[2] <a rel="noopener" target="_blank" href="https://my.f5.com/manage/s/article/K000164058">https://my.f5.com/manage/s/article/K000164058</a></p><p>[3] <a rel="noopener" target="_blank" href="https://nginx.org/en/security_advisories.html">https://nginx.org/en/security_advisories.html</a></p>
+                
+            </div>
+
+            <div class="mt-40">
+                <div class="share-title">Share this publication</div>
+                <ul class="mt-15 d-flex flex-row justify-content-between publication--share">
+                    <li>
+                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/"
+                           target="_blank" class="share-md share-icon-linkedin-blue_dark"></a>
+                    </li>
+                    <li>
+                        <a href="https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-022/"
+                           target="_blank" class="share-md share-icon-fb-blue_dark"></a>
+                    </li>
+                    <li>
+                        <a href="mailto:?subject=Critical vulnerabilities in Nginx&body=Hi,%0D%0DI thought the following article might be of interest to you:%0Dhttps://cert.europa.eu/publications/security-advisories/2026-022/%0D%0DCheers."
+                           target="_blank" class="share-md share-icon-email-blue_dark"></a>
+                    </li>
+                </ul>
+            </div>
+        </article>
+    </section>
+
+        <section class="accept_cookies">
+        <div class="accept_cookies--modal d-flex flex-column">
+        <h2>We got cookies</h2>
+            <p class="mt-30">
+                We only use cookies that are necessary for the technical functioning of our website. Find out more on
+                <a class="a-norm" href="/cookies-policy">here</a>.
+            </p>
+            <div class="align-self-end mt-auto">
+                <button class="btn accept_cookies--modal--btn--accept">OK</button>
+            </div>
+        </div>
+    </section>
+        <section class="hidden" data-certeu-scrollTop=""></section>
+</main></body></html>

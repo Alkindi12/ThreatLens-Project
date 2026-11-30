@@ -1,0 +1,102 @@
+# Weekly summary email (2026-11-27, Stage 5).
+# - Every Friday 13:00 UTC: the 7 days before, from the published feed files
+#   (site-data release). No database login, nothing written anywhere but the email.
+# - Sent only when something interesting happened (threatlens.weekly); otherwise no email.
+# - OFF until the repository variable DIGEST_ENABLED is "true". Needs the secrets SMTP_USER,
+#   SMTP_PASSWORD (an app password, never the account password) and DIGEST_TO; variables
+#   SMTP_HOST (default smtp.gmail.com), SMTP_PORT (465 or 587, default 465), DIGEST_FROM
+#   (default: SMTP_USER). docs/digest.md.
+# - Started by the Cloudflare Worker (mode=send); the schedule is a spare. A send run is
+#   skipped when a successful send run happened in the last 5 days, so it never sends twice.
+# - Run by hand: mode dry-run (prints subject and text, no address), test (a short test email)
+#   or send.
+name: digest
+run-name: digest ${{ inputs.mode || 'send' }}
+
+on:
+  schedule:
+    - cron: "0 13 * * 5"                    # GitHub: 5 = Friday (Cloudflare uses FRI)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run prints the email; test sends a test email; send sends the summary"
+        type: choice
+        options: [dry-run, test, send]
+        default: dry-run
+
+permissions:
+  contents: read
+  actions: read                                # the once-a-week check lists this workflow's runs
+
+concurrency:
+  group: digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    if: vars.DIGEST_ENABLED == 'true'
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    env:
+      MODE: ${{ inputs.mode || 'send' }}
+    steps:
+      - name: Once a week
+        id: once
+        if: env.MODE == 'send'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow digest.yml --status success -L 30 \
+                --json databaseId,createdAt,displayTitle \
+                --jq "[.[] | select(.databaseId != $RUN_ID) | select(.displayTitle == \"digest send\")
+                       | select((now - (.createdAt | fromdateiso8601)) < 5 * 86400)] | length")
+          if [ "$n" != "0" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "A summary run already succeeded in the last 5 days: skipped."; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.once.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+      - name: Install
+        if: steps.once.outputs.skip != 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes -r requirements/run.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Feed files
+        if: steps.once.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/data
+          gh release download site-data --repo "$GITHUB_REPOSITORY" --pattern site-data.tar.gz --dir "$RUNNER_TEMP"
+          tar --no-same-owner --no-same-permissions -xzf "$RUNNER_TEMP/site-data.tar.gz" -C site/data
+          if find site/data -type l | grep -q .; then echo "site-data archive holds a symlink; refused" >&2; exit 1; fi
+      - name: Update run history
+        if: steps.once.outputs.skip != 'true'
+        continue-on-error: true                    # the summary still goes out without it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh run list --repo "$GITHUB_REPOSITORY" --workflow update.yml --status completed -L 1000 \
+            --created ">=$since" --json conclusion \
+            --jq '{total: length, failed: ([.[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")] | length)}' \
+            > site/data/update-runs.json
+          cat site/data/update-runs.json
+      - name: Weekly summary
+        if: steps.once.outputs.skip != 'true'
+        env:
+          THREATLENS_SMTP_HOST: ${{ vars.SMTP_HOST || 'smtp.gmail.com' }}
+          THREATLENS_SMTP_PORT: ${{ vars.SMTP_PORT || '465' }}
+          THREATLENS_SMTP_USER: ${{ secrets.SMTP_USER }}
+          THREATLENS_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          THREATLENS_DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          THREATLENS_DIGEST_FROM: ${{ vars.DIGEST_FROM }}
+          THREATLENS_SITE_URL: ${{ vars.THREATLENS_SITE_URL }}
+        run: |
+          case "$MODE" in
+            dry-run) python -m threatlens.digest --from-env --data site/data --dry-run | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            test)    python -m threatlens.digest --from-env --data site/data --test ;;
+            send)    python -m threatlens.digest --from-env --data site/data | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            *)       echo "unknown mode" >&2; exit 2 ;;
+          esac

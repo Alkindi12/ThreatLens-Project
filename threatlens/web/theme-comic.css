@@ -1,0 +1,144 @@
+/* ThreatLens "Comic" theme: a modern comic-book newspaper.
+   Applies only when <html data-theme="comic"> (Display menu). Colours are tokens in style.css,
+   checked for contrast like every theme. The comic look sits on frames, labels and headlines;
+   reading text keeps a plain font. No outside fonts (the page loads nothing from outside):
+   heavy fonts already on the device are used, with a bold fallback. */
+
+:root[data-theme="comic"] {
+  /* Poster faces if the device has one; otherwise a heavy condensed font that ships with it:
+     Impact (Windows, macOS), Roboto Condensed (Android), Liberation Sans Narrow / DejaVu Sans
+     Condensed (Linux). Always bold, so every fallback still reads as a headline. */
+  --comic-display: "Bangers", "Luckiest Guy", Impact, Haettenschweiler, "Anton", "Oswald", "Roboto Condensed",
+    "Arial Narrow", "Liberation Sans Narrow", "DejaVu Sans Condensed", "Arial Black", sans-serif;
+}
+
+/* Paper with a light halftone dot screen. Cards are solid white, so text never sits on dots. */
+:root[data-theme="comic"] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(20, 20, 20, .09) 1.2px, transparent 1.7px);
+  background-size: 9px 9px;
+}
+
+/* Headlines, labels and buttons in a poster face. */
+:root[data-theme="comic"] .brand,
+:root[data-theme="comic"] .tabs a,
+:root[data-theme="comic"] .display-btn,
+:root[data-theme="comic"] h1,
+:root[data-theme="comic"] h2,
+:root[data-theme="comic"] h3,
+:root[data-theme="comic"] .type,
+:root[data-theme="comic"] .counter span,
+:root[data-theme="comic"] .tile span,
+:root[data-theme="comic"] .graph figcaption,
+:root[data-theme="comic"] .verdict b,
+:root[data-theme="comic"] .display-panel legend,
+:root[data-theme="comic"] .more,
+:root[data-theme="comic"] .close {
+  font-family: var(--comic-display);
+  font-weight: 800;
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* Masthead: yellow banner with a heavy ink rule. */
+:root[data-theme="comic"] header.top {
+  background: var(--comic-yellow);
+  border-bottom: 4px solid var(--border);
+}
+:root[data-theme="comic"] .brand { font-size: 22px; font-weight: 800; }
+:root[data-theme="comic"] .brand .logo {
+  background: var(--sev-critical); color: #fff; border: 3px solid var(--border); border-radius: 50%;   /* 5.9:1 with white; --comic-red was 4.2 */
+  width: 34px; height: 34px; transform: rotate(-8deg); box-shadow: 2px 2px 0 var(--border);
+}
+:root[data-theme="comic"] .tabs a { color: var(--text); font-size: 15px; }
+:root[data-theme="comic"] .tabs a[aria-current="page"],
+:root[data-theme="comic"] .display-btn,
+:root[data-theme="comic"] .counter {
+  background: #fff; border: 3px solid var(--border); box-shadow: 3px 3px 0 var(--border); border-radius: 6px;
+}
+:root[data-theme="comic"] .counter b { font-family: var(--comic-display); font-size: 22px; font-weight: 800; font-stretch: condensed; }
+
+/* Panels: thick ink frame and a hard offset shadow. */
+:root[data-theme="comic"] .card,
+:root[data-theme="comic"] .panel,
+:root[data-theme="comic"] .tile,
+:root[data-theme="comic"] .verdict,
+:root[data-theme="comic"] .notice,
+:root[data-theme="comic"] .display-panel {
+  border: 3px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background-color: var(--surface);
+}
+:root[data-theme="comic"] .card { margin-bottom: 14px; }
+:root[data-theme="comic"] .card:hover,
+:root[data-theme="comic"] .card:focus-visible {
+  border-color: var(--border); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--border);
+}
+:root[data-theme="comic"] .card.selected {
+  border-color: var(--border); box-shadow: 6px 6px 0 var(--comic-blue);
+}
+:root[data-theme="comic"] .card .title { font-size: 16px; font-weight: 700; }
+:root[data-theme="comic"] .detail {
+  background: var(--surface); border-left: 4px solid var(--border);
+}
+:root[data-theme="comic"] .detail h2 { font-family: var(--comic-display); font-weight: 800; font-size: 24px; line-height: 1.15; }
+
+/* Severity as stickers. */
+:root[data-theme="comic"] .sev {
+  border: 2px solid var(--border); border-radius: 4px; box-shadow: 2px 2px 0 var(--border);
+  font-family: var(--comic-display); font-weight: 800; font-size: 13px; letter-spacing: .05em; text-transform: uppercase;
+}
+:root[data-theme="comic"] .pill { border: 2px solid var(--border); background: #fff; color: var(--text); }
+:root[data-theme="comic"] .updated { background: var(--surface-2); color: var(--text); border: 2px solid var(--border); }
+
+/* "Exploited" as a red stamp. */
+:root[data-theme="comic"] .exploited {
+  display: inline-block; background: var(--sev-critical); color: #fff; padding: 2px 8px;
+  border: 2px solid var(--border); transform: rotate(-4deg); box-shadow: 2px 2px 0 var(--border);
+  font-family: var(--comic-display); font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* Status page. */
+:root[data-theme="comic"] .verdict { border-left-width: 12px; }
+:root[data-theme="comic"] .verdict b { font-size: 28px; font-weight: 800; }
+:root[data-theme="comic"] .verdict.lvl-ok { background: #e9fbe9; }
+:root[data-theme="comic"] .verdict.lvl-warn { background: #fff4cc; }
+:root[data-theme="comic"] .verdict.lvl-bad { background: #ffe3e3; }
+:root[data-theme="comic"] .tile b { font-family: var(--comic-display); font-weight: 800; font-stretch: condensed; font-size: 24px; }
+:root[data-theme="comic"] .tile:nth-child(6n+1) { background: #fff; }
+:root[data-theme="comic"] .tile:nth-child(6n+2) { background: #fff7d1; }
+:root[data-theme="comic"] .tile:nth-child(6n+3) { background: #e3f6f9; }
+:root[data-theme="comic"] .tile:nth-child(6n+4) { background: #ffeaea; }
+:root[data-theme="comic"] .tile:nth-child(6n+5) { background: #eaf0ff; }
+:root[data-theme="comic"] .tile:nth-child(6n) { background: #effbe9; }
+:root[data-theme="comic"] .badge {
+  border-width: 2px; border-color: var(--border); background: #fff; box-shadow: 2px 2px 0 var(--border);
+  font-family: var(--comic-display); font-weight: 800; letter-spacing: .05em;
+}
+:root[data-theme="comic"] .graph .col,
+:root[data-theme="comic"] .graph .slot-ok,
+:root[data-theme="comic"] .graph .slot-warn,
+:root[data-theme="comic"] .graph .slot-bad { stroke: var(--border); stroke-width: 1.5; }
+:root[data-theme="comic"] .graph .col { fill: var(--comic-blue); }
+/* status colours win over the comic blue: the hourly strip and red days keep their meaning */
+:root[data-theme="comic"] .graph .col-bad,
+:root[data-theme="comic"] .graph .slot-bad { fill: var(--bad); }
+:root[data-theme="comic"] .graph .slot-ok { fill: var(--ok); }
+:root[data-theme="comic"] .graph .slot-warn { fill: var(--warn); }
+:root[data-theme="comic"] .graph .slot-gap { fill: #b9b9b9; opacity: 1; }
+:root[data-theme="comic"] .bar { border: 2px solid var(--border); height: 14px; }
+:root[data-theme="comic"] table.sources th { font-family: var(--comic-display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+:root[data-theme="comic"] .sources th,
+:root[data-theme="comic"] .sources td { border-bottom: 2px solid var(--border); }
+:root[data-theme="comic"] .dot { border: 1.5px solid var(--border); width: 10px; height: 10px; }
+
+/* Footer as the newspaper's bottom strip. */
+:root[data-theme="comic"] footer { background: var(--comic-yellow); border-top: 4px solid var(--border); color: var(--text); }
+:root[data-theme="comic"] footer .credits { color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="comic"] .card:hover,
+  :root[data-theme="comic"] .card:focus-visible { transform: none; }
+}

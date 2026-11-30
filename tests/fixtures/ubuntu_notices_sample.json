@@ -1,0 +1,91 @@
+{
+ "offset": 0,
+ "limit": 20,
+ "total_results": 11757,
+ "notices": [
+  {
+   "id": "USN-9192-1",
+   "title": "Linux kernel (NVIDIA) vulnerabilities",
+   "published": "2026-11-24T08:42:57.013112",
+   "type": "USN",
+   "is_hidden": false,
+   "cves_ids": [
+    "CVE-2026-89996",
+    "CVE-2026-68336",
+    "CVE-2026-72240",
+    "CVE-2026-90353",
+    "CVE-2026-72483"
+   ]
+  },
+  {
+   "id": "USN-9191-1",
+   "title": "Linux kernel (Azure) vulnerabilities",
+   "published": "2026-11-24T08:42:14.132999",
+   "type": "USN",
+   "is_hidden": false,
+   "cves_ids": [
+    "CVE-2026-90182",
+    "CVE-2026-72488",
+    "CVE-2026-99134",
+    "CVE-2026-98032",
+    "CVE-2026-100074"
+   ]
+  },
+  {
+   "id": "USN-9190-1",
+   "title": "Linux kernel vulnerabilities",
+   "published": "2026-11-24T08:41:13.541175",
+   "type": "USN",
+   "is_hidden": false,
+   "cves_ids": [
+    "CVE-2026-99221",
+    "CVE-2026-99158",
+    "CVE-2026-99181",
+    "CVE-2026-99112",
+    "CVE-2026-99103"
+   ]
+  },
+  {
+   "id": "USN-9173-3",
+   "title": "Linux kernel (NVIDIA) vulnerabilities",
+   "published": "2026-11-24T08:41:02.954600",
+   "type": "USN",
+   "is_hidden": false,
+   "cves_ids": [
+    "CVE-2026-90106",
+    "CVE-2026-99221",
+    "CVE-2026-90324",
+    "CVE-2026-90301",
+    "CVE-2026-68081"
+   ]
+  },
+  {
+   "id": "USN-9174-2",
+   "title": "Linux kernel (Low Latency NVIDIA) vulnerabilities",
+   "published": "2026-11-24T08:40:59.263525",
+   "type": "USN",
+   "is_hidden": false,
+   "cves_ids": [
+    "CVE-2026-90106",
+    "CVE-2026-90324",
+    "CVE-2026-90301",
+    "CVE-2026-68081",
+    "CVE-2024-57857"
+   ]
+  },
+  {
+   "id": "USN-9167-3",
+   "title": "Linux kernel vulnerabilities",
+   "published": "2026-11-24T08:40:58.847003",
+   "type": "USN",
+   "is_hidden": false,
+   "cves_ids": [
+    "CVE-2026-99221",
+    "CVE-2026-98761",
+    "CVE-2026-98805",
+    "CVE-2026-99226",
+    "CVE-2026-89870"
+   ]
+  }
+ ]
+}

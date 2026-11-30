@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xml:base="https://www.cisa.gov/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>CISA Cybersecurity Advisories</title>
+    <link>https://www.cisa.gov/</link>
+    <description></description>
+    <language>en</language>
+    
+    <item>
+  <title>#StopRansomware: SafePay Ransomware</title>
+  <link>https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-293a</link>
+  <description>&lt;h2&gt;&lt;strong&gt;Advisory at a Glance&lt;/strong&gt;&lt;/h2&gt;
+&lt;table&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;th&gt;Title&lt;/th&gt;
+&lt;td&gt;#StopRansomware: SafePay Ransomware&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;Original Publication&amp;nbsp;&lt;/th&gt;
+&lt;td&gt;October 20, 2026&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;Executive Summary&lt;/th&gt;
+&lt;td&gt;
+&lt;p&gt;This advisory details recent activity by the SafePay ransomware group. SafePay actors have been highly active since August 2024, targeting businesses and critical infrastructure across North America, South America, Europe, and Australia. SafePay actors typically gain access to networks by stealing or guessing passwords, exploiting vulnerabilities in security systems, and using phishing tactics.&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;Once inside the network, SafePay actors establish control by creating new accounts or taking over existing ones. They then use legitimate system tools to move through the network, identify valuable files, and disable security protections to avoid detection. Next, they encrypt the victim’s files, making them inaccessible, and leave a ransom note demanding payment in cryptocurrency. This advisory urges organizations to follow recommended security measures to reduce the risk and impact of SafePay ransomware attacks.&lt;/p&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;Affected Products&lt;/th&gt;
+&lt;td&gt;
+&lt;ul type=&quot;square&quot;&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2020-3259&quot; target=&quot;_blank&quot;&gt;CVE-2020-3259&lt;/a&gt; [&lt;a href=&quot;https://cwe.mitre.org/data/definitions/200.html&quot; target=&quot;_blank&quot;&gt;Common Weakness Enumeration (CWE)-200: Exposure of Sensitive Information to an Unauthorized Actor&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2023-20269&quot; target=&quot;_blank&quot;&gt;CVE-2023-20269&lt;/a&gt; [&lt;a href=&quot;https://cwe.mitre.org/data/definitions/288.html&quot; target=&quot;_blank&quot;&gt;CWE-288: Authentication Bypass Using an Alternate Path or Channel&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2023-27532&quot; target=&quot;_blank&quot;&gt;CVE-2023-27532&lt;/a&gt; [&lt;a href=&quot;https://cwe.mitre.org/data/definitions/306.html&quot;&gt;CWE-306: Missing Authentication for Critical Function&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2024-40711&quot; target=&quot;_blank&quot;&gt;CVE-2024-40711&lt;/a&gt; [&lt;a href=&quot;https://cwe.mitre.org/data/definitions/502&quot; target=&quot;_blank&quot;&gt;CWE-502: Deserialization of Untrusted Data&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2024-40766&quot; target=&quot;_blank&quot;&gt;CVE-2024-40766&lt;/a&gt; [&lt;a href=&quot;https://cwe.mitre.org/data/definitions/284.html&quot; target=&quot;_blank&quot;&gt;CWE-284: Improper Access Control&lt;/a</description>
+  <pubDate>Mon, 19 Oct 2026 15:18:07 EDT</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25648</guid>
+    </item><item>
+  <title>Chinese Government-linked Cyber Threat Actors Combine Automated and Hands-on Hacking Tools to Steal Sensitive Data </title>
+  <link>https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-281a</link>
+  <description>&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;h2&gt;&lt;strong&gt;Advisory at a Glance&amp;nbsp;&lt;/strong&gt;&lt;/h2&gt;
+&lt;table dir=&quot;ltr&quot;&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;th&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Title&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/th&gt;
+&lt;td&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;Chinese Government-linked Cyber Threat Actors Combine Automated and Hands-on Hacking Tools to Steal Sensitive Data&amp;nbsp;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Original Publication&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/th&gt;
+&lt;td&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;&lt;strong&gt;October 8, 2026&lt;/strong&gt;&amp;nbsp;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Executive Summary&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/th&gt;
+&lt;td&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;Chinese government-linked cyber threat actors, enabled by the Integrity Technology Group, are combining automated scanning tools, large-scale botnets, and hands-on exploitation techniques to target and steal sensitive data from organizations worldwide, including US critical infrastructure sectors. These actors exploit vulnerabilities by using scanning tools, cross-site scripting attacks, and password spraying on Microsoft Exchange servers, while establishing persistence through VPN software and exfiltrating emails and credentials using scripts. To help mitigate against this activity, organizations should prioritize disabling unused services and ports, sanitizing web application inputs to prevent injection attacks, implementing multifactor authentication for all services, and applying timely patches to reduce risks of compromise.&amp;nbsp;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;th&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW40950166 BCX8&quot;&gt;
+&lt;p&gt;&lt;strong&gt;Affected Products&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/th&gt;
+&lt;td&gt;
+&lt;div class=&quot;TableCellContent SCXW40950166 BCX8&quot;</description>
+  <pubDate>Tue, 06 Oct 2026 12:22:53 EDT</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25593</guid>
+    </item><item>
+  <title>China-Based Artificial Intelligence Companies Conducting Industrial-Scale Distillation Campaigns Against U.S. AI Companies</title>
+  <link>https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-251a</link>
+  <description>&lt;h2&gt;&lt;strong&gt;Executive summary&lt;/strong&gt;&lt;/h2&gt;
+&lt;p&gt;China-based artificial intelligence (AI) companies are conducting systematic extraction of proprietary functionalities and capabilities of U.S. AI companies’ models through industrial-scale knowledge distillation campaigns that form the core—not merely a supplement—of their AI development strategy. While “distillation” is recognized as a legitimate and useful technique in AI research, China-based AI companies are engaging in aggressive, malicious, and targeted distillation activities at an industrial scale that extract restricted proprietary functionalities and capabilities of U.S. frontier AI models. The National Security Agency (NSA), Cybersecurity and Infrastructure Security Agency (CISA), and Federal Bureau of Investigation (FBI) (hereafter referred to as the authoring agencies) are releasing this joint Cybersecurity Advisory to alert organizations about these malicious activities and techniques and recommend mitigations to reduce their potential impact.&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;Likely with Chinese government awareness, DeepSeek, Moonshot AI, Alibaba, MiniMax, StepFun, and Z.AI extracted billions of tokens across millions of exchanges/requests from U.S. frontier AI models, including variants of Claude, GPT, Gemini, and Grok, since at least late 2024. DeepSeek has conducted organized campaigns since at least 2024 targeting reasoning capabilities, specialized optimizations, and domain-specific functions to train its R1 and V3 models. Alibaba leveraged industrial-scale distillation to improve the company’s Qwen family of AI models. Moonshot AI, MiniMax, Stepfun, and Z.AI also engaged in malicious knowledge distillation of U.S. AI companies’ models.&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;China-based AI companies route distillation requests through multiple pathways to gain unauthorized access, consequently violating U.S. AI companies’ terms of use. These pathways include native application programming interfaces (APIs), remote cloud providers, and third-party aggregators that automatically obfuscate user metadata to avoid detection. Further, China-based AI companies use a gray market of proxies known as “transfer stations” to bypass U.S. AI companies’ geographic restrictions, breach terms of use, evade safeguards, and undermine traceability. China-based AI companies achieve cost savings for their industrial-scale distillation campaigns through bulk procurement of the U.S. AI companies’ premium subscriptions shared across teams of developers. Advanced industrial-scale distillation tactics include chain-of-thought (CoT) reasoning extraction, automated failover between pathways during blocking attempts, and sophisticated quality evaluation frameworks to detect defensive countermeasures. China-based AI companies that conduct industrial-scale distillation against U.S. AI models see significantly shorter AI development timelines and reduced financial expenditures in training a front</description>
+  <pubDate>Fri, 04 Sep 2026 12:12:28 EDT</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25412</guid>
+    </item>
+
+  </channel>
+</rss>

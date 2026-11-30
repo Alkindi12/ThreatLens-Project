@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only this page's own files may load; no inline code, no outside scripts, fonts or trackers. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:11434 http://localhost:11434; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>ThreatLens</title>
+  <script src="prefs.js"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme-comic.css">
+  <script src="filters.js" defer></script>
+  <script src="store.js" defer></script>
+  <script src="detail.js" defer></script>
+  <script src="assist.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">TL</span><span>ThreatLens</span></div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="index.html" aria-current="page">Feed</a>
+      <a href="status.html">Status</a>
+    </nav>
+    <div class="counters" id="counters" aria-live="polite"></div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <form class="searchbar" id="search" role="search" aria-label="Search">
+        <label class="search">Search
+          <input type="search" name="q" maxlength="200" autocomplete="off" spellcheck="false"
+                 placeholder="Product, vendor, CVE or words in the title">
+        </label>
+      </form>
+      <details class="watch-box" id="watch-box">
+        <summary id="watch-summary">Watchlist and saved views</summary>
+        <div class="watch">
+          <form id="watch-form" class="watch-row" aria-label="Add to watchlist">
+            <label>Watch <input name="term" maxlength="60" autocomplete="off" spellcheck="false"
+                                placeholder="Product or keyword, e.g. FortiOS"></label>
+            <button type="submit">Add</button>
+          </form>
+          <ul id="watch-terms" class="watch-terms" aria-label="Watched terms"></ul>
+          <form id="view-form" class="watch-row" aria-label="Saved views">
+            <label>Saved views <select id="views"><option value="">Choose a view</option></select></label>
+            <button type="button" id="view-delete">Delete</button>
+          </form>
+          <form id="view-save" class="watch-row" aria-label="Save the current view">
+            <label>Save current view as <input name="name" maxlength="40" autocomplete="off" placeholder="e.g. Critical Windows"></label>
+            <button type="submit">Save</button>
+          </form>
+          <p class="tiny" id="store-note">Kept only in this browser. Nothing is sent anywhere.</p>
+        </div>
+      </details>
+      <details class="watch-box" id="ai-box">
+        <summary id="ai-summary">AI assistant: off</summary>
+        <form id="ai-form" class="ai-form" aria-label="AI assistant settings" autocomplete="off">
+          <label>Model
+            <select name="provider">
+              <option value="off">Off</option>
+              <option value="gemini">Gemini, with my own API key</option>
+              <option value="ollama">A local model on this computer (Ollama)</option>
+            </select>
+          </label>
+          <div class="ai-opts" data-for="gemini">
+            <label>Gemini API key <input name="key" type="password" maxlength="200" spellcheck="false" placeholder="From aistudio.google.com"></label>
+            <label>Model name <input name="geminiModel" maxlength="64" spellcheck="false"></label>
+            <label class="chip"><input type="checkbox" name="remember"> Remember the key on this device</label>
+          </div>
+          <div class="ai-opts" data-for="ollama">
+            <label>Address <select name="ollamaUrl"><option>http://127.0.0.1:11434</option><option>http://localhost:11434</option></select></label>
+            <label>Model name <input name="ollamaModel" maxlength="80" spellcheck="false" placeholder="e.g. llama3.2"></label>
+          </div>
+          <div class="watch-row">
+            <button type="submit">Save</button>
+            <button type="button" id="ai-forget">Forget key</button>
+            <button type="button" id="ai-export">Export my ratings (0)</button>
+            <span class="tiny" id="ai-saved" role="status"></span>
+          </div>
+          <p class="tiny">Used to explain items that have no AI summary yet and to answer your questions about an item.
+            Your key, questions and answers go only to the model you choose, never to ThreatLens.
+            Without "remember", the key is forgotten when this tab closes.
+            A local model must allow this page: start Ollama with OLLAMA_ORIGINS set to this page's address.</p>
+        </form>
+      </details>
+      <details class="filter-box" id="filter-box" open>
+      <summary id="filter-summary">Filters</summary>
+      <form class="filters" id="filters" aria-label="Filters">
+        <label>Type <select name="type"><option value="">Any type</option></select></label>
+        <fieldset class="sevs">
+          <legend>Severity</legend>
+          <label class="chip"><input type="checkbox" name="sev" value="critical"> Critical</label>
+          <label class="chip"><input type="checkbox" name="sev" value="high"> High</label>
+          <label class="chip"><input type="checkbox" name="sev" value="medium"> Medium</label>
+          <label class="chip"><input type="checkbox" name="sev" value="low"> Low</label>
+          <label class="chip"><input type="checkbox" name="sev" value="unrated"> Unrated</label>
+        </fieldset>
+        <label class="chip"><input type="checkbox" name="exploited"> Exploited only</label>
+        <label class="chip"><input type="checkbox" name="watch"> Watchlist only</label>
+        <label>Platform <select name="platform"><option value="">Any platform</option></select></label>
+        <label>Source <select name="source"><option value="">Any source</option></select></label>
+        <label>Published
+          <select name="days">
+            <option value="0">Any time</option>
+            <option value="1">Last 24 hours</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+        <button type="reset" class="clear">Clear filters</button>
+      </form>
+      </details>
+      <div class="feed-head">
+        <h1 id="feed-title">Latest items</h1>
+        <label class="sort">Sort
+          <select id="sort">
+            <option value="changed">Latest change</option>
+            <option value="published">Newest published</option>
+            <option value="severity">Most severe</option>
+            <option value="exploited">Exploited first</option>
+            <option value="epss">Highest exploit chance</option>
+            <option value="relevance">Most relevant</option>
+          </select>
+        </label>
+        <span class="tiny" id="feed-info"></span>
+      </div>
+      <div id="feed" role="list"></div>
+      <button class="more hidden" id="more" type="button">Show more</button>
+      <div id="sentinel" aria-hidden="true"></div>
+    </main>
+
+    <section class="detail" id="detail" aria-live="polite" aria-label="Item details">
+      <button class="close" id="close" type="button">← Back to feed</button>
+      <div id="detail-body"><p class="muted">Select an item to see its details and sources.</p></div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="status" id="status"><span>Loading status…</span></div>
+    <div class="credits">
+      Sources: CISA Known Exploited Vulnerabilities (CC0); CVE Program; NVD; FIRST EPSS; Microsoft Security Response Center;
+      Red Hat Security Data (CC BY 4.0); Cisco PSIRT (headlines, excerpts and links); GitHub Advisory Database via OSV (CC BY 4.0);
+      Ubuntu Security Notices, Canonical (CC BY-SA 4.0); CERT-EU (CC BY 4.0);
+      breach data from Have I Been Pwned, haveibeenpwned.com (CC BY 4.0);
+      NCSC news (Open Government Licence v3.0); CISA news and advisories (US government work).
+      This product uses data from the NVD API but is not endorsed or certified by the NVD.
+      MITRE ATT&amp;CK®: © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+[
+ {
+  "RHSA": "RHSA-2026:100120",
+  "severity": "critical",
+  "released_on": "2026-11-13T14:45:23Z",
+  "CVEs": [
+   "CVE-2026-42784",
+   "CVE-2026-61845",
+   "CVE-2026-61847",
+   "CVE-2026-81668",
+   "CVE-2026-86322",
+   "CVE-2026-86323",
+   "CVE-2026-86324",
+   "CVE-2026-90959",
+   "CVE-2026-92893",
+   "CVE-2026-92904",
+   "CVE-2026-102267",
+   "CVE-2026-102268",
+   "CVE-2026-102272",
+   "CVE-2026-102273",
+   "CVE-2026-103870",
+   "CVE-2026-106471",
+   "CVE-2026-107152",
+   "CVE-2026-107360",
+   "CVE-2026-107443",
+   "CVE-2026-111456"
+  ],
+  "bugzillas": [
+   "2464122",
+   "2564247",
+   "2564254"
+  ],
+  "released_packages": [
+   "candlepin-0:4.7.7-2.el9sat.src",
+   "foreman-0:3.18.0.19-1.el9sat.src",
+   "python3.12-pulpcore-0:3.85.35-1.el9pc.src"
+  ],
+  "resource_url": "https://access.redhat.com/hydra/rest/securitydata/csaf/RHSA-2026:100120.json"
+ },
+ {
+  "RHSA": "RHSA-2026:99825",
+  "severity": "important",
+  "released_on": "2026-11-12T22:53:16Z",
+  "CVEs": [
+   "CVE-2026-68498",
+   "CVE-2026-89425"
+  ],
+  "bugzillas": [
+   "2554486",
+   "2539084",
+   "2539084"
+  ],
+  "released_packages": [
+   "apache-commons-collections-0:3.2.2-10.module+el8.1.0+3366+6dfb954c.noarch::pki-deps:10.6",
+   "apache-commons-lang-0:2.6-21.module+el8.1.0+3366+6dfb954c.noarch::pki-deps:10.6",
+   "apache-commons-net-0:3.6-3.module+el8.3.0+6805+72837426.noarch::pki-deps:10.6"
+  ],
+  "resource_url": "https://access.redhat.com/hydra/rest/securitydata/csaf/RHSA-2026:99825.json"
+ },
+ {
+  "RHSA": "RHSA-2026:86706",
+  "severity": "moderate",
+  "released_on": "2026-10-21T08:55:53Z",
+  "CVEs": [
+   "CVE-2026-89407",
+   "CVE-2026-89425"
+  ],
+  "bugzillas": [
+   "2538720",
+   "2539084",
+   "2538720"
+  ],
+  "released_packages": [
+   "jackson-core-0:2.21.6-1.el9_8.2.src",
+   "pki-jackson-core-0:2.21.6-1.el9_8.2.noarch"
+  ],
+  "resource_url": "https://access.redhat.com/hydra/rest/securitydata/csaf/RHSA-2026:86706.json"
+ },
+ {
+  "RHSA": "RHSA-2026:99643",
+  "severity": "low",
+  "released_on": "2026-11-12T17:17:11Z",
+  "CVEs": [
+   "CVE-2026-6276"
+  ],
+  "bugzillas": [
+   "2461203",
+   "2461203"
+  ],
+  "released_packages": [
+   "libcurl-devel-0:8.12.1-4.el10_2.9.x86_64",
+   "curl-debugsource-0:8.12.1-4.el10_2.9.x86_64",
+   "curl-debuginfo-0:8.12.1-4.el10_2.9.x86_64"
+  ],
+  "resource_url": "https://access.redhat.com/hydra/rest/securitydata/csaf/RHSA-2026:99643.json"
+ }
+]

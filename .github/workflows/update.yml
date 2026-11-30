@@ -1,0 +1,178 @@
+# Collect every due source into the Neon database (issue #12).
+#
+# - Hourly at :07, off the top of the hour (GitHub delays or drops scheduled
+#   runs under load, worst at the start of each hour). Each source decides for
+#   itself whether it is due, so most runs only check a few small lists.
+#   Design decision 2026-11-17: the repository stays private until launch and
+#   everything must stay free. Private repos get ~2,000 Actions minutes a month;
+#   hourly uses ~900-1,000, every 30 minutes would use ~1,500-1,800. At public
+#   launch (Actions free) change the cron to "7,37 * * * *".
+# - One run at a time; a run in progress is never cancelled (a first import
+#   takes ~15 minutes and must not be cut off by the next schedule).
+# - Read-only token; actions pinned to full commit SHAs; secrets only in the
+#   steps that need them.
+# - Runners (issue #44, verified 2026-11-18: GitHub Free gives $12 a month of compute
+#   for private repos; 2-core $0.006/min, 1-core ubuntu-slim $0.002/min, every job
+#   rounded up to whole minutes): scheduled runs and the publish job use ubuntu-slim
+#   (~$3-4 a month in all). Only a forced start (Run workflow with "force" ticked)
+#   uses a standard ubuntu-24.04 runner with a 90-minute limit, for a full 12-month
+#   import; ubuntu-slim stops any job after 15 minutes, so every other run gets 14.
+# - External hourly trigger (2026-11-22): GitHub dropped most scheduled runs, so a
+#   Cloudflare Worker cron also starts this workflow through the API every hour
+#   (docs/external-trigger.md). Unforced API starts use ubuntu-slim like the
+#   schedule; the schedule stays on as a spare trigger.
+# - Both runners use their own Python 3.12 in a fresh environment with the locked,
+#   checksum-verified packages (actions/setup-python is not promised on ubuntu-slim).
+name: update
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run every source even if it is not due"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ${{ inputs.force && 'ubuntu-24.04' || 'ubuntu-slim' }}
+    timeout-minutes: ${{ inputs.force && 90 || 14 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        # Only the locked, checksum-verified packages; the project runs from the checkout (#37).
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes -r requirements/run.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      # Logins (issue #37/#18): the owner only for migrations; each later step its own limited login.
+      # No fallback to the owner (pentest TL-2026-08): a missing limited login fails the step
+      # instead of silently running with owner rights.
+      - name: Migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m threatlens.migrate
+      - name: Collect
+        env:
+          DATABASE_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}      # read-only; raises the GitHub API limit for the CVE Program source
+          THREATLENS_TMP: ${{ runner.temp }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          { echo '```'; python -m threatlens.run "${args[@]}"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # --- Stage 4 (docs/explain.md): AI explanations for up to 5 queued items, before the export
+      # so they publish in this run. Off unless the repository variable EXPLAIN_ENABLED is "true"
+      # (the owner's switch, no code change needed). Never fails the run: a busy or missing
+      # model only means the queue waits for the next run.
+      - name: Explain
+        if: vars.EXPLAIN_ENABLED == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          DATABASE_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          EXPLAIN_ARABIC: ${{ vars.EXPLAIN_ARABIC }}
+        run: |
+          set -o pipefail
+          { echo '```'; python -m threatlens.explain --limit 5; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # --- Step 19: measurement (#17): last 24 hours and the free-plan budget, in the run summary ---
+      - name: Measurement
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.READER_DATABASE_URL }}
+        run: python -m threatlens.report --days 1 --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # --- Step 13: export the feed files (no data leaves this job except through the artifact) ---
+      - name: Previous feed files
+        env:
+          GH_TOKEN: ${{ github.token }}          # read-only: downloads the last published files
+        run: |
+          mkdir -p site/data
+          if gh release download site-data --repo "$GITHUB_REPOSITORY" --pattern site-data.tar.gz --dir "$RUNNER_TEMP"; then
+            tar --no-same-owner --no-same-permissions -xzf "$RUNNER_TEMP/site-data.tar.gz" -C site/data
+            # feed files only: a symlink (e.g. months -> elsewhere) would make the export write outside site/data
+            if find site/data -type l | grep -q .; then echo "site-data archive holds a symlink; refused" >&2; exit 1; fi
+          else
+            echo "no previous files: this export is a full one"
+          fi
+      # --- Step 17: retention (#24). Weekly, or at once under size pressure; it decides itself. ---
+      # It reads ONLY the manifest just downloaded from the release (proof of what is archived),
+      # before this run's export writes a new one. Own login: may delete items, nothing else.
+      - name: Retention
+        env:
+          DATABASE_URL: ${{ secrets.RETENTION_DATABASE_URL }}
+        run: |
+          set -o pipefail
+          if [ -f site/data/manifest.json ]; then cp site/data/manifest.json "$RUNNER_TEMP/published-manifest.json"; fi
+          { echo '```'; python -m threatlens.retention --manifest "$RUNNER_TEMP/published-manifest.json"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Export
+        id: export
+        env:
+          DATABASE_URL: ${{ secrets.READER_DATABASE_URL }}
+          THREATLENS_SITE_URL: ${{ vars.THREATLENS_SITE_URL }}   # optional: item links in feed.xml/feed.json
+        run: |
+          set -o pipefail
+          result=$(python -m threatlens.publish --dir site/data)
+          echo "$result"
+          mode=$(python -c 'import json, sys; print(json.load(sys.stdin)["mode"])' <<<"$result")
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          mkdir -p out && cp site/data/status.json out/
+          if [ "$mode" != "no-change" ]; then
+            tar -czf out/site-data.tar.gz -C site/data .   # data files only when something changed
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: artifact
+        with:
+          name: site-data-${{ github.run_id }}
+          path: out/
+          retention-days: 1
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
+
+  # Upload the files to a private release. No database secret here; write access only here.
+  # While the repository is private the release is the only copy (GitHub Pages needs a public
+  # repository on the free plan); at launch this job deploys to Pages instead.
+  publish:
+    needs: update
+    runs-on: ubuntu-slim                       # only gh and the artifact: the cheapest runner (#44)
+    timeout-minutes: 10
+    permissions:
+      contents: write                          # create/update the site-data release
+      actions: write                           # delete the hand-over artifact afterwards
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-data-${{ github.run_id }}
+          path: out
+      - name: Upload to the site-data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view site-data --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create site-data --repo "$GITHUB_REPOSITORY" --prerelease --title "Feed data" \
+              --notes "Feed files written by the update workflow. Replaced on every change."
+          gh release upload site-data --repo "$GITHUB_REPOSITORY" --clobber out/*
+      - name: Delete the hand-over artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.update.outputs.artifact-id }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"

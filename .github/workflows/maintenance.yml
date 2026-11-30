@@ -1,0 +1,154 @@
+# One-off database tasks, started by hand (Actions → maintenance → Run workflow).
+#
+# Runs inside GitHub with the owner login (secret DATABASE_URL), so the owner's database
+# address never has to be on anyone's computer or in a chat (issue #18 preparation).
+# Never runs on a schedule. Shares the "update" concurrency group: it waits for a running
+# update and an update waits for it, so the two never write at the same time.
+#
+#   stats        database size, item count, tag coverage, last 24 h report
+#   migrate      apply new sql/ migrations
+#   roles-setup  create or refresh the limited logins (passwords are set by the owner on Neon)
+#   retag        re-tag every item (rules, category model, owner corrections), vacuuming every 10,000 rows;
+#                reads the whole table once: only while Neon data out has room
+#   retag-corrections  re-tag only the items in tagging/data/tag-corrections.json (run after merging one)
+#   vacuum-full  give space freed by retention back to Neon (locks the items table for a moment)
+#   report-g1    the measurement report with the gate G1 checks over the last `days` days
+#   retention-dry-run  count what retention would remove now, or as of `as_of` (UTC ISO time);
+#                reads the last published manifest from the site-data release; deletes nothing
+#   check-logins log in once as each limited login from its own secret; writes nothing.
+#                Must say "all 3 logins work" before update.yml is switched on.
+#   explain-sample  Stage 4: list the Gemini models the key can use, then explain the 5 items at the
+#                head of the queue into a run artifact (explain-sample.md + .json). Read-only login:
+#                writes nothing to the database. Uses 5 calls of the free quota.
+#   explain-crosscheck  Stage 4.5: the AI's suggested tags vs each explained item's own tags
+#                (crosscheck.md in the summary, crosscheck.csv in a 7-day artifact). Read-only login.
+name: maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        options: [stats, migrate, roles-setup, retag, retag-corrections, vacuum-full, report-g1, retention-dry-run, check-logins, explain-sample, explain-crosscheck]
+        default: stats
+      days:
+        description: "report-g1: days to cover (1-60)"
+        type: string
+        default: "7"
+      model:
+        description: "explain-sample: Gemini model name (empty = repo variable GEMINI_MODEL, else the default)"
+        type: string
+        default: ""
+      arabic:
+        description: "explain-sample: also ask for the Arabic version (off in production until a model writes it well)"
+        type: boolean
+        default: false
+      as_of:
+        description: "retention-dry-run: count as if at this UTC time, e.g. 2026-12-20T00:00:00Z (empty = now)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  task:
+    runs-on: ubuntu-24.04            # standard runner: a full vacuum or re-tag may pass slim's 15-minute limit
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes -r requirements/run.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Check the three limited logins
+        if: inputs.task == 'check-logins'
+        env:                          # only this step sees the limited logins, and not the owner's
+          COLLECTOR_DATABASE_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+          READER_DATABASE_URL: ${{ secrets.READER_DATABASE_URL }}
+          RETENTION_DATABASE_URL: ${{ secrets.RETENTION_DATABASE_URL }}
+        run: |
+          set -o pipefail
+          { echo '```'; python -m threatlens.roles check; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      # Stage 4 step 4.2: first live Gemini calls. Read-only login (cannot write), the key only
+      # in this step; the answers go to a run artifact for the owner, never to the database.
+      - name: Explain sample (no database write)
+        if: inputs.task == 'explain-sample'
+        env:
+          DATABASE_URL: ${{ secrets.READER_DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.model || vars.GEMINI_MODEL }}
+          EXPLAIN_ARABIC: ${{ inputs.arabic && '1' || '' }}
+        run: |
+          set -o pipefail
+          [[ -z "$GEMINI_MODEL" || "$GEMINI_MODEL" =~ ^[a-z0-9][a-z0-9.-]{0,63}$ ]] || { echo "model must look like gemini-3.5-flash" >&2; exit 2; }
+          mkdir -p "$RUNNER_TEMP/explain"
+          { echo '### Models this key can use'; echo '```'; python -m threatlens.explain --list-models | head -40; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m threatlens.explain --dry-run --limit 5
+          python -m threatlens.explain --sample 5 --out "$RUNNER_TEMP/explain/explain-sample.json"
+          cat "$RUNNER_TEMP/explain/explain-sample.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the samples
+        if: inputs.task == 'explain-sample' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: explain-sample-${{ github.run_id }}
+          path: ${{ runner.temp }}/explain/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Explain cross-check (read only)
+        if: inputs.task == 'explain-crosscheck'
+        env:
+          DATABASE_URL: ${{ secrets.READER_DATABASE_URL }}
+        run: python -m threatlens.explain.review crosscheck --out "$RUNNER_TEMP/crosscheck" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the cross-check
+        if: inputs.task == 'explain-crosscheck' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: explain-crosscheck-${{ github.run_id }}
+          path: ${{ runner.temp }}/crosscheck/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Last published manifest
+        if: inputs.task == 'retention-dry-run'
+        env:
+          GH_TOKEN: ${{ github.token }}          # read-only: downloads the last published files
+        run: |
+          set -euo pipefail
+          gh release download site-data --repo "$GITHUB_REPOSITORY" --pattern site-data.tar.gz --dir "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/site"
+          tar --no-same-owner --no-same-permissions -xzf "$RUNNER_TEMP/site-data.tar.gz" -C "$RUNNER_TEMP/site" ./manifest.json
+      - name: Run ${{ inputs.task }}
+        if: inputs.task != 'check-logins' && inputs.task != 'explain-sample' && inputs.task != 'explain-crosscheck'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TASK: ${{ inputs.task }}
+          DAYS: ${{ inputs.days }}
+          AS_OF: ${{ inputs.as_of }}
+        run: |
+          set -euo pipefail
+          [[ "$DAYS" =~ ^[0-9]{1,2}$ ]] && (( DAYS >= 1 && DAYS <= 60 )) || { echo "days must be 1-60" >&2; exit 2; }
+          [[ -z "$AS_OF" || "$AS_OF" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$ ]] || { echo "as_of must look like 2026-12-20T00:00:00Z" >&2; exit 2; }
+          {
+            echo '```'
+            case "$TASK" in
+              stats)       python -m threatlens.tagging stats; python -m threatlens.report --days 1 ;;
+              migrate)     python -m threatlens.migrate ;;
+              roles-setup) python -m threatlens.roles setup ;;
+              retag)       python -m threatlens.tagging retag ;;
+              retag-corrections) python -m threatlens.tagging retag --corrected-only ;;
+              vacuum-full) python -m threatlens.retention --vacuum-full ;;
+              report-g1)   python -m threatlens.report --days "$DAYS" --g1 ;;
+              retention-dry-run)
+                python -m threatlens.retention --manifest "$RUNNER_TEMP/site/manifest.json" --force --dry-run ${AS_OF:+--as-of "$AS_OF"} ;;
+              *)           echo "unknown task" >&2; exit 2 ;;
+            esac
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

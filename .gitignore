@@ -1,0 +1,33 @@
+# Secrets and local config — never commit
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated data and exports
+site/data/
+site/live/
+site/sample/
+backups/
+*.dump
+*.sql.gz
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+

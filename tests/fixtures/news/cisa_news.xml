@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://www.cisa.gov/">
+  <channel>
+    <title>CISA News</title>
+    <link>https://www.cisa.gov/</link>
+    <description/>
+    <language>en</language>
+    
+    <item>
+  <title>CISA Announces Enhanced Reporting Form for Cyber Incidents</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-announces-enhanced-reporting-form-cyber-incidents</link>
+  <description/>
+  <pubDate>Mon, 09 Nov 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25770</guid>
+    </item>
+<item>
+  <title>CISA, FBI, HHS, USDA, and DOT Urge Critical Infrastructure To Strengthen Industrial Refrigeration and Cold Chain Monitoring Systems Cybersecurity</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-fbi-hhs-usda-and-dot-urge-critical-infrastructure-strengthen-industrial-refrigeration-and-cold</link>
+  <description/>
+  <pubDate>Thu, 05 Nov 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25750</guid>
+    </item>
+<item>
+  <title>CISA Kicks Off Critical Infrastructure Security and Resilience Month 2026</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-kicks-critical-infrastructure-security-and-resilience-month-2026</link>
+  <description/>
+  <pubDate>Mon, 02 Nov 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25740</guid>
+    </item>
+<item>
+  <title>CISA Unveils New Strategy to Strengthen National Cyber Defense and Critical Infrastructure Security</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-unveils-new-strategy-strengthen-national-cyber-defense-and-critical-infrastructure-security</link>
+  <description/>
+  <pubDate>Mon, 26 Oct 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25712</guid>
+    </item>
+<item>
+  <title>CISA, FBI and Partners Warn Organizations of SafePay Ransomware Actors Targeting Multiple Critical Infrastructure Sectors</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-fbi-and-partners-warn-organizations-safepay-ransomware-actors-targeting-multiple-critical</link>
+  <description/>
+  <pubDate>Wed, 21 Oct 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25667</guid>
+    </item>
+<item>
+  <title>CISA, FBI, NSA and International Partners Warn of China-based Cybersecurity Company Enabling Threat Actors to Target Multiple Critical Infrastructure Sectors Worldwide</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-fbi-nsa-and-international-partners-warn-china-based-cybersecurity-company-enabling-threat</link>
+  <description/>
+  <pubDate>Thu, 08 Oct 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25611</guid>
+    </item>
+<item>
+  <title>CISA Launches Cybersecurity Awareness Month: Securing the Next 250</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-launches-cybersecurity-awareness-month-securing-next-250</link>
+  <description/>
+  <pubDate>Thu, 01 Oct 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25573</guid>
+    </item>
+<item>
+  <title>CISA Whitepaper Charts Path to Establishing and Maturing CVE Program Quality</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-whitepaper-charts-path-establishing-and-maturing-cve-program-quality</link>
+  <description/>
+  <pubDate>Wed, 23 Sep 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25539</guid>
+    </item>
+<item>
+  <title>CISA Hosts Cyber Storm X, Nationwide Cybersecurity Exercise to Strengthen Resilience</title>
+  <link>https://www.cisa.gov/news-events/news/cisa-hosts-cyber-storm-x-nationwide-cybersecurity-exercise-strengthen-resilience</link>
+  <description/>
+  <pubDate>Fri, 18 Sep 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25516</guid>
+    </item>
+<item>
+  <title>New CISA Guidance Helps Critical Infrastructure Detect, Observe and Impede Malicious Cyber Activity</title>
+  <link>https://www.cisa.gov/news-events/news/new-cisa-guidance-helps-critical-infrastructure-detect-observe-and-impede-malicious-cyber-activity</link>
+  <description/>
+  <pubDate>Wed, 16 Sep 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/25493</guid>
+    </item>
+
+  </channel>
+</rss>

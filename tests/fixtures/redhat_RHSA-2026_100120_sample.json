@@ -1,0 +1,844 @@
+{
+ "document": {
+  "aggregate_severity": {
+   "namespace": "https://access.redhat.com/security/updates/classification/",
+   "text": "Critical"
+  },
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "distribution": {
+   "text": "Copyright \u00a9 Red Hat, Inc. All rights reserved.",
+   "tlp": {
+    "label": "WHITE",
+    "url": "https://www.first.org/tlp/"
+   }
+  },
+  "lang": "en",
+  "notes": [
+   {
+    "category": "summary",
+    "text": "A new release is now available for Red Hat Satellite 6.19 for RHEL 9. Red\nHat Product Security has rated this update as having a security impact of\nCritical.",
+    "title": "Topic"
+   },
+   {
+    "category": "general",
+    "text": "This advisory provides security fixes for affected packages used by Red Hat\nSatellite.\nThe updates address the vulnerabilities described below.\n\nSecurity Fix(es):\n\n* python3.12-pyjwt: Fixes token verification, authentication-bypass, and\ntoken-forgery vulnerabilities (CVE-2026-102267, CVE-2026-102268,\nCVE-2026-102272, CVE-2026-102273).\n* rubygem-smart_proxy_dynflow: Restricts authorization of Dynflow console\nclients to permitted client certificates (CVE-2026-107152).\n* rubygem-safemode: Fixes a jail allow-list bypass (CVE-2026-107360).\n* foreman: Fixes authorization flaws in personal access token, mail\nnotification, SSH key, and host template endpoints (CVE-2026-107443,\nCVE-2026-86322, CVE-2026-86323, CVE-2026-86324).\n* candlepin: Prevents consumer certificates from registering systems in\nanother organization (CVE-2026-111456).\n* rubygem-crass: Fixes denial-of-service conditions in CSS processing\n(CVE-2026-61845, CVE-2026-61847).\n* python3.12-pulpcore: Restricts file URL content uploads to prevent\narbitrary file reads (CVE-2026-90959).\n* rubygem-foreman_ansible: Enforces authorization when accessing Ansible\ninventory data (CVE-2026-92893).\n* rubygem-foreman_remote_execution: Enforces object-level authorization for\njob output (CVE-2026-92904).\n* rubygem-katello: Fixes cross-tenant access and modification of Content\nView Filter rules (CVE-2026-81668).\n* python3.12-pysequoia: Fixes cryptographic integrity compromise caused by\nkey flag confusion (CVE-2026-42784).\n* python3.12-pulp-rpm: Prevents distribution tree publishing from creating\ndirectories based on .treeinfo IDs (CVE-2026-103870).\n* candlepin: Fixes an authorization bypass caused by multiple @Verify\nhasAccess checks (CVE-2026-106471).",
+    "title": "Details"
+   },
+   {
+    "category": "legal_disclaimer",
+    "text": "This content is licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). If you distribute this content, or a modified version of it, you must provide attribution to Red Hat Inc. and provide a link to the original.",
+    "title": "Terms of Use"
+   }
+  ],
+  "publisher": {
+   "category": "vendor",
+   "contact_details": "https://access.redhat.com/security/team/contact/",
+   "issuing_authority": "Red Hat Product Security is responsible for vulnerability handling across all Red Hat products and services.",
+   "name": "Red Hat Product Security",
+   "namespace": "https://www.redhat.com"
+  },
+  "references": [
+   {
+    "category": "self",
+    "summary": "https://access.redhat.com/errata/RHSA-2026:100120",
+    "url": "https://access.redhat.com/errata/RHSA-2026:100120"
+   },
+   {
+    "category": "external",
+    "summary": "https://access.redhat.com/security/updates/classification/#critical",
+    "url": "https://access.redhat.com/security/updates/classification/#critical"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-48586",
+    "url": "https://issues.redhat.com/browse/SAT-48586"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-50692",
+    "url": "https://issues.redhat.com/browse/SAT-50692"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-52582",
+    "url": "https://issues.redhat.com/browse/SAT-52582"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-52583",
+    "url": "https://issues.redhat.com/browse/SAT-52583"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-52584",
+    "url": "https://issues.redhat.com/browse/SAT-52584"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-52585",
+    "url": "https://issues.redhat.com/browse/SAT-52585"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-52595",
+    "url": "https://issues.redhat.com/browse/SAT-52595"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-52698",
+    "url": "https://issues.redhat.com/browse/SAT-52698"
+   },
+   {
+    "category": "external",
+    "summary": "SAT-53686",
+    "url": "https://issues.redhat.com/browse/SAT-53686"
+   },
+   {
+    "category": "self",
+    "summary": "Canonical URL",
+    "url": "https://security.access.redhat.com/data/csaf/v2/advisories/2026/rhsa-2026_100120.json"
+   }
+  ],
+  "title": "Red Hat Security Advisory: Satellite 6.19.6 Async Update",
+  "tracking": {
+   "current_release_date": "2026-11-13T17:34:38+00:00",
+   "generator": {
+    "date": "2026-11-13T17:34:38+00:00",
+    "engine": {
+     "name": "Red Hat SDEngine",
+     "version": "5.4.6"
+    }
+   },
+   "id": "RHSA-2026:100120",
+   "initial_release_date": "2026-11-13T14:45:23+00:00",
+   "revision_history": [
+    {
+     "date": "2026-11-13T14:45:23+00:00",
+     "number": "1",
+     "summary": "Initial version"
+    },
+    {
+     "date": "2026-11-13T14:45:23+00:00",
+     "number": "2",
+     "summary": "Last updated version"
+    },
+    {
+     "date": "2026-11-13T17:34:38+00:00",
+     "number": "3",
+     "summary": "Last generated version"
+    }
+   ],
+   "status": "final",
+   "version": "3"
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "branches": [
+     {
+      "branches": [
+       {
+        "category": "product_name",
+        "name": "Red Hat Satellite 6.19 for RHEL 9",
+        "product": {
+         "name": "Red Hat Satellite 6.19 for RHEL 9",
+         "product_id": "9Base-satellite-6.19",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:redhat:satellite:6.19::el9"
+         }
+        }
+       },
+       {
+        "category": "product_name",
+        "name": "Red Hat Satellite 6.19 for RHEL 9",
+        "product": {
+         "name": "Red Hat Satellite 6.19 for RHEL 9",
+         "product_id": "9Base-satellite-6.19-capsule",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:redhat:satellite_capsule:6.19::el9"
+         }
+        }
+       },
+       {
+        "category": "product_name",
+        "name": "Red Hat Satellite 6.19 for RHEL 9",
+        "product": {
+         "name": "Red Hat Satellite 6.19 for RHEL 9",
+         "product_id": "9Base-satellite-6.19-utils",
+         "product_identification_helper": {
+          "cpe": "cpe:/a:redhat:satellite_utils:6.19::el9"
+         }
+        }
+       }
+      ],
+      "category": "product_family",
+      "name": "Red Hat Satellite 6"
+     },
+     {
+      "branches": [
+       {
+        "category": "product_version",
+        "name": "candlepin-0:4.7.7-2.el9sat.src",
+        "product": {
+         "name": "candlepin-0:4.7.7-2.el9sat.src",
+         "product_id": "candlepin-0:4.7.7-2.el9sat.src",
+         "product_identification_helper": {
+          "purl": "pkg:rpm/redhat/candlepin@4.7.7-2.el9sat?arch=src"
+         }
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "foreman-0:3.18.0.19-1.el9sat.src",
+        "product": {
+         "name": "foreman-0:3.18.0.19-1.el9sat.src",
+         "product_id": "foreman-0:3.18.0.19-1.el9sat.src",
+         "product_identification_helper": {
+          "purl": "pkg:rpm/redhat/foreman@3.18.0.19-1.el9sat?arch=src"
+         }
+        }
+       }
+      ],
+      "category": "architecture",
+      "name": "src"
+     },
+     {
+      "branches": [
+       {
+        "category": "product_version",
+        "name": "candlepin-0:4.7.7-2.el9sat.noarch",
+        "product": {
+         "name": "candlepin-0:4.7.7-2.el9sat.noarch",
+         "product_id": "candlepin-0:4.7.7-2.el9sat.noarch",
+         "product_identification_helper": {
+          "purl": "pkg:rpm/redhat/candlepin@4.7.7-2.el9sat?arch=noarch"
+         }
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "candlepin-selinux-0:4.7.7-2.el9sat.noarch",
+        "product": {
+         "name": "candlepin-selinux-0:4.7.7-2.el9sat.noarch",
+         "product_id": "candlepin-selinux-0:4.7.7-2.el9sat.noarch",
+         "product_identification_helper": {
+          "purl": "pkg:rpm/redhat/candlepin-selinux@4.7.7-2.el9sat?arch=noarch"
+         }
+        }
+       }
+      ],
+      "category": "architecture",
+      "name": "noarch"
+     }
+    ],
+    "category": "vendor",
+    "name": "Red Hat"
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2026-42784",
+   "cwe": {
+    "id": "CWE-347",
+    "name": "Improper Verification of Cryptographic Signature"
+   },
+   "discovery_date": "2026-04-30T14:05:14.410000+00:00",
+   "flags": [
+    {
+     "label": "vulnerable_code_not_present",
+     "product_ids": [
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-debugsource-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-libs-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-libs-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:foreman-debug-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:foreman-pcp-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:python3.12-createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-container-0:2.26.19-2.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-container-0:2.26.19-2.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-rpm-0:3.32.15-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-rpm-0:3.32.15-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pulpcore-0:3.85.35-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulpcore-0:3.85.35-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt+crypto-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt-0:2.15.1-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.src",
+      "9Base-satellite-6.19-capsule:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:satellite-capsule-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:satellite-common-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:satellite-obsolete-packages-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19-utils:foreman-cli-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.src",
+      "9Base-satellite-6.19-utils:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19-utils:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19-utils:satellite-cli-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:candlepin-0:4.7.7-2.el9sat.noarch",
+      "9Base-satellite-6.19:candlepin-0:4.7.7-2.el9sat.src",
+      "9Base-satellite-6.19:candlepin-selinux-0:4.7.7-2.el9sat.noarch",
+      "9Base-satellite-6.19:createrepo_c-0:1.2.6-1.el9pc.src",
+      "9Base-satellite-6.19:createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-debugsource-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-libs-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-libs-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:foreman-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19:foreman-cli-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-debug-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-dynflow-sidekiq-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-ec2-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-journald-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-libvirt-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-openstack-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-pcp-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-postgresql-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-redis-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-service-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-telemetry-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-vmware-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:python3.12-createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:python3.12-createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:python3.12-pulp-container-0:2.26.19-2.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulp-container-0:2.26.19-2.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pulp-rpm-0:3.32.15-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulp-rpm-0:3.32.15-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pulpcore-0:3.85.35-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulpcore-0:3.85.35-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pyjwt+crypto-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pyjwt-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pyjwt-0:2.15.1-1.el9pc.src",
+      "9Base-satellite-6.19:rubygem-crass-0:1.0.8-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-crass-0:1.0.8-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_ansible-0:17.0.5-2.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_ansible-0:17.0.5-2.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-0:16.5.3-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-0:16.5.3-3.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-cockpit-0:16.5.3-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_rh_cloud-0:13.2.12-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_rh_cloud-0:13.2.12-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_theme_satellite-0:16.2.5-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_theme_satellite-0:16.2.5-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19:rubygem-katello-0:4.20.0.12-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-katello-0:4.20.0.12-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-safemode-0:1.5.0-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-safemode-0:1.5.0-3.el9sat.src",
+      "9Base-satellite-6.19:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.src",
+      "9Base-satellite-6.19:satellite-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19:satellite-cli-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-common-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-obsolete-packages-0:6.19.6-1.el9sat.noarch"
+     ]
+    }
+   ],
+   "ids": [
+    {
+     "system_name": "Red Hat Bugzilla ID",
+     "text": "2464122"
+    }
+   ],
+   "notes": [
+    {
+     "category": "description",
+     "text": "A flaw was found in sequoia-openpgp. The library incorrectly infers key flags for older certificates when a key flags subpacket is missing, leading to a discrepancy in how key capabilities are viewed. This key flag confusion allows an attacker to bypass the back-signature check. Consequently, an attacker can illegitimately bind an arbitrary subkey to their own certificate and forge signatures, completely compromising cryptographic integrity.",
+     "title": "Vulnerability description"
+    },
+    {
+     "category": "summary",
+     "text": "sequoia-openpgp: sequoia-openpgp: Cryptographic integrity compromise via key flag confusion",
+     "title": "Vulnerability summary"
+    },
+    {
+     "category": "other",
+     "text": "This vulnerability in the `sequoia-openpgp` library allows for a critical compromise of cryptographic integrity. By exploiting a key flag confusion, an attacker can bypass signature validation, enabling the forgery of signatures and illegitimate binding of subkeys. This could impact Red Hat products that utilize `sequoia-openpgp` for OpenPGP operations, potentially leading to unauthorized actions or data manipulation.",
+     "title": "Statement"
+    },
+    {
+     "category": "general",
+     "text": "The CVSS score(s) listed for this vulnerability do not reflect the associated product's status, and are included for informational purposes to better understand the severity of this vulnerability.",
+     "title": "CVSS score applicability"
+    }
+   ],
+   "references": [
+    {
+     "category": "self",
+     "summary": "Canonical URL",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-42784"
+    },
+    {
+     "category": "external",
+     "summary": "RHBZ#2464122",
+     "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2464122"
+    },
+    {
+     "category": "external",
+     "summary": "https://www.cve.org/CVERecord?id=CVE-2026-42784",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42784"
+    },
+    {
+     "category": "external",
+     "summary": "https://nvd.nist.gov/vuln/detail/CVE-2026-42784",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-42784"
+    }
+   ],
+   "release_date": "2026-09-16T00:00:00+00:00",
+   "scores": [
+    {
+     "cvss_v3": {
+      "attackComplexity": "LOW",
+      "attackVector": "NETWORK",
+      "availabilityImpact": "NONE",
+      "baseScore": 7.4,
+      "baseSeverity": "HIGH",
+      "confidentialityImpact": "NONE",
+      "integrityImpact": "HIGH",
+      "privilegesRequired": "NONE",
+      "scope": "CHANGED",
+      "userInteraction": "REQUIRED",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:N/I:H/A:N",
+      "version": "3.1"
+     },
+     "products": [
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.src"
+     ]
+    }
+   ],
+   "title": "sequoia-openpgp: sequoia-openpgp: Cryptographic integrity compromise via key flag confusion"
+  },
+  {
+   "cve": "CVE-2026-61845",
+   "cwe": {
+    "id": "CWE-770",
+    "name": "Allocation of Resources Without Limits or Throttling"
+   },
+   "discovery_date": "2026-10-30T19:08:49.486302+00:00",
+   "flags": [
+    {
+     "label": "vulnerable_code_not_present",
+     "product_ids": [
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-debugsource-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-libs-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-libs-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:foreman-debug-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:foreman-pcp-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:python3.12-createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-container-0:2.26.19-2.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-container-0:2.26.19-2.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-rpm-0:3.32.15-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-rpm-0:3.32.15-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pulpcore-0:3.85.35-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulpcore-0:3.85.35-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt+crypto-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt-0:2.15.1-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pysequoia-0:0.1.35-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pysequoia-0:0.1.35-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.src",
+      "9Base-satellite-6.19-capsule:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:satellite-capsule-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:satellite-common-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:satellite-obsolete-packages-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19-utils:foreman-cli-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.src",
+      "9Base-satellite-6.19-utils:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19-utils:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19-utils:satellite-cli-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:candlepin-0:4.7.7-2.el9sat.noarch",
+      "9Base-satellite-6.19:candlepin-0:4.7.7-2.el9sat.src",
+      "9Base-satellite-6.19:candlepin-selinux-0:4.7.7-2.el9sat.noarch",
+      "9Base-satellite-6.19:createrepo_c-0:1.2.6-1.el9pc.src",
+      "9Base-satellite-6.19:createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-debugsource-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-libs-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-libs-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:foreman-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19:foreman-cli-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-debug-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-dynflow-sidekiq-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-ec2-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-journald-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-libvirt-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-openstack-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-pcp-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-postgresql-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-redis-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-service-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-telemetry-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-vmware-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:python3.12-createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:python3.12-createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:python3.12-pulp-container-0:2.26.19-2.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulp-container-0:2.26.19-2.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pulp-rpm-0:3.32.15-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulp-rpm-0:3.32.15-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pulpcore-0:3.85.35-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulpcore-0:3.85.35-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pyjwt+crypto-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pyjwt-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pyjwt-0:2.15.1-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pysequoia-0:0.1.35-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pysequoia-0:0.1.35-1.el9pc.x86_64",
+      "9Base-satellite-6.19:rubygem-foreman_ansible-0:17.0.5-2.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_ansible-0:17.0.5-2.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-0:16.5.3-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-0:16.5.3-3.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-cockpit-0:16.5.3-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_rh_cloud-0:13.2.12-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_rh_cloud-0:13.2.12-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_theme_satellite-0:16.2.5-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_theme_satellite-0:16.2.5-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19:rubygem-katello-0:4.20.0.12-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-katello-0:4.20.0.12-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-safemode-0:1.5.0-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-safemode-0:1.5.0-3.el9sat.src",
+      "9Base-satellite-6.19:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.src",
+      "9Base-satellite-6.19:satellite-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19:satellite-cli-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-common-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-obsolete-packages-0:6.19.6-1.el9sat.noarch"
+     ]
+    }
+   ],
+   "ids": [
+    {
+     "system_name": "Red Hat Bugzilla ID",
+     "text": "2564247"
+    }
+   ],
+   "notes": [
+    {
+     "category": "description",
+     "text": "A flaw was found in crass. A remote attacker can cause a Denial of Service (DoS) by submitting specially crafted Cascading Style Sheets (CSS) inputs containing scientific notation with excessively large exponents. Because crass calculates these exponent values without proper limits, processing the input can exhaust system CPU and memory resources, potentially causing the application to crash.",
+     "title": "Vulnerability description"
+    },
+    {
+     "category": "summary",
+     "text": "crass: crass: Denial of Service via crafted scientific notation in CSS",
+     "title": "Vulnerability summary"
+    },
+    {
+     "category": "other",
+     "text": "Red Hat Product Security rates this vulnerability as having an Important severity because unauthenticated remote attackers can trigger high denial-of-service conditions against applications parsing untrusted style declarations without requiring special privileges. In affected Red Hat products, such as 3scale and Satellite, exposure is contingent upon features that accept external style definitions or content processing pipelines utilizing the Crass parser. While the issue does not compromise data confidentiality or integrity, the resulting resource starvation can lead to complete disruption of dependent service operations.",
+     "title": "Statement"
+    },
+    {
+     "category": "general",
+     "text": "The CVSS score(s) listed for this vulnerability do not reflect the associated product's status, and are included for informational purposes to better understand the severity of this vulnerability.",
+     "title": "CVSS score applicability"
+    }
+   ],
+   "references": [
+    {
+     "category": "self",
+     "summary": "Canonical URL",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-61845"
+    },
+    {
+     "category": "external",
+     "summary": "RHBZ#2564247",
+     "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2564247"
+    },
+    {
+     "category": "external",
+     "summary": "https://www.cve.org/CVERecord?id=CVE-2026-61845",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-61845"
+    },
+    {
+     "category": "external",
+     "summary": "https://nvd.nist.gov/vuln/detail/CVE-2026-61845",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-61845"
+    },
+    {
+     "category": "external",
+     "summary": "https://github.com/rgrove/crass/commit/ea6726b7f7cf7e85b23aa2240b8512b4f8d11ad9",
+     "url": "https://github.com/rgrove/crass/commit/ea6726b7f7cf7e85b23aa2240b8512b4f8d11ad9"
+    },
+    {
+     "category": "external",
+     "summary": "https://github.com/rgrove/crass/releases/tag/v1.0.7",
+     "url": "https://github.com/rgrove/crass/releases/tag/v1.0.7"
+    },
+    {
+     "category": "external",
+     "summary": "https://github.com/rgrove/crass/security/advisories/GHSA-6wmf-3r64-vcwv",
+     "url": "https://github.com/rgrove/crass/security/advisories/GHSA-6wmf-3r64-vcwv"
+    }
+   ],
+   "release_date": "2026-10-30T18:41:58.369000+00:00",
+   "scores": [
+    {
+     "cvss_v3": {
+      "attackComplexity": "LOW",
+      "attackVector": "NETWORK",
+      "availabilityImpact": "HIGH",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "confidentialityImpact": "NONE",
+      "integrityImpact": "NONE",
+      "privilegesRequired": "NONE",
+      "scope": "UNCHANGED",
+      "userInteraction": "NONE",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "version": "3.1"
+     },
+     "products": [
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.src"
+     ]
+    }
+   ],
+   "title": "crass: crass: Denial of Service via crafted scientific notation in CSS"
+  },
+  {
+   "cve": "CVE-2026-61847",
+   "cwe": {
+    "id": "CWE-770",
+    "name": "Allocation of Resources Without Limits or Throttling"
+   },
+   "discovery_date": "2026-10-30T19:18:47.295234+00:00",
+   "flags": [
+    {
+     "label": "vulnerable_code_not_present",
+     "product_ids": [
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-debugsource-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-libs-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:createrepo_c-libs-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:foreman-debug-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:foreman-pcp-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:python3.12-createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-container-0:2.26.19-2.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-container-0:2.26.19-2.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-rpm-0:3.32.15-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulp-rpm-0:3.32.15-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pulpcore-0:3.85.35-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pulpcore-0:3.85.35-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt+crypto-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19-capsule:python3.12-pyjwt-0:2.15.1-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pysequoia-0:0.1.35-1.el9pc.src",
+      "9Base-satellite-6.19-capsule:python3.12-pysequoia-0:0.1.35-1.el9pc.x86_64",
+      "9Base-satellite-6.19-capsule:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.src",
+      "9Base-satellite-6.19-capsule:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19-capsule:satellite-capsule-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:satellite-common-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-capsule:satellite-obsolete-packages-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19-utils:foreman-cli-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.src",
+      "9Base-satellite-6.19-utils:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19-utils:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19-utils:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19-utils:satellite-cli-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:candlepin-0:4.7.7-2.el9sat.noarch",
+      "9Base-satellite-6.19:candlepin-0:4.7.7-2.el9sat.src",
+      "9Base-satellite-6.19:candlepin-selinux-0:4.7.7-2.el9sat.noarch",
+      "9Base-satellite-6.19:createrepo_c-0:1.2.6-1.el9pc.src",
+      "9Base-satellite-6.19:createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-debugsource-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-libs-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:createrepo_c-libs-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:foreman-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-0:3.18.0.19-1.el9sat.src",
+      "9Base-satellite-6.19:foreman-cli-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-debug-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-dynflow-sidekiq-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-ec2-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-journald-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-libvirt-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-openstack-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-pcp-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-postgresql-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-redis-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-service-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-telemetry-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:foreman-vmware-0:3.18.0.19-1.el9sat.noarch",
+      "9Base-satellite-6.19:python3.12-createrepo_c-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:python3.12-createrepo_c-debuginfo-0:1.2.6-1.el9pc.x86_64",
+      "9Base-satellite-6.19:python3.12-pulp-container-0:2.26.19-2.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulp-container-0:2.26.19-2.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pulp-rpm-0:3.32.15-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulp-rpm-0:3.32.15-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pulpcore-0:3.85.35-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pulpcore-0:3.85.35-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pyjwt+crypto-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pyjwt-0:2.15.1-1.el9pc.noarch",
+      "9Base-satellite-6.19:python3.12-pyjwt-0:2.15.1-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pysequoia-0:0.1.35-1.el9pc.src",
+      "9Base-satellite-6.19:python3.12-pysequoia-0:0.1.35-1.el9pc.x86_64",
+      "9Base-satellite-6.19:rubygem-foreman_ansible-0:17.0.5-2.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_ansible-0:17.0.5-2.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-0:16.5.3-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-0:16.5.3-3.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_remote_execution-cockpit-0:16.5.3-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_rh_cloud-0:13.2.12-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_rh_cloud-0:13.2.12-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-foreman_theme_satellite-0:16.2.5-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-foreman_theme_satellite-0:16.2.5-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-hammer_cli_foreman-0:3.18.3-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-http-cookie-0:1.1.6-2.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-http-cookie-0:1.1.6-2.el9sat.src",
+      "9Base-satellite-6.19:rubygem-katello-0:4.20.0.12-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-katello-0:4.20.0.12-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-safemode-0:1.5.0-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-safemode-0:1.5.0-3.el9sat.src",
+      "9Base-satellite-6.19:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-smart_proxy_container_gateway-0:3.5.1-1.el9sat.src",
+      "9Base-satellite-6.19:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.noarch",
+      "9Base-satellite-6.19:rubygem-smart_proxy_dynflow-0:1.0.0-3.el9sat.src",
+      "9Base-satellite-6.19:satellite-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-0:6.19.6-1.el9sat.src",
+      "9Base-satellite-6.19:satellite-cli-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-common-0:6.19.6-1.el9sat.noarch",
+      "9Base-satellite-6.19:satellite-obsolete-packages-0:6.19.6-1.el9sat.noarch"
+     ]
+    }
+   ],
+   "ids": [
+    {
+     "system_name": "Red Hat Bugzilla ID",
+     "text": "2564254"
+    }
+   ],
+   "notes": [
+    {
+     "category": "description",
+     "text": "A flaw was found in crass. A remote attacker can cause a Denial of Service (DoS) by submitting a specially crafted stylesheet containing a large number of adjacent comments. Because the parser recursively processes comments when discarding them, handling these consecutive comments triggers excessive recursion that crashes the application.",
+     "title": "Vulnerability description"
+    },
+    {
+     "category": "summary",
+     "text": "crass: crass: Denial of Service via excessive recursion when processing comments",
+     "title": "Vulnerability summary"
+    },
+    {
+     "category": "other",
+     "text": "This vulnerability is rated as an Important impact because an unauthenticated remote attacker can trigger a denial of service without requiring user interaction or specialized privileges. In affected Red Hat products, including Red Hat Satellite and 3scale API Management, the component is utilized by backend services to parse stylesheet content. Supplying malicious input designed to exhaust the call stack terminates the parsing process, causing service disruption. However, the impact is confined to availability, with no compromise of system integrity or data confidentiality.",
+     "title": "Statement"
+    },
+    {
+     "category": "general",
+     "text": "The CVSS score(s) listed for this vulnerability do not reflect the associated product's status, and are included for informational purposes to better understand the severity of this vulnerability.",
+     "title": "CVSS score applicability"
+    }
+   ],
+   "references": [
+    {
+     "category": "self",
+     "summary": "Canonical URL",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-61847"
+    },
+    {
+     "category": "external",
+     "summary": "RHBZ#2564254",
+     "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2564254"
+    },
+    {
+     "category": "external",
+     "summary": "https://www.cve.org/CVERecord?id=CVE-2026-61847",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-61847"
+    },
+    {
+     "category": "external",
+     "summary": "https://nvd.nist.gov/vuln/detail/CVE-2026-61847",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-61847"
+    },
+    {
+     "category": "external",
+     "summary": "https://github.com/rgrove/crass/commit/25d78cc607c54262e9d43ea1930f3ba5bb03dfb5",
+     "url": "https://github.com/rgrove/crass/commit/25d78cc607c54262e9d43ea1930f3ba5bb03dfb5"
+    },
+    {
+     "category": "external",
+     "summary": "https://github.com/rgrove/crass/releases/tag/v1.0.7",
+     "url": "https://github.com/rgrove/crass/releases/tag/v1.0.7"
+    },
+    {
+     "category": "external",
+     "summary": "https://github.com/rgrove/crass/security/advisories/GHSA-wwpr-jff3-395c",
+     "url": "https://github.com/rgrove/crass/security/advisories/GHSA-wwpr-jff3-395c"
+    }
+   ],
+   "release_date": "2026-10-30T18:44:22.330000+00:00",
+   "scores": [
+    {
+     "cvss_v3": {
+      "attackComplexity": "LOW",
+      "attackVector": "NETWORK",
+      "availabilityImpact": "HIGH",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "confidentialityImpact": "NONE",
+      "integrityImpact": "NONE",
+      "privilegesRequired": "NONE",
+      "scope": "UNCHANGED",
+      "userInteraction": "NONE",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "version": "3.1"
+     },
+     "products": [
+      "9Base-satellite-6.19-capsule:createrepo_c-0:1.2.6-1.el9pc.src"
+     ]
+    }
+   ],
+   "title": "crass: crass: Denial of Service via excessive recursion when processing comments"
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+// node --test tests/web/*.test.mjs   (no packages needed)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const ctx = {};
+vm.runInNewContext(readFileSync(new URL("../../threatlens/web/filters.js", import.meta.url), "utf8"), ctx);
+const F = ctx.TLFilters;
+
+const NOW = Date.parse("2026-11-23T12:00:00Z");
+const ago = (d) => new Date(NOW - d * 86400000).toISOString();
+const cards = () => F.prepare([
+  { id: "a", type: "vulnerability", sev: "critical", exploited: true, platforms: ["Windows"], sources: ["cisa_kev", "nvd"], published: ago(0.5) },
+  { id: "b", type: "vulnerability", sev: "high", exploited: false, platforms: ["Linux"], sources: ["nvd"], published: ago(3) },
+  { id: "c", type: "news", sev: "unrated", exploited: false, platforms: [], sources: ["ncsc"], published: ago(20) },
+  { id: "d", type: "patch", sev: "weird", exploited: "yes", platforms: null, sources: "msrc", published: "not a date" },
+]);
+const ids = (r) => r.map((c) => c.id).join("");
+
+test("no filter returns every card, in order, as a copy", () => {
+  const all = cards();
+  const r = F.apply(all, F.emptyFilter(), NOW);
+  assert.equal(ids(r), "abcd");
+  assert.notEqual(r, all);
+});
+
+test("each filter alone", () => {
+  const all = cards();
+  assert.equal(ids(F.apply(all, { type: "vulnerability" }, NOW)), "ab");
+  assert.equal(ids(F.apply(all, { sev: ["critical", "unrated"] }, NOW)), "acd", "unknown severity counts as unrated");
+  assert.equal(ids(F.apply(all, { exploited: true }, NOW)), "a", "only a real true counts");
+  assert.equal(ids(F.apply(all, { platform: "Linux" }, NOW)), "b");
+  assert.equal(ids(F.apply(all, { source: "nvd" }, NOW)), "ab");
+  assert.equal(ids(F.apply(all, { source: "msrc" }, NOW)), "", "a non-list field never matches");
+  assert.equal(ids(F.apply(all, { days: 1 }, NOW)), "a");
+  assert.equal(ids(F.apply(all, { days: 7 }, NOW)), "ab", "an unreadable date never passes a time filter");
+  assert.equal(ids(F.apply(all, { days: 30 }, NOW)), "abc");
+});
+
+test("filters combine with AND", () => {
+  assert.equal(ids(F.apply(cards(), { type: "vulnerability", sev: ["high"], days: 7 }, NOW)), "b");
+  assert.equal(ids(F.apply(cards(), { exploited: true, platform: "Linux" }, NOW)), "");
+});
+
+test("exploited + days also counts items added to CISA KEV in those days (exploited_since)", () => {
+  const all = F.prepare([
+    { id: "new", exploited: true, published: ago(2) },
+    { id: "kev", exploited: true, published: ago(900), exploited_since: ago(3).slice(0, 10) },
+    { id: "oldkev", exploited: true, published: ago(900), exploited_since: ago(40).slice(0, 10) },
+    { id: "nodate", exploited: true, published: ago(900) },
+    { id: "bad", exploited: true, published: ago(900), exploited_since: "soon" },
+    { id: "notexp", exploited: false, published: ago(900), exploited_since: ago(1).slice(0, 10) },
+  ]);
+  assert.equal(F.apply(all, { exploited: true, days: 7 }, NOW).map((c) => c.id).join(","), "new,kev");
+  assert.equal(F.apply(all, { exploited: true, days: 90 }, NOW).map((c) => c.id).join(","), "new,kev,oldkev");
+  assert.equal(F.apply(all, { days: 7 }, NOW).map((c) => c.id).join(","), "new", "without exploited: published only");
+});
+
+test("clean drops unknown keys and values", () => {
+  const f = F.clean({ type: 5, sev: ["critical", "<img>", "high"], exploited: "true", days: 3, evil: 1, platform: "x".repeat(500) });
+  assert.deepEqual(JSON.parse(JSON.stringify(f)), { q: "", type: "", sev: ["critical", "high"], exploited: false, watch: false, platform: "x".repeat(128), source: "", days: 0 });
+  assert.ok(F.isEmpty(F.clean(null)));
+  assert.equal(F.clean({ days: "7" }).days, 7, "form values arrive as text");
+});
+
+test("choices count values, most common first, strings only", () => {
+  const r = F.choices(cards(), "sources");
+  assert.deepEqual(JSON.parse(JSON.stringify(r)), [["nvd", 2], ["cisa_kev", 1], ["msrc", 1], ["ncsc", 1]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(F.choices([{ type: 1 }, { type: "" }, {}], "type"))), []);
+});
+
+test("speed: any combination on 150,000 cards in well under a second (gate G2)", () => {
+  const types = ["vulnerability", "news", "patch"], sevs = F.SEVERITIES, plats = ["Windows", "Linux", "macOS"];
+  const big = F.prepare(Array.from({ length: 150000 }, (_, i) => ({
+    id: String(i), type: types[i % 3], sev: sevs[i % 5], exploited: i % 50 === 0,
+    platforms: [plats[i % 3]], sources: ["nvd", "epss"], published: ago(i % 120),
+  })));
+  const t0 = performance.now();
+  for (const f of [{ sev: ["critical"] }, { platform: "Windows", days: 7 }, { exploited: true, type: "vulnerability" },
+    { source: "nvd", sev: ["high", "medium"], days: 30, platform: "Linux" }]) F.apply(big, f, NOW);
+  const ms = (performance.now() - t0) / 4;
+  assert.ok(ms < 250, `average ${ms.toFixed(1)} ms`);
+});
+
+const searchCards = () => F.prepare([
+  { id: "ws", title: "Windows Server 2022 remote code execution", ids: ["CVE-2026-1111"], products: ["Windows Server 2022"], vendors: ["Microsoft"], published: ago(1) },
+  { id: "w10", title: "Windows 10 kernel flaw", ids: ["CVE-2026-2222"], products: ["Windows 10"], vendors: ["Microsoft"], published: ago(1) },
+  { id: "cis", title: "IOS XE web UI privilege escalation", ids: ["CVE-2026-3333"], products: ["IOS XE"], vendors: ["Cisco"], published: ago(1) },
+  { id: "srv", title: "Generic server bug", ids: ["CVE-2026-4444"], products: ["Zürich Gateway"], vendors: ["Acme"], published: ago(1) },
+  { id: "bad", title: 42, ids: "CVE-2026-5555", products: [null, 7], vendors: null, published: ago(1) },
+]);
+
+test('search: "Windows Server" and "Cisco" return the right items (plan step 3)', () => {
+  const all = searchCards();
+  assert.equal(F.apply(all, { q: "Windows Server" }, NOW).map((c) => c.id).join(","), "ws");
+  assert.equal(F.apply(all, { q: "cisco" }, NOW).map((c) => c.id).join(","), "cis", "vendor, any case");
+  assert.equal(F.apply(all, { q: "  windows   " }, NOW).map((c) => c.id).join(","), "ws,w10");
+});
+
+test("search: identifiers, accents, AND of words, no match across fields", () => {
+  const all = searchCards();
+  assert.equal(ids(F.apply(all, { q: "cve-2026-3333" }, NOW)), "cis");
+  assert.equal(ids(F.apply(all, { q: "zurich" }, NOW)), "srv", "accents folded");
+  assert.equal(ids(F.apply(all, { q: "microsoft kernel" }, NOW)), "w10", "every word must appear");
+  assert.equal(ids(F.apply(all, { q: "2022 microsoft" }, NOW)), "ws");
+  assert.equal(ids(F.apply(all, { q: "xe\ncisco" }, NOW)), "cis", "whitespace in the query is one space");
+  assert.equal(ids(F.apply(all, { q: "server\nmicrosoft" }, NOW)), "ws");
+  assert.equal(ids(F.apply(all, { q: "CVE-2026-5555" }, NOW)), "", "a non-list field is not searched");
+  assert.equal(ids(F.apply(all, { q: "nothing like this" }, NOW)), "");
+});
+
+test("search combines with the other filters and is cleaned", () => {
+  const all = searchCards();
+  all[0].sev = "critical";
+  assert.equal(ids(F.apply(all, { q: "windows", sev: ["critical"] }, NOW)), "ws");
+  assert.equal(F.clean({ q: "a".repeat(500) }).q.length, 200);
+  assert.equal(F.clean({ q: 5 }).q, "");
+  assert.ok(!F.isEmpty(F.clean({ q: "x" })));
+});
+
+test("speed: search on 150,000 cards stays well under a second", () => {
+  const big = F.prepare(Array.from({ length: 150000 }, (_, i) => ({
+    id: String(i), title: `Item ${i} in product ${i % 997}`, ids: [`CVE-2026-${i}`], products: [`Product ${i % 997}`],
+    vendors: [i % 7 ? "Acme" : "Cisco"], published: ago(i % 120),
+  })));
+  const t0 = performance.now();
+  for (const q of ["cisco", "product 42", "cve-2026-1499", "no such words here"]) F.apply(big, { q }, NOW);
+  const ms = (performance.now() - t0) / 4;
+  assert.ok(ms < 250, `average ${ms.toFixed(1)} ms`);
+});
+
+const sortCards = () => F.prepare([
+  { id: "a", sev: "high", score: 7.5, exploited: false, epss: 0.1, published: ago(5) },
+  { id: "b", sev: "critical", score: null, exploited: true, epss: 0.02, published: ago(1) },
+  { id: "c", sev: "critical", score: 9.8, exploited: false, epss: null, published: ago(30) },
+  { id: "d", sev: "high", score: null, exploited: true, epss: 0.5, published: "bad" },
+  { id: "e", sev: "unrated", score: null, exploited: false, published: ago(2) },
+]);
+
+test("sort orders are stable and keep the file order on ties", () => {
+  const all = sortCards();
+  assert.equal(ids(F.sort(all, "changed")), "abcde", "file order");
+  assert.equal(ids(F.sort(all, "published")), "beacd", "newest first, unreadable date last");
+  assert.equal(ids(F.sort(all, "severity")), "cabde", "score first, then the severity word");
+  assert.equal(ids(F.sort(all, "exploited")), "bdcae", "exploited first, most severe first among them");
+  assert.equal(ids(F.sort(all, "epss")), "dabce", "no score last, ties in file order");
+  assert.equal(ids(F.sort(all, "<script>")), "abcde", "unknown key = file order");
+  assert.equal(ids(all), "abcde", "the input is not changed");
+});
+
+test("speed: sorting 150,000 cards stays under half a second", () => {
+  const big = F.prepare(Array.from({ length: 150000 }, (_, i) => ({
+    id: String(i), sev: F.SEVERITIES[i % 5], score: i % 3 ? (i % 100) / 10 : null, exploited: i % 40 === 0,
+    epss: (i % 1000) / 1000, published: ago(i % 120),
+  })));
+  for (const k of ["published", "severity", "exploited", "epss", "relevance"]) {
+    const t0 = performance.now();
+    F.sort(big, k, { now: NOW, terms: ["windows server", "cisco"] });
+    const ms = performance.now() - t0;
+    assert.ok(ms < 500, `${k}: ${ms.toFixed(0)} ms`);
+  }
+});
+
+test("watchlist: any term matches, each term like a search; empty list matches nothing", () => {
+  const all = searchCards();
+  const terms = ["IOS XE", "zurich gateway", "  "];
+  assert.equal(F.apply(all, { watch: true }, NOW, terms).map((c) => c.id).join(","), "cis,srv");
+  assert.equal(F.apply(all, { watch: true, q: "cisco" }, NOW, terms).map((c) => c.id).join(","), "cis");
+  assert.equal(F.apply(all, { watch: true }, NOW, []).length, 0);
+  assert.equal(F.apply(all, { watch: true }, NOW, undefined).length, 0);
+  assert.equal(F.apply(all, {}, NOW, []).length, all.length, "terms ignored when watch is off");
+  const prepared = F.prepareTerms(["Windows Server", 7, "microsoft"]);
+  assert.equal(F.watchHit(all[0], prepared), "Windows Server", "first matching term wins");
+  assert.equal(F.watchHit(all[1], prepared), "microsoft");
+  assert.equal(F.watchHit(all[2], prepared), "");
+});
+
+
+test("relevance: each part of the 0-100 formula", () => {
+  const [c] = F.prepare([{ sev: "critical", score: 10, exploited: true, epss: 1, published: ago(0),
+    sources: ["nvd", "cisa_kev", "nvd", "msrc"], title: "Cisco IOS XE flaw" }]);
+  const r = F.relevance(c, NOW, F.prepareTerms(["ios xe"]));
+  assert.deepEqual({ ...r.parts }, { severity: 35, exploited: 25, epss: 15, recent: 15, sources: 5, watchlist: 5 });
+  assert.equal(r.score, 100);
+  const [d] = F.prepare([{ sev: "high", score: null, exploited: false, epss: 0.01, published: ago(30), sources: ["nvd"] }]);
+  const p = F.relevance(d, NOW, null).parts;
+  assert.equal(p.severity, 24, "no score: points by severity word");
+  assert.equal(p.epss, 1.5, "1 % exploit chance already counts (square root)");
+  assert.equal(p.recent, 5.5, "about a third after 30 days");
+  assert.equal(p.sources + p.exploited + p.watchlist, 0);
+  const [k] = F.prepare([{ sev: "medium", score: 5, published: ago(400), exploited_since: ago(1) }]);
+  assert.ok(F.relevance(k, NOW, null).parts.recent > 14, "added to CISA KEV yesterday counts as recent");
+});
+
+test("relevance: untrusted values never break it or push it out of 0-100", () => {
+  for (const bad of [{}, { score: "9.8", epss: "1", sev: "<b>", exploited: "yes", sources: "nvd", published: "x" },
+    { score: 1e9, epss: 1e9, published: ago(-1000), sources: Array(1000).fill(0).map((_, i) => `s${i}`) },
+    { score: -5, epss: -1, published: ago(1e6) }]) {
+    const [c] = F.prepare([bad]);
+    const r = F.relevance(c, NOW, F.prepareTerms(["x"]));
+    assert.ok(Number.isInteger(r.score) && r.score >= 0 && r.score <= 100, JSON.stringify(bad));
+  }
+  const [s] = F.prepare([{ score: "9.8", exploited: "yes" }]);
+  assert.equal(F.relevance(s, NOW, null).parts.exploited, 0, "only a real true counts");
+});
+
+test("relevance sort: exploited and fresh first, watchlist breaks the tie", () => {
+  const all = F.prepare([
+    { id: "old", sev: "critical", score: 9.8, exploited: false, published: ago(300), title: "a" },
+    { id: "kev", sev: "high", score: 7.5, exploited: true, epss: 0.4, published: ago(2), title: "b" },
+    { id: "w1", sev: "medium", score: 5, published: ago(10), title: "nginx bug" },
+    { id: "w2", sev: "medium", score: 5, published: ago(10), title: "apache bug" },
+  ]);
+  assert.equal(ids(F.sort(all, "relevance", { now: NOW, terms: [] })), "kevoldw1w2");
+  assert.equal(ids(F.sort(all, "relevance", { now: NOW, terms: ["apache"] })), "kevoldw2w1");
+  assert.ok(F.SORTS.includes("relevance"));
+});

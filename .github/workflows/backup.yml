@@ -1,0 +1,106 @@
+# Encrypted database backup (issue #15), every night at 02:23 UTC.
+#
+# - Sunday (UTC): full dump of every table (~150 MB out of Neon after retention).
+#   Other nights: state only (source watermarks/cursors, runs, retired ids, retention
+#   log; a few hundred KB). Design decision 2026-11-18: Neon Free allows 5 GB of data out
+#   a month; a full dump every night would use most of it. Every item is also in the
+#   published month files.
+# - OFF until the owner switches it on: the job runs only when the repository variable
+#   THREATLENS_BACKUP is "on" (Settings → Secrets and variables → Actions → Variables).
+#   Needs secrets THREATLENS_BACKUP_PASSPHRASE (20+ characters, kept somewhere safe:
+#   without it the backups cannot be read) and READER_DATABASE_URL (read-only login;
+#   required: no fallback to the owner, pentest TL-2026-08).
+# - The dump is encrypted before it touches the disk; the upload job never sees the
+#   database secret or the passphrase. Keeps the newest 4 full and 7 state backups in
+#   the private release "backups".
+# - Restore: see docs/backup.md.
+name: backup
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "auto = full on Sunday, state otherwise"
+        type: choice
+        options: [auto, full, state]
+        default: auto
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    if: vars.THREATLENS_BACKUP == 'on'
+    runs-on: ubuntu-24.04                      # needs sudo apt-get for the PostgreSQL client: standard runner
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/run.txt
+      - name: Install
+        run: pip install --require-hashes -r requirements/run.txt
+      - name: PostgreSQL 18 client (Neon runs 18; pg_dump must not be older)
+        run: scripts/install-pg-client.sh 18
+      - name: Dump and encrypt
+        env:
+          DATABASE_URL: ${{ secrets.READER_DATABASE_URL }}
+          THREATLENS_BACKUP_PASSPHRASE: ${{ secrets.THREATLENS_BACKUP_PASSPHRASE }}
+          KIND: ${{ inputs.kind || 'auto' }}
+        run: |
+          set -o pipefail
+          { echo '```'; python -m threatlens.backup dump --kind "$KIND" --out out; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: artifact
+        with:
+          name: backup-${{ github.run_id }}
+          path: out/
+          retention-days: 1
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
+
+  upload:
+    needs: dump
+    runs-on: ubuntu-slim                       # gh + the standard-library prune rule only: cheapest runner (#44)
+    timeout-minutes: 15
+    permissions:
+      contents: write                          # the backups release
+      actions: write                           # delete the hand-over artifact
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: backup-${{ github.run_id }}
+          path: out
+      - name: Upload to the backups release and prune old ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view backups --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create backups --repo "$GITHUB_REPOSITORY" --prerelease --title "Database backups" \
+              --notes "Encrypted database backups (docs/backup.md). Newest 4 full + 7 state kept."
+          gh release upload backups --repo "$GITHUB_REPOSITORY" --clobber out/*
+          gh release view backups --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+            | python3 -m threatlens.backup_names --keep-full 4 --keep-state 7 \
+            | while read -r name; do
+                gh release delete-asset backups "$name" --repo "$GITHUB_REPOSITORY" --yes
+              done
+      - name: Delete the hand-over artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.dump.outputs.artifact-id }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"

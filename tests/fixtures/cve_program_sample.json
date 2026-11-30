@@ -1,0 +1,1096 @@
+{
+ "titled_v31": {
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+   "cveId": "CVE-2024-38795",
+   "assignerOrgId": "21595511-bba5-4825-b968-b78d1f9984a3",
+   "state": "PUBLISHED",
+   "assignerShortName": "Patchstack",
+   "dateReserved": "2024-06-19T15:08:12.137Z",
+   "datePublished": "2024-08-29T14:08:46.179Z",
+   "dateUpdated": "2026-11-16T08:16:12.642Z"
+  },
+  "containers": {
+   "cna": {
+    "providerMetadata": {
+     "orgId": "21595511-bba5-4825-b968-b78d1f9984a3",
+     "shortName": "Patchstack",
+     "dateUpdated": "2026-11-16T08:16:12.642Z"
+    },
+    "title": "WordPress ListingPro plugin <= 2.9.4 - Unauthenticated SQL Injection vulnerability",
+    "datePublic": "2024-07-22T12:38:05.000Z",
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection') vulnerability in Emraan Cheema ListingPro listingpro-plugin allows SQL Injection.This issue affects ListingPro: from n/a through 2.9.4.",
+      "supportingMedia": [
+       {
+        "type": "text/html",
+        "base64": false,
+        "value": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection') vulnerability in Emraan Cheema ListingPro listingpro-plugin allows SQL Injection.<p>This issue affects ListingPro: from n/a through 2.9.4.</p>"
+       }
+      ]
+     }
+    ],
+    "affected": [
+     {
+      "vendor": "Emraan Cheema",
+      "product": "ListingPro",
+      "packageName": "listingpro-plugin",
+      "collectionURL": "https://themeforest.net",
+      "defaultStatus": "unaffected",
+      "versions": [
+       {
+        "version": "0",
+        "versionType": "custom",
+        "status": "affected",
+        "lessThanOrEqual": "2.9.4",
+        "changes": [
+         {
+          "at": "2.9.5",
+          "status": "unaffected"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://patchstack.com/database/wordpress/plugin/listingpro-plugin/vulnerability/wordpress-listingpro-plugin-2-9-3-unauthenticated-sql-injection-vulnerability?_s_id=cve",
+      "tags": [
+       "vdb-entry"
+      ]
+     }
+    ],
+    "credits": [
+     {
+      "lang": "en",
+      "value": "Rafie Muhammad | Patchstack Bug Bounty Program",
+      "type": "finder"
+     }
+    ],
+    "metrics": [
+     {
+      "format": "CVSS",
+      "scenarios": [
+       {
+        "lang": "en",
+        "value": "GENERAL"
+       }
+      ],
+      "cvssV3_1": {
+       "version": "3.1",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:L",
+       "baseScore": 9.3,
+       "baseSeverity": "CRITICAL",
+       "attackVector": "NETWORK",
+       "attackComplexity": "LOW",
+       "privilegesRequired": "NONE",
+       "userInteraction": "NONE",
+       "scope": "CHANGED",
+       "confidentialityImpact": "HIGH",
+       "integrityImpact": "NONE",
+       "availabilityImpact": "LOW"
+      }
+     }
+    ],
+    "problemTypes": [
+     {
+      "descriptions": [
+       {
+        "cweId": "CWE-89",
+        "description": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+        "lang": "en",
+        "type": "CWE"
+       }
+      ]
+     }
+    ],
+    "impacts": [
+     {
+      "capecId": "CAPEC-66",
+      "descriptions": [
+       {
+        "lang": "en",
+        "value": "SQL Injection"
+       }
+      ]
+     }
+    ],
+    "solutions": [
+     {
+      "lang": "en",
+      "value": "Update the WordPress ListingPro plugin to the latest available version (at least 2.9.5).",
+      "supportingMedia": [
+       {
+        "type": "text/html",
+        "base64": false,
+        "value": "Update the WordPress ListingPro plugin to the latest available version (at least 2.9.5)."
+       }
+      ]
+     }
+    ],
+    "tags": [
+     "x_known-exploited-vulnerability"
+    ]
+   },
+   "adp": [
+    {
+     "affected": [
+      {
+       "vendor": "cridio",
+       "product": "listingpro",
+       "cpes": [
+        "cpe:2.3:a:cridio:listingpro:*:*:*:*:*:wordpress:*:*"
+       ],
+       "defaultStatus": "unaffected",
+       "versions": [
+        {
+         "version": "0",
+         "status": "affected",
+         "lessThanOrEqual": "2.9.4",
+         "versionType": "custom"
+        }
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "other": {
+        "type": "ssvc",
+        "content": {
+         "timestamp": "2024-08-29T14:28:53.176223Z",
+         "id": "CVE-2024-38795",
+         "options": [
+          {
+           "Exploitation": "none"
+          },
+          {
+           "Automatable": "yes"
+          },
+          {
+           "Technical Impact": "partial"
+          }
+         ],
+         "role": "CISA Coordinator",
+         "version": "2.0.3"
+        }
+       }
+      }
+     ],
+     "title": "CISA ADP Vulnrichment",
+     "providerMetadata": {
+      "orgId": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "shortName": "CISA-ADP",
+      "dateUpdated": "2024-08-29T14:30:25.589Z"
+     }
+    }
+   ]
+  }
+ },
+ "no_title": {
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+   "cveId": "CVE-2026-100962",
+   "assignerOrgId": "9576f279-3576-44b5-a4af-b9a8644b2de6",
+   "state": "PUBLISHED",
+   "assignerShortName": "nvidia",
+   "dateReserved": "2026-09-27T10:22:17.374Z",
+   "datePublished": "2026-11-10T12:58:21.261Z",
+   "dateUpdated": "2026-11-16T12:31:02.594Z"
+  },
+  "containers": {
+   "cna": {
+    "providerMetadata": {
+     "orgId": "9576f279-3576-44b5-a4af-b9a8644b2de6",
+     "shortName": "nvidia",
+     "dateUpdated": "2026-11-10T12:58:21.261Z"
+    },
+    "problemTypes": [
+     {
+      "descriptions": [
+       {
+        "cweId": "CWE-918",
+        "description": "CWE-918 Server-Side Request Forgery (SSRF)",
+        "lang": "en",
+        "type": "CWE"
+       }
+      ]
+     }
+    ],
+    "affected": [
+     {
+      "defaultStatus": "unaffected",
+      "product": "Nemo Deploy",
+      "platforms": [
+       "All"
+      ],
+      "vendor": "NVIDIA",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "0-0.7.0"
+       }
+      ]
+     }
+    ],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "NVIDIA NeMo Export-Deploy for all platforms contains a vulnerability in multimodal deployment where an attacker could cause a server-side request forgery. A successful exploit of this vulnerability might cause information disclosure.",
+      "supportingMedia": [
+       {
+        "base64": false,
+        "type": "text/html",
+        "value": "NVIDIA NeMo Export-Deploy for all platforms contains a vulnerability in multimodal deployment where an attacker could cause a server-side request forgery. A successful exploit of this vulnerability might cause information disclosure."
+       }
+      ]
+     }
+    ],
+    "impacts": [
+     {
+      "descriptions": [
+       {
+        "lang": "en",
+        "value": "information disclosure"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100962"
+     },
+     {
+      "url": "https://www.cve.org/CVERecord?id=CVE-2026-100962"
+     },
+     {
+      "url": "https://github.com/NVIDIA/product-security/tree/main/2026/5920"
+     }
+    ],
+    "metrics": [
+     {
+      "cvssV3_1": {
+       "attackVector": "NETWORK",
+       "attackComplexity": "LOW",
+       "privilegesRequired": "NONE",
+       "userInteraction": "NONE",
+       "scope": "UNCHANGED",
+       "confidentialityImpact": "LOW",
+       "integrityImpact": "NONE",
+       "availabilityImpact": "NONE",
+       "version": "3.1",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+       "baseScore": 5.3,
+       "baseSeverity": "MEDIUM"
+      },
+      "format": "CVSS",
+      "scenarios": [
+       {
+        "lang": "en",
+        "value": "GENERAL"
+       }
+      ]
+     }
+    ],
+    "source": {
+     "discovery": "UNKNOWN"
+    },
+    "x_generator": {
+     "engine": "NVIDIA PSIRT"
+    }
+   },
+   "adp": [
+    {
+     "metrics": [
+      {
+       "other": {
+        "type": "ssvc",
+        "content": {
+         "timestamp": "2026-11-16T12:30:44.691097Z",
+         "id": "CVE-2026-100962",
+         "options": [
+          {
+           "Exploitation": "none"
+          },
+          {
+           "Automatable": "yes"
+          },
+          {
+           "Technical Impact": "partial"
+          }
+         ],
+         "role": "CISA Coordinator",
+         "version": "2.0.3"
+        }
+       }
+      }
+     ],
+     "title": "CISA ADP Vulnrichment",
+     "providerMetadata": {
+      "orgId": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "shortName": "CISA-ADP",
+      "dateUpdated": "2026-11-16T12:31:02.594Z"
+     }
+    }
+   ]
+  }
+ },
+ "v4_and_v31": {
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+   "cveId": "CVE-2023-54423",
+   "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+   "state": "PUBLISHED",
+   "assignerShortName": "VulnCheck",
+   "dateReserved": "2026-11-12T20:47:05.179Z",
+   "datePublished": "2026-11-13T09:37:04.518Z",
+   "dateUpdated": "2026-11-16T20:44:11.431Z"
+  },
+  "containers": {
+   "cna": {
+    "providerMetadata": {
+     "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+     "shortName": "VulnCheck",
+     "dateUpdated": "2026-11-13T09:37:04.518Z"
+    },
+    "datePublic": "2023-12-08T00:00:00.000Z",
+    "title": "OpenMage magento-lts before 20.2.0 Stored XSS via TinyMCE WYSIWYG Editor",
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "OpenMage magento-lts before 20.2.0 contains a stored cross-site scripting vulnerability because the TinyMCE WYSIWYG editor fails to filter scripts in specially crafted HTML tags. Attackers can inject an img element with a malicious onmouseover attribute to execute scripts in the browsers of users viewing the rendered content."
+     }
+    ],
+    "problemTypes": [
+     {
+      "descriptions": [
+       {
+        "lang": "en",
+        "description": "Improper Neutralization of Script in Attributes of IMG Tags in a Web Page",
+        "cweId": "CWE-82",
+        "type": "CWE"
+       }
+      ]
+     }
+    ],
+    "affected": [
+     {
+      "vendor": "OpenMage",
+      "product": "magento-lts",
+      "defaultStatus": "unaffected",
+      "versions": [
+       {
+        "version": "0",
+        "status": "affected",
+        "versionType": "semver",
+        "lessThan": "20.2.0"
+       },
+       {
+        "version": "20.2.0",
+        "status": "unaffected",
+        "versionType": "semver"
+       }
+      ]
+     }
+    ],
+    "metrics": [
+     {
+      "format": "CVSS",
+      "cvssV4_0": {
+       "version": "4.0",
+       "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:P/VC:H/VI:L/VA:L/SC:H/SI:L/SA:L",
+       "attackVector": "NETWORK",
+       "attackComplexity": "LOW",
+       "attackRequirements": "NONE",
+       "privilegesRequired": "HIGH",
+       "userInteraction": "PASSIVE",
+       "vulnConfidentialityImpact": "HIGH",
+       "vulnIntegrityImpact": "LOW",
+       "vulnAvailabilityImpact": "LOW",
+       "subConfidentialityImpact": "HIGH",
+       "subIntegrityImpact": "LOW",
+       "subAvailabilityImpact": "LOW",
+       "baseScore": 8.3,
+       "baseSeverity": "HIGH"
+      }
+     },
+     {
+      "format": "CVSS",
+      "cvssV3_1": {
+       "version": "3.1",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:R/S:C/C:H/I:L/A:L",
+       "attackVector": "NETWORK",
+       "attackComplexity": "LOW",
+       "privilegesRequired": "HIGH",
+       "userInteraction": "REQUIRED",
+       "scope": "CHANGED",
+       "confidentialityImpact": "HIGH",
+       "integrityImpact": "LOW",
+       "availabilityImpact": "LOW",
+       "baseScore": 7.5,
+       "baseSeverity": "HIGH"
+      }
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/OpenMage/magento-lts/security/advisories/GHSA-9j5w-2cqc-cwj9",
+      "tags": [
+       "vendor-advisory"
+      ],
+      "name": "GitHub Security Advisory (GHSA-9j5w-2cqc-cwj9)"
+     },
+     {
+      "name": "VulnCheck Advisory: OpenMage magento-lts before 20.2.0 Stored XSS via TinyMCE WYSIWYG Editor",
+      "tags": [
+       "third-party-advisory"
+      ],
+      "url": "https://www.vulncheck.com/advisories/openmage-magento-lts-before-20.2.0-stored-xss-via-tinymce-wysiwyg-editor"
+     }
+    ],
+    "credits": [
+     {
+      "lang": "en",
+      "value": "halitAKAYDIN",
+      "type": "finder"
+     }
+    ],
+    "x_generator": {
+     "engine": "vulncheck-endgame"
+    }
+   },
+   "adp": [
+    {
+     "metrics": [
+      {
+       "other": {
+        "type": "ssvc",
+        "content": {
+         "timestamp": "2026-11-16T20:44:02.234813Z",
+         "id": "CVE-2023-54423",
+         "options": [
+          {
+           "Exploitation": "none"
+          },
+          {
+           "Automatable": "no"
+          },
+          {
+           "Technical Impact": "partial"
+          }
+         ],
+         "role": "CISA Coordinator",
+         "version": "2.0.3"
+        }
+       }
+      }
+     ],
+     "title": "CISA ADP Vulnrichment",
+     "providerMetadata": {
+      "orgId": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "shortName": "CISA-ADP",
+      "dateUpdated": "2026-11-16T20:44:11.431Z"
+     }
+    }
+   ]
+  }
+ },
+ "no_cvss": {
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+   "cveId": "CVE-2025-66621",
+   "assignerOrgId": "f0158376-9dc2-43b6-827c-5f631a4d8d09",
+   "state": "PUBLISHED",
+   "assignerShortName": "apache",
+   "dateReserved": "2025-12-05T15:03:47.661Z",
+   "datePublished": "2026-11-06T11:38:46.849Z",
+   "dateUpdated": "2026-11-16T16:00:29.384Z"
+  },
+  "containers": {
+   "cna": {
+    "providerMetadata": {
+     "orgId": "f0158376-9dc2-43b6-827c-5f631a4d8d09",
+     "shortName": "apache",
+     "dateUpdated": "2026-11-06T11:38:46.849Z"
+    },
+    "title": "Apache James: SASL OAUTHBEARER do not validate aud in JWT payload if misconfigred",
+    "problemTypes": [
+     {
+      "descriptions": [
+       {
+        "description": "CWE-345 Insufficient Verification of Data Authenticity",
+        "lang": "en",
+        "cweId": "CWE-345",
+        "type": "CWE"
+       }
+      ]
+     }
+    ],
+    "source": {
+     "discovery": "EXTERNAL"
+    },
+    "affected": [
+     {
+      "vendor": "Apache Software Foundation",
+      "product": "Apache James",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "3.9.0",
+        "lessThan": "3.9.1",
+        "versionType": "semver"
+       }
+      ],
+      "defaultStatus": "unaffected"
+     }
+    ],
+    "descriptions": [
+     {
+      "value": "Apache James SASL OAuthBearer/XOAUTH2 prior versions 3.9.1 fails to validate correctly AUD claim of JWT payloads when introspection is not configured.\n\nThis allows an attacker with valid credentials to access the mail server even if they are not authorized to do so.\n\nWe recommend users to upgrade to non vulnerable version that forces explicit configuration of aud claims and forces introspection.",
+      "lang": "en",
+      "supportingMedia": [
+       {
+        "type": "text/html",
+        "base64": false,
+        "value": "Apache James SASL OAuthBearer/XOAUTH2 prior versions 3.9.1 fails to validate correctly AUD claim of JWT payloads when introspection is not configured.<br><br>This allows an attacker with valid credentials to access the mail server even if they are not authorized to do so.<br><br>We recommend users to upgrade to non vulnerable version that forces explicit configuration of aud claims and forces introspection."
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://lists.apache.org/thread.html/xz1g0blzcbxod69oktyq84h7t06xzov6",
+      "tags": [
+       "vendor-advisory"
+      ]
+     }
+    ],
+    "metrics": [
+     {
+      "other": {
+       "type": "Textual description of severity",
+       "content": {
+        "text": "moderate"
+       }
+      },
+      "scenarios": [
+       {
+        "lang": "en",
+        "value": "GENERAL"
+       }
+      ]
+     }
+    ],
+    "credits": [
+     {
+      "lang": "en",
+      "value": "The Apache James PMC would like to thanks Felix Auringer for this report",
+      "type": "finder"
+     }
+    ],
+    "x_generator": {
+     "engine": "Vulnogram 0.2.0"
+    }
+   },
+   "adp": [
+    {
+     "title": "CVE Program Container",
+     "references": [
+      {
+       "url": "http://www.openwall.com/lists/oss-security/2026/11/06/13"
+      }
+     ],
+     "providerMetadata": {
+      "orgId": "af854a3a-2127-422b-91ae-364da2661108",
+      "shortName": "CVE",
+      "dateUpdated": "2026-11-06T19:05:02.068Z"
+     }
+    },
+    {
+     "metrics": [
+      {
+       "cvssV3_1": {
+        "scope": "UNCHANGED",
+        "version": "3.1",
+        "baseScore": 8.1,
+        "attackVector": "NETWORK",
+        "baseSeverity": "HIGH",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+        "integrityImpact": "HIGH",
+        "userInteraction": "NONE",
+        "attackComplexity": "LOW",
+        "availabilityImpact": "NONE",
+        "privilegesRequired": "LOW",
+        "confidentialityImpact": "HIGH"
+       }
+      },
+      {
+       "other": {
+        "type": "ssvc",
+        "content": {
+         "timestamp": "2026-11-10T18:47:45.501078Z",
+         "id": "CVE-2025-66621",
+         "options": [
+          {
+           "Exploitation": "none"
+          },
+          {
+           "Automatable": "yes"
+          },
+          {
+           "Technical Impact": "total"
+          }
+         ],
+         "role": "CISA Coordinator",
+         "version": "2.0.3"
+        }
+       }
+      }
+     ],
+     "title": "CISA ADP Vulnrichment",
+     "providerMetadata": {
+      "orgId": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "shortName": "CISA-ADP",
+      "dateUpdated": "2026-11-16T16:00:29.384Z"
+     }
+    }
+   ]
+  }
+ },
+ "rejected": {
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+   "cveId": "CVE-2026-65683",
+   "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+   "state": "REJECTED",
+   "dateReserved": "2026-07-22T20:26:09.978Z",
+   "dateUpdated": "2026-11-16T20:19:12.690Z",
+   "dateRejected": "2026-11-16T20:19:12.690Z",
+   "assignerShortName": "VulnCheck"
+  },
+  "containers": {
+   "cna": {
+    "rejectedReasons": [
+     {
+      "lang": "en",
+      "value": "This CVE ID has been rejected or withdrawn by its CVE Numbering Authority."
+     }
+    ],
+    "providerMetadata": {
+     "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+     "shortName": "VulnCheck",
+     "dateUpdated": "2026-11-16T20:19:12.690Z"
+    }
+   }
+  }
+ },
+ "multi_affected": {
+  "dataType": "CVE_RECORD",
+  "dataVersion": "5.2",
+  "cveMetadata": {
+   "cveId": "CVE-2025-53700",
+   "assignerOrgId": "7281d04a-a537-43df-bfb4-fa4110af9d01",
+   "state": "PUBLISHED",
+   "assignerShortName": "jci",
+   "dateReserved": "2025-07-08T14:48:42.604Z",
+   "datePublished": "2026-11-13T21:56:12.492Z",
+   "dateUpdated": "2026-11-16T22:53:14.099Z"
+  },
+  "containers": {
+   "cna": {
+    "providerMetadata": {
+     "orgId": "7281d04a-a537-43df-bfb4-fa4110af9d01",
+     "shortName": "jci",
+     "dateUpdated": "2026-11-13T21:56:12.492Z"
+    },
+    "problemTypes": [
+     {
+      "descriptions": [
+       {
+        "lang": "en",
+        "description": "CWE\u2011922 Insecure Storage of Sensitive Information"
+       }
+      ]
+     }
+    ],
+    "impacts": [
+     {
+      "descriptions": [
+       {
+        "lang": "en",
+        "value": "CAPEC\u201115 File Manipulation"
+       }
+      ]
+     }
+    ],
+    "affected": [
+     {
+      "vendor": "Johnson Controls",
+      "product": "iSTAR Ultra",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "0",
+        "lessThan": "6.9.2.CU02",
+        "versionType": "custom"
+       }
+      ],
+      "defaultStatus": "unaffected"
+     },
+     {
+      "vendor": "Johnson Controls",
+      "product": "iSTAR Ultra SE",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "0",
+        "lessThan": "6.9.2.CU02",
+        "versionType": "custom"
+       }
+      ],
+      "defaultStatus": "unaffected"
+     },
+     {
+      "vendor": "Johnson Controls",
+      "product": "iSTAR Ultra G2",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "0",
+        "lessThan": "6.9.2.CU02",
+        "versionType": "custom"
+       }
+      ],
+      "defaultStatus": "unaffected"
+     },
+     {
+      "vendor": "Johnson Controls",
+      "product": "iSTAR Ultra G2 SE",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "0",
+        "lessThan": "6.9.2.CU02",
+        "versionType": "custom"
+       }
+      ],
+      "defaultStatus": "unaffected"
+     },
+     {
+      "vendor": "Johnson Controls",
+      "product": "iSTAR Edge G2",
+      "versions": [
+       {
+        "status": "affected",
+        "version": "0",
+        "lessThan": "6.9.2.CU02",
+        "versionType": "custom"
+       }
+      ],
+      "defaultStatus": "unaffected"
+     }
+    ],
+    "cpeApplicability": [
+     {
+      "operator": "OR",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:johnson_controls:istar_ultra:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "0",
+          "versionEndExcluding": "6.9.2.cu02"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:johnson_controls:istar_ultra_se:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "0",
+          "versionEndExcluding": "6.9.2.cu02"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:johnson_controls:istar_ultra_g2:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "0",
+          "versionEndExcluding": "6.9.2.cu02"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:johnson_controls:istar_ultra_g2_se:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "0",
+          "versionEndExcluding": "6.9.2.cu02"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:johnson_controls:istar_edge_g2:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "0",
+          "versionEndExcluding": "6.9.2.cu02"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "CWE\u2011922 Insecure Storage of Sensitive Information vulnerability in Johnson Controls iSTAR Ultra, Johnson Controls iSTAR Ultra SE, Johnson Controls iSTAR Ultra G2, Johnson Controls iSTAR Ultra G2 SE, and Johnson Controls iSTAR Edge G2 allows CAPEC\u201115 File Manipulation.\n\nThis issue affects iSTAR Ultra: before 6.9.2.CU02; iSTAR Ultra SE: before 6.9.2.CU02; iSTAR Ultra G2: before 6.9.2.CU02; iSTAR Ultra G2 SE: before 6.9.2.CU02; iSTAR Edge G2: before 6.9.2.CU02.",
+      "supportingMedia": [
+       {
+        "type": "text/html",
+        "base64": false,
+        "value": "CWE\u2011922 Insecure Storage of Sensitive Information vulnerability in Johnson Controls iSTAR Ultra, Johnson Controls iSTAR Ultra SE, Johnson Controls iSTAR Ultra G2, Johnson Controls iSTAR Ultra G2 SE, and Johnson Controls iSTAR Edge G2 allows CAPEC\u201115 File Manipulation.<p>This issue affects iSTAR Ultra: before 6.9.2.CU02; iSTAR Ultra SE: before 6.9.2.CU02; iSTAR Ultra G2: before 6.9.2.CU02; iSTAR Ultra G2 SE: before 6.9.2.CU02; iSTAR Edge G2: before 6.9.2.CU02.</p>"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://www.johnsoncontrols.com/trust-center/cybersecurity/security-advisories"
+     }
+    ],
+    "metrics": [
+     {
+      "format": "CVSS",
+      "scenarios": [
+       {
+        "lang": "en",
+        "value": "GENERAL"
+       }
+      ],
+      "cvssV4_0": {
+       "attackVector": "LOCAL",
+       "attackComplexity": "LOW",
+       "attackRequirements": "NONE",
+       "privilegesRequired": "LOW",
+       "userInteraction": "NONE",
+       "vulnConfidentialityImpact": "NONE",
+       "subConfidentialityImpact": "HIGH",
+       "vulnIntegrityImpact": "NONE",
+       "subIntegrityImpact": "HIGH",
+       "vulnAvailabilityImpact": "NONE",
+       "subAvailabilityImpact": "HIGH",
+       "exploitMaturity": "NOT_DEFINED",
+       "Safety": "NOT_DEFINED",
+       "Automatable": "NOT_DEFINED",
+       "Recovery": "NOT_DEFINED",
+       "valueDensity": "NOT_DEFINED",
+       "vulnerabilityResponseEffort": "NOT_DEFINED",
+       "providerUrgency": "NOT_DEFINED",
+       "version": "4.0",
+       "baseSeverity": "MEDIUM",
+       "baseScore": 6.3,
+       "vectorString": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:H"
+      }
+     }
+    ],
+    "source": {
+     "discovery": "UNKNOWN"
+    },
+    "x_generator": {
+     "engine": "Vulnogram 1.0.5"
+    }
+   },
+   "adp": [
+    {
+     "problemTypes": [
+      {
+       "descriptions": [
+        {
+         "type": "CWE",
+         "cweId": "CWE-922",
+         "lang": "en",
+         "description": "CWE-922 Insecure Storage of Sensitive Information"
+        }
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "other": {
+        "type": "ssvc",
+        "content": {
+         "timestamp": "2026-11-16T22:53:09.900649Z",
+         "id": "CVE-2025-53700",
+         "options": [
+          {
+           "Exploitation": "none"
+          },
+          {
+           "Automatable": "no"
+          },
+          {
+           "Technical Impact": "partial"
+          }
+         ],
+         "role": "CISA Coordinator",
+         "version": "2.0.3"
+        }
+       }
+      }
+     ],
+     "title": "CISA ADP Vulnrichment",
+     "providerMetadata": {
+      "orgId": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "shortName": "CISA-ADP",
+      "dateUpdated": "2026-11-16T22:53:14.099Z"
+     }
+    }
+   ]
+  }
+ },
+ "na_vendor": {
+  "dataType": "CVE_RECORD",
+  "cveMetadata": {
+   "state": "PUBLISHED",
+   "cveId": "CVE-2026-117067",
+   "assignerOrgId": "8254265b-2729-46b6-b9e3-3dfca2d5bfca",
+   "assignerShortName": "mitre",
+   "dateUpdated": "2026-11-16T17:39:34.649Z",
+   "dateReserved": "2026-10-27T00:00:00.000Z",
+   "datePublished": "2026-11-02T00:00:00.000Z"
+  },
+  "containers": {
+   "cna": {
+    "providerMetadata": {
+     "orgId": "8254265b-2729-46b6-b9e3-3dfca2d5bfca",
+     "shortName": "mitre",
+     "dateUpdated": "2026-11-02T17:28:31.881Z"
+    },
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "An out-of-bounds memory access vulnerability in the N2 SCTP interface of OpenAirInterface (OAI) CN5G AMF v2.2.1 allows an unauthenticated remote attacker to cause a denial of service (DoS) by repeatedly establishing SCTP associations, resulting in a process crash due to improper file descriptor bounds checking in the FD_SET() operation."
+     }
+    ],
+    "affected": [
+     {
+      "vendor": "n/a",
+      "product": "n/a",
+      "versions": [
+       {
+        "version": "n/a",
+        "status": "affected"
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://github.com/openairinterface/oai-cn5g-amf/issues/14"
+     },
+     {
+      "url": "https://gist.github.com/hackeryounow/87ecc801e93860fb41a220090f99f4d7"
+     }
+    ],
+    "problemTypes": [
+     {
+      "descriptions": [
+       {
+        "type": "text",
+        "lang": "en",
+        "description": "n/a"
+       }
+      ]
+     }
+    ]
+   },
+   "adp": [
+    {
+     "problemTypes": [
+      {
+       "descriptions": [
+        {
+         "type": "CWE",
+         "cweId": "CWE-125",
+         "lang": "en",
+         "description": "CWE-125 Out-of-bounds Read"
+        }
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "cvssV3_1": {
+        "scope": "UNCHANGED",
+        "version": "3.1",
+        "baseScore": 5.3,
+        "attackVector": "NETWORK",
+        "baseSeverity": "MEDIUM",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "integrityImpact": "NONE",
+        "userInteraction": "NONE",
+        "attackComplexity": "LOW",
+        "availabilityImpact": "LOW",
+        "privilegesRequired": "NONE",
+        "confidentialityImpact": "NONE"
+       }
+      },
+      {
+       "other": {
+        "type": "ssvc",
+        "content": {
+         "timestamp": "2026-11-16T17:39:30.429509Z",
+         "id": "CVE-2026-117067",
+         "options": [
+          {
+           "Exploitation": "none"
+          },
+          {
+           "Automatable": "yes"
+          },
+          {
+           "Technical Impact": "partial"
+          }
+         ],
+         "role": "CISA Coordinator",
+         "version": "2.0.3"
+        }
+       }
+      }
+     ],
+     "title": "CISA ADP Vulnrichment",
+     "providerMetadata": {
+      "orgId": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+      "shortName": "CISA-ADP",
+      "dateUpdated": "2026-11-16T17:39:34.649Z"
+     }
+    }
+   ]
+  },
+  "dataVersion": "5.2"
+ }
+}

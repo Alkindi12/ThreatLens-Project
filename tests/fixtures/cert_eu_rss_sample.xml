@@ -1,0 +1,114 @@
+<rss version="2.0">
+    <channel>
+        <title>Latest publications of type Security Advisories</title>
+        <link>https://cert.europa.eu/publications/security-advisories/</link>
+        <description>RSS feed for the latest 10 publications of type Security Advisories.</description>
+        <ttl>1440</ttl>
+        <language>en-gb</language>
+        <item>
+            <title>2026-022: Critical vulnerabilities in Nginx</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-022/
+            </link>
+            <description>On 18 November 2026, F5 published an advisory addressing five vulnerabilities in NGINX that allow an unauthenticated remote attacker to execute code with the privileges of the NGINX worker process. &lt;br&gt;
+While researchers managed to successfully demonstrate the use of CVE-2026-123007, no exploitation in the wild has been reported yet.&lt;br&gt;
+It is recommended to swiftly update NGINX as soon as possible, prioritising internet facing appliances.  &lt;br&gt;
+</description>
+            <pubDate>Wed, 18 Nov 2026 18:30:42 CET</pubDate>
+            <guid>security-advisories-10959</guid>
+        </item><item>
+            <title>2026-021: High Severity Vulnerability in Java SE and OpenJDK</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-021/
+            </link>
+            <description>On 17 November 2026, Oracle and the OpenJDK project released fixes for CVE-2026-114938, a high severity vulnerability in OpenJDK which could lead, under certain circumstances, in unauthenticated Remote Code Execution (RCE).&lt;br&gt;
+CERT-EU recommends updating vulnerable version of OpenJDK, prioritising internet facing applications.&lt;br&gt;
+</description>
+            <pubDate>Wed, 18 Nov 2026 10:11:05 CET</pubDate>
+            <guid>security-advisories-10958</guid>
+        </item><item>
+            <title>2026-020: Critical Vulnerabilities in Citrix NetScaler ADC and NetScaler Gateway</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-020/
+            </link>
+            <description>On 12 November 2026, the Cloud Software Group published security bulletins for its Citrix products addressing 28 memory flaws in Citrix NetScaler ADC and Citrix NetScaler Gateway. One of these vulnerabilities, CVE-2026-120868, affects every deployment, including those using the default configuration. The vendor bulletin describes the impact as unpredictable behaviour and denial of service.&lt;br&gt;
+Citrix reports no exploitation, and no public proof-of-concept has been confirmed. CERT-EU strongly recommends upgrading all customer-managed NetScaler ADC and NetScaler Gateway appliances to the fixed releases. Internet-facing Gateway and AAA appliances should be upgraded first.&lt;br&gt;
+</description>
+            <pubDate>Thu, 12 Nov 2026 18:20:53 CET</pubDate>
+            <guid>security-advisories-10957</guid>
+        </item><item>
+            <title>2026-018: Critical Vulnerabilities in PHP</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-018/
+            </link>
+            <description>On 20 October 2026, the PHP project announced an upcoming security release addressing two critical vulnerabilities in PHP. Public reports indicated that these vulnerabilities could lead to remote code execution (RCE).&lt;br&gt;
+The PHP team released the fixes today, 21 October 2026 at 13:30 UTC, in PHP versions 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Both vulnerabilities can allow unauthenticated remote code execution. Technical details are now being discussed publicly, and initial proofs of concept (PoCs) have begun to circulate. This raises the likelihood that attackers are already exploiting the vulnerabilities.&lt;br&gt;
+[New] On 23 October, PHP disclosed a new RCE vulnerability. However, it affects only web applications configured in an unusual way, and PHP considers it an unlikely risk. PHP will not issue an out-of-band release for this vulnerability. Instead, organisations are advised to apply mitigation to fully protect from this RCE vector.&lt;br&gt;
+CERT-EU advises organisations to patch affected assets immediately. Where that is not feasible, organisations should consider isolating internet-facing applications from public networks until a fix is applied and verified.&lt;br&gt;
+</description>
+            <pubDate>Fri, 23 Oct 2026 16:36:26 CEST</pubDate>
+            <guid>security-advisories-10955</guid>
+        </item><item>
+            <title>2026-019: Critical Vulnerability in GitLab Community and Enterprise Editions</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-019/
+            </link>
+            <description>On 21 October 2026, GitLab published a security advisory addressing several vulnerabilities among which a critical flaw that could allow an unauthenticated user to execute arbitrary code on a GitLab server.&lt;br&gt;
+CERT-EU recommends organisations to update affected assets as soon as possible, prioritising internet facing assets, and to run an assessment to identify compromised assets.&lt;br&gt;
+</description>
+            <pubDate>Thu, 22 Oct 2026 11:14:22 CEST</pubDate>
+            <guid>security-advisories-10956</guid>
+        </item><item>
+            <title>2026-017: Critical Vulnerability in Cisco Secure Email Gateway</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-017/
+            </link>
+            <description>On 14 October 2026, Cisco published a security advisory addressing a critical vulnerability affecting the Advanced Malware Protection (AMP) feature of Cisco Secure Email Gateway. This vulnerability could allow an unauthenticated, remote attacker to write arbitrary files and execute commands with root privileges on the underlying operating system.&lt;br&gt;
+The Cisco PSIRT is aware of active exploitation of this vulnerability.&lt;br&gt;
+CERT-EU strongly recommends updating the Content Scanner Tools package or upgrading Cisco AsyncOS Software to a fixed release as soon as possible, prioritising appliances reachable from the internet. CERT-EU also recommends checking all affected appliances for indicators of compromise.&lt;br&gt;
+</description>
+            <pubDate>Thu, 15 Oct 2026 11:38:20 CEST</pubDate>
+            <guid>security-advisories-10954</guid>
+        </item><item>
+            <title>2026-016: Critical Vulnerability in GitLab CE and EE</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-016/
+            </link>
+            <description>On 12 October 2026, GitLab released versions 19.4.2, 19.3.4 and 19.2.8 of GitLab Community Edition (CE) and Enterprise Edition (EE), fixing 24 security issues among which a critical vulnerability that could allow an unauthenticated attacker to execute arbitrary code on the server.&lt;br&gt;
+CERT-EU strongly recommends upgrading self-managed GitLab CE/EE instances to a fixed version as soon as possible, starting with internet-facing instances.&lt;br&gt;
+</description>
+            <pubDate>Mon, 12 Oct 2026 14:57:02 CEST</pubDate>
+            <guid>security-advisories-10953</guid>
+        </item><item>
+            <title>2026-015: Critical Vulnerability in Multiple Atlassian Products</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-015/
+            </link>
+            <description>On 5 October 2026, Atlassian published a security advisory addressing a critical arbitrary file access vulnerability. It affects Bitbucket Data Center, Confluence Data Center, Jira Service Management Data Center, Jira Software Data Center, Bamboo Data Center, Crowd Data Center, Crucible and Fisheye.&lt;br&gt;
+CERT-EU strongly recommends upgrading all affected installations to a fixed version as soon as possible, starting with instances accessible from the internet. CERT-EU also recommends checking access logs for signs of exploitation.&lt;br&gt;
+</description>
+            <pubDate>Wed, 07 Oct 2026 09:52:48 CEST</pubDate>
+            <guid>security-advisories-10952</guid>
+        </item><item>
+            <title>2026-014: Critical Vulnerabilities in Citrix NetScaler ADC and Gateway</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-014/
+            </link>
+            <description>On 27 September 2026, Citrix published a security bulletin addressing 8 vulnerabilities affecting customer-managed Citrix NetScaler ADC and Citrix NetScaler Gateway, among which 2 critical unauthenticated Remote Code Execution (RCE) vulnerabilities. Citrix has confirmed active exploitation of these 2 critical vulnerabilities in the wild.&lt;br&gt;
+CERT-EU recommends updating affected software and running a compromise assessment on those exposed on the internet.&lt;br&gt;
+</description>
+            <pubDate>Sun, 27 Sep 2026 19:40:52 CEST</pubDate>
+            <guid>security-advisories-10951</guid>
+        </item><item>
+            <title>2026-013: Critical Vulnerability in F5 BIG-IP APM</title>
+            <link>
+                https://cert.europa.eu/publications/security-advisories/2026-013/
+            </link>
+            <description>On 22 September 2026, F5 published an advisory addressing a critical vulnerability affecting its BIG-IP APM product. The vendor confirmed active exploitation in the wild.&lt;br&gt;
+CERT-EU recommends taking appropriate actions as soon as possible.&lt;br&gt;
+</description>
+            <pubDate>Tue, 22 Sep 2026 18:52:36 CEST</pubDate>
+            <guid>security-advisories-10950</guid>
+        </item>
+    </channel>
+</rss>

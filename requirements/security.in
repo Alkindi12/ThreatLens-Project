@@ -1,0 +1,7 @@
+# Tools for the security check in CI (issue #37). Compile with:
+#   pip-compile --generate-hashes -o requirements/security.txt requirements/security.in
+pip-audit
+bandit
+detect-secrets
+# Needed on Python < 3.13 (CI uses 3.12) by cyclonedx-python-lib; locks are compiled on 3.13, so name it here.
+typing-extensions

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Same rules as the feed page: only this page's own files, no inline code, nothing from outside. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>ThreatLens status</title>
+  <script src="prefs.js"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme-comic.css">
+  <link rel="stylesheet" href="status.css">
+  <script src="status.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">TL</span><span>ThreatLens</span></div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="index.html">Feed</a>
+      <a href="status.html" aria-current="page">Status</a>
+    </nav>
+  </header>
+
+  <main class="status-page">
+    <section class="verdict" id="verdict" aria-live="polite">
+      <b>Loading status…</b>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+    <section class="panel">
+      <h2>Graphs <span class="tiny">(times in your local time zone)</span></h2>
+      <div class="graphs" id="graphs"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Checks</h2>
+      <ul class="checks" id="checks"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Sources</h2>
+      <div class="table-wrap">
+        <table class="sources">
+          <thead><tr><th>Source</th><th>Last success</th><th>Failures in a row</th><th>Last error</th></tr></thead>
+          <tbody id="sources"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Free-plan budget <span class="tiny">(projected for a month; estimates)</span></h2>
+      <div class="budget" id="budget"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Consoles</h2>
+      <p class="tiny">For detail when a check above is not green. Each needs its own login.</p>
+      <ul class="consoles" id="consoles"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="tiny" id="generated">The page re-reads the status every 5 minutes.</div>
+  </footer>
+</body>
+</html>

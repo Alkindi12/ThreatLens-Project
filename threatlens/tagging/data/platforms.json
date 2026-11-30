@@ -1,0 +1,295 @@
+{
+ "_about": "Platform tags. A rule matches when any listed vendor equals one of the item's vendors, any 'terms' appears as whole words in the title or a product name, any 'vendor_terms' pair matches (vendor AND term), any CWE matches, or any 'summary_terms' phrase appears as whole words in the summary (phrases only: a bare platform word there is too loose, e.g. 'maintenance windows'). Words only: no patterns.",
+ "Windows": {
+  "terms": [
+   "windows",
+   "win32k",
+   "hyper-v",
+   "ntfs",
+   "active directory",
+   "windows server",
+   "windows kernel",
+   "windows smb"
+  ],
+  "vendor_terms": [
+   [
+    "Microsoft",
+    "office"
+   ],
+   [
+    "Microsoft",
+    "microsoft 365"
+   ],
+   [
+    "Microsoft",
+    "word"
+   ],
+   [
+    "Microsoft",
+    "excel"
+   ],
+   [
+    "Microsoft",
+    "outlook"
+   ],
+   [
+    "Microsoft",
+    "powerpoint"
+   ],
+   [
+    "Microsoft",
+    "office access"
+   ],
+   [
+    "Microsoft",
+    "microsoft access"
+   ],
+   [
+    "Microsoft",
+    "publisher"
+   ],
+   [
+    "Microsoft",
+    "visio"
+   ],
+   [
+    "Microsoft",
+    "onenote"
+   ],
+   [
+    "Microsoft",
+    "wordpad"
+   ],
+   [
+    "Microsoft",
+    "exchange server"
+   ],
+   [
+    "Microsoft",
+    "sharepoint"
+   ],
+   [
+    "Microsoft",
+    "sql server"
+   ],
+   [
+    "Microsoft",
+    ".net framework"
+   ],
+   [
+    "Microsoft",
+    "internet explorer"
+   ],
+   [
+    "Microsoft",
+    "defender"
+   ],
+   [
+    "Microsoft",
+    "malware protection engine"
+   ],
+   [
+    "Microsoft",
+    "mscomctl"
+   ],
+   [
+    "Microsoft",
+    "activex"
+   ],
+   [
+    "Microsoft",
+    "skype for business"
+   ],
+   [
+    "Microsoft",
+    "directx"
+   ],
+   [
+    "Microsoft",
+    "jxrlib"
+   ],
+   [
+    "Microsoft",
+    "visual studio 2015"
+   ],
+   [
+    "Microsoft",
+    "visual studio 2017"
+   ],
+   [
+    "Microsoft",
+    "visual studio 2019"
+   ],
+   [
+    "Microsoft",
+    "visual studio 2022"
+   ],
+   [
+    "Microsoft",
+    "visual studio 2026"
+   ]
+  ],
+  "summary_terms": [
+   "microsoft windows",
+   "on windows",
+   "for windows",
+   "windows server",
+   "windows servers",
+   "windows system",
+   "windows systems",
+   "windows hosts",
+   "windows machines",
+   "windows operating system",
+   "windows clients"
+  ]
+ },
+ "Linux": {
+  "vendors": [
+   "Linux"
+  ],
+  "terms": [
+   "linux",
+   "linux kernel",
+   "red hat enterprise linux",
+   "rhel",
+   "ubuntu",
+   "debian",
+   "suse",
+   "fedora",
+   "centos",
+   "azure linux",
+   "mariner",
+   "alpine linux"
+  ]
+ },
+ "macOS": {
+  "terms": [
+   "macos",
+   "mac os x",
+   "os x"
+  ]
+ },
+ "Android": {
+  "terms": [
+   "android"
+  ]
+ },
+ "iOS": {
+  "vendor_terms": [
+   [
+    "Apple",
+    "ios"
+   ],
+   [
+    "Apple",
+    "ipados"
+   ],
+   [
+    "Apple",
+    "iphone"
+   ],
+   [
+    "Apple",
+    "ipad"
+   ]
+  ]
+ },
+ "Network devices": {
+  "vendors": [
+   "TOTOLINK",
+   "Tenda",
+   "D-Link",
+   "TP-Link",
+   "Netgear",
+   "MikroTik",
+   "Zyxel",
+   "Ubiquiti",
+   "DrayTek",
+   "Juniper Networks",
+   "Fortinet",
+   "Palo Alto Networks",
+   "SonicWall",
+   "F5",
+   "Linksys",
+   "Ruckus",
+   "Aruba",
+   "Edimax",
+   "Wavlink",
+   "Four-Faith",
+   "Comfast"
+  ],
+  "terms": [
+   "router",
+   "firewall",
+   "vpn",
+   "access point",
+   "netscaler",
+   "fortios",
+   "fortigate",
+   "fortiproxy",
+   "pan-os",
+   "globalprotect",
+   "junos",
+   "ios xe",
+   "ios xr",
+   "nx-os",
+   "adaptive security appliance",
+   "secure firewall",
+   "connect secure",
+   "big-ip",
+   "switch firmware",
+   "wireless router"
+  ],
+  "vendor_terms": [
+   [
+    "Cisco",
+    "ios"
+   ],
+   [
+    "Cisco",
+    "asa"
+   ],
+   [
+    "Cisco",
+    "meraki"
+   ]
+  ]
+ },
+ "Cloud": {
+  "vendors": [
+   "Amazon Web Services",
+   "Google Cloud"
+  ],
+  "terms": [
+   "aws",
+   "azure",
+   "google cloud",
+   "kubernetes",
+   "openshift",
+   "amazon s3",
+   "ec2",
+   "lambda function",
+   "cloud storage"
+  ]
+ },
+ "Web applications": {
+  "terms": [
+   "wordpress",
+   "plugin for wordpress",
+   "wordpress plugin",
+   "drupal",
+   "joomla",
+   "php",
+   "web application",
+   "web interface",
+   "cms",
+   "woocommerce",
+   "magento",
+   "laravel"
+  ],
+  "cwes": [
+   "CWE-79",
+   "CWE-352"
+  ]
+ }
+}

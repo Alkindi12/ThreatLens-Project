@@ -1,0 +1,260 @@
+{
+ "_about": "Category tags. Threat themes (from the approved mock-up) and vulnerability kinds (design decision 2026-11-17). A rule matches on: a CWE number; whole words in the title ('title_terms') or summary ('summary_terms', strong phrases only); an item type ('types'); a true flag in extra ('extra_true'). 'only_types' limits the word rules to those item types. Words only: no patterns.",
+ "Remote code execution": {
+  "cwes": [
+   "CWE-94",
+   "CWE-95",
+   "CWE-502",
+   "CWE-434",
+   "CWE-1336"
+  ],
+  "title_terms": [
+   "remote code execution",
+   "rce",
+   "arbitrary code execution"
+  ],
+  "summary_terms": [
+   "remote code execution",
+   "execute arbitrary code",
+   "arbitrary code execution"
+  ]
+ },
+ "Privilege escalation": {
+  "cwes": [
+   "CWE-269",
+   "CWE-250",
+   "CWE-266",
+   "CWE-268",
+   "CWE-274"
+  ],
+  "title_terms": [
+   "privilege escalation",
+   "elevation of privilege"
+  ],
+  "summary_terms": [
+   "privilege escalation",
+   "elevation of privilege",
+   "escalate privileges",
+   "gain elevated privileges"
+  ]
+ },
+ "Information disclosure": {
+  "cwes": [
+   "CWE-200",
+   "CWE-201",
+   "CWE-209",
+   "CWE-532",
+   "CWE-359",
+   "CWE-538",
+   "CWE-497"
+  ],
+  "title_terms": [
+   "information disclosure",
+   "information leak",
+   "sensitive information exposure"
+  ],
+  "summary_terms": [
+   "information disclosure",
+   "sensitive information disclosure"
+  ]
+ },
+ "Access control bypass": {
+  "cwes": [
+   "CWE-287",
+   "CWE-288",
+   "CWE-290",
+   "CWE-294",
+   "CWE-306",
+   "CWE-307",
+   "CWE-798",
+   "CWE-1390",
+   "CWE-862",
+   "CWE-863",
+   "CWE-284",
+   "CWE-285",
+   "CWE-639"
+  ],
+  "title_terms": [
+   "authentication bypass",
+   "authorization bypass",
+   "missing authorization",
+   "improper authentication",
+   "hard-coded credentials"
+  ],
+  "summary_terms": [
+   "authentication bypass",
+   "bypass authentication"
+  ]
+ },
+ "Injection": {
+  "cwes": [
+   "CWE-74",
+   "CWE-77",
+   "CWE-78",
+   "CWE-88",
+   "CWE-89",
+   "CWE-90",
+   "CWE-91",
+   "CWE-917",
+   "CWE-943"
+  ],
+  "title_terms": [
+   "sql injection",
+   "command injection",
+   "os command injection",
+   "code injection",
+   "ldap injection",
+   "template injection",
+   "sqli"
+  ],
+  "summary_terms": [
+   "sql injection",
+   "command injection"
+  ]
+ },
+ "Cross-site scripting": {
+  "cwes": [
+   "CWE-79",
+   "CWE-80"
+  ],
+  "title_terms": [
+   "cross-site scripting",
+   "xss"
+  ],
+  "summary_terms": [
+   "cross-site scripting"
+  ]
+ },
+ "Memory corruption": {
+  "cwes": [
+   "CWE-119",
+   "CWE-120",
+   "CWE-121",
+   "CWE-122",
+   "CWE-125",
+   "CWE-787",
+   "CWE-416",
+   "CWE-415",
+   "CWE-843",
+   "CWE-824"
+  ],
+  "title_terms": [
+   "buffer overflow",
+   "heap overflow",
+   "stack overflow",
+   "use-after-free",
+   "use after free",
+   "out-of-bounds write",
+   "out-of-bounds read",
+   "memory corruption",
+   "type confusion",
+   "double free"
+  ]
+ },
+ "Path traversal": {
+  "cwes": [
+   "CWE-22",
+   "CWE-23",
+   "CWE-35",
+   "CWE-36"
+  ],
+  "title_terms": [
+   "path traversal",
+   "directory traversal"
+  ],
+  "summary_terms": [
+   "path traversal",
+   "directory traversal"
+  ]
+ },
+ "Denial of service": {
+  "cwes": [
+   "CWE-400",
+   "CWE-770",
+   "CWE-674",
+   "CWE-834",
+   "CWE-835",
+   "CWE-404",
+   "CWE-772",
+   "CWE-1333",
+   "CWE-476"
+  ],
+  "title_terms": [
+   "denial of service",
+   "denial-of-service",
+   "ddos"
+  ],
+  "summary_terms": [
+   "denial of service",
+   "denial-of-service"
+  ]
+ },
+ "Ransomware": {
+  "extra_true": [
+   "kev_ransomware"
+  ],
+  "title_terms": [
+   "ransomware"
+  ],
+  "summary_terms": [
+   "ransomware"
+  ]
+ },
+ "Phishing": {
+  "title_terms": [
+   "phishing",
+   "spear-phishing",
+   "credential harvesting"
+  ],
+  "summary_terms": [
+   "phishing campaign"
+  ]
+ },
+ "Data breach": {
+  "title_terms": [
+   "data breach",
+   "breach",
+   "breached",
+   "data leak",
+   "leaked data",
+   "stolen data"
+  ],
+  "summary_terms": [
+   "data breach"
+  ],
+  "only_types": [
+   "news",
+   "breach"
+  ]
+ },
+ "Zero-day": {
+  "title_terms": [
+   "zero-day",
+   "zero day",
+   "0-day",
+   "0day"
+  ],
+  "summary_terms": [
+   "zero-day",
+   "zero day"
+  ]
+ },
+ "Supply chain": {
+  "title_terms": [
+   "supply chain",
+   "supply-chain",
+   "malicious package",
+   "malicious packages",
+   "typosquatting"
+  ],
+  "summary_terms": [
+   "supply chain attack",
+   "supply-chain attack"
+  ]
+ },
+ "Patch release": {
+  "types": [
+   "patch"
+  ]
+ }
+}
