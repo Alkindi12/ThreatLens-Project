@@ -64,3 +64,22 @@ def test_text_that_only_looks_like_markdown_is_kept(text):
 def test_cleaning_twice_changes_nothing(title, summary, ids):
     once = clean_item(title, summary, ids)
     assert clean_item(*once, ids) == once
+
+
+@pytest.mark.parametrize("title, vendors, products, expected", [
+    ("Privilege escalation in the Session Restore component", ["Mozilla"], ["Firefox"],
+     "Firefox: Privilege escalation in the Session Restore component"),
+    ("Desktop Window Manager Elevation of Privilege Vulnerability", ["Microsoft"],
+     ["Windows 10 Version 1809", "Windows 11 24H2", "Windows Server 2022"],
+     "Microsoft: Desktop Window Manager Elevation of Privilege Vulnerability"),
+    ("Firefox crash in WebRender", ["Mozilla"], ["Firefox"], "Firefox crash in WebRender"),
+    ("Aureus ERP through 1.6.0 Stored XSS", ["aureuserp"], ["aureuserp"], "Aureus ERP through 1.6.0 Stored XSS"),
+    ("Denial of Service in ws", [], ["ws"], "Denial of Service in ws"),
+    ("Sssd: sssd: denial of service", ["Red Hat"], ["Red Hat Enterprise Linux 10"], "Sssd: denial of service"),
+    ("Token signing key allows admin access", [], [], "Token signing key allows admin access"),
+    ("Token signing key allows admin access", ["n/a"], ["x" * 60], "Token signing key allows admin access"),
+])
+def test_product_in_front_of_titles_that_do_not_name_it(title, vendors, products, expected):
+    title2, _ = clean_item(title, "", ["CVE-2026-1"], vendors, products)
+    assert title2 == expected
+    assert clean_item(title2, "", ["CVE-2026-1"], vendors, products)[0] == title2

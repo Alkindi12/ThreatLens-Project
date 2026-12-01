@@ -58,6 +58,7 @@ CARDS_HAVE_EXPLOITED_SINCE = "cards_have_exploited_since"
 # manifest flag: titles and summaries in every file went through textclean (v2); older files are
 # cleaned once from the files themselves (no database read)
 TEXT_CLEANED = "text_cleaned_v2"
+_VULN_TYPES = ("vulnerability", "exploited_vulnerability")   # only flaws get the product in front of the title
 
 _COLUMNS = (
     "id, type, title, summary, identifiers, published_at, source_updated_at, first_seen_at, last_changed_at, "
@@ -198,7 +199,9 @@ def to_full(row: dict[str, Any]) -> FullItem:
     names = list(dict.fromkeys(link.source for link in links))
     score = row["severity_score"]
     epss = row["exploit_probability"]
-    title, summary = textclean.clean_item(row["title"], row["summary"] or "", row["identifiers"])
+    title, summary = textclean.clean_item(row["title"], row["summary"] or "", row["identifiers"],
+                                          row["vendors"], row["products"]) if row["type"] in _VULN_TYPES \
+        else textclean.clean_item(row["title"], row["summary"] or "", row["identifiers"])
     return FullItem(
         id=row["id"], type=str(row["type"]), title=title,
         ids=list(row["identifiers"])[:CARD_LIST_MAX],
@@ -269,7 +272,8 @@ def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str,
         items = site.month_items(month)
         touched = False
         for it in items.values():
-            title, summary = textclean.clean_item(it.get("title", ""), it.get("summary", ""), it.get("all_ids", []))
+            names = (it.get("all_vendors", []), it.get("all_products", [])) if it.get("type") in _VULN_TYPES else ((), ())
+            title, summary = textclean.clean_item(it.get("title", ""), it.get("summary", ""), it.get("all_ids", []), *names)
             if (title, summary) != (it.get("title"), it.get("summary")):
                 it["title"], it["summary"] = title, summary
                 touched = True

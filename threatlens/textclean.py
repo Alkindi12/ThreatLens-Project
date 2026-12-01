@@ -9,6 +9,9 @@ nothing, so the same functions also upgrade files written by older versions (pub
 - Linux kernel records: titles are commit subjects ("ntfs: fail the mount ...") and every
   description opens with the same sentence; the title says "Linux kernel: ..." instead and
   the description starts with what changed.
+- A title that names neither the product nor the vendor gets the product in front
+  ("Firefox: Privilege escalation in ..."), except for Linux distributions' package
+  titles; a doubled package name ("Sssd: sssd: ...") is said once.
 - GitHub advisories are Markdown: heading marks, code marks, bold and link syntax are removed,
   and the text stops before the proof of concept, references and credits.
 """
@@ -34,6 +37,15 @@ _HEADING = re.compile(r"(?:^|(?<=\s))#{2,6}\s+(?=[A-Z])")   # "### Summary"; nev
 _QUOTE = re.compile(r"(?:^|(?<=\s))>(?:\s*>)*\s+")   # "> > text" block quotes (only in Markdown text)
 _MD_LINK = re.compile(r"\[([^\]\n]{1,200})\]\((?:https?://|/)[^)\s]{0,500}\)")
 _SPACE = re.compile(r"\s+")
+_DOUBLED = re.compile(r"^([\w.+-]{2,40}): \1: ", re.I)
+# Distributions name the package in the title; their product names ("Red Hat Enterprise Linux 10") are not
+# what is affected, so they are never put in front.
+_DISTRIBUTORS = {"red hat", "canonical", "ubuntu", "debian", "suse", "opensuse", "fedora project"}
+NAME_MAX = 40
+_NAME_WORD = re.compile(r"[a-z0-9]{3,}")
+_NAME_STOP = {"the", "inc", "ltd", "corp", "corporation", "software", "foundation", "and", "for", "project",
+              "team", "community", "com", "www", "org", "technologies", "systems", "group", "limited", "llc",
+              "gmbh", "n/a"}
 
 
 def _one_line(text: str) -> str:
@@ -109,7 +121,37 @@ def display_summary(summary: str, title: str = "") -> str:
     return _one_line(s)
 
 
-def display_title(title: str, summary: str, ids: Iterable[str]) -> str:
+def _named(title: str, name: str) -> bool:
+    """True when the title already says `name` (a word of it, or the name written without spaces)."""
+    low = title.lower()
+    if re.search(r"(?<![a-z0-9])" + re.escape(name.strip().lower()) + r"(?![a-z0-9])", low):
+        return True                       # the whole name, also short ones such as "ws" or "h2"
+    words = {w for w in _NAME_WORD.findall(name.lower()) if w not in _NAME_STOP}
+    if words & set(_NAME_WORD.findall(low)):
+        return True
+    compact = re.sub(r"[^a-z0-9]", "", name.lower())
+    return len(compact) >= 3 and compact in re.sub(r"[^a-z0-9]", "", low)
+
+
+def with_product(title: str, vendors: Iterable[str], products: Iterable[str]) -> str:
+    """The title with the product (or vendor) in front when it names neither (see the module text)."""
+    title = _DOUBLED.sub(r"\1: ", title)
+    vendors, products = [v for v in vendors or () if v], [p for p in products or () if p]
+    if not title or not (vendors or products):
+        return title
+    if any(v.strip().lower() in _DISTRIBUTORS for v in vendors[:1]):
+        return title
+    names = products[:1] + vendors[:1]
+    if any(_named(title, n) for n in names):
+        return title
+    # many products (a Microsoft release lists every Windows version): the vendor says it better
+    order = vendors[:1] + products[:1] if len(products) > 2 else names
+    name = next((n for n in order if len(n) <= NAME_MAX and n.strip().lower() not in _NAME_STOP), "")
+    return f"{name.strip()}: {title}" if name else title
+
+
+def display_title(title: str, summary: str, ids: Iterable[str],
+                  vendors: Iterable[str] = (), products: Iterable[str] = ()) -> str:
     """The title a reader sees (see the module text). `summary` is the source's own text."""
     t = _one_line(title)
     kernel = is_kernel(summary)
@@ -120,12 +162,13 @@ def display_title(title: str, summary: str, ids: Iterable[str]) -> str:
     else:
         t = clean_markdown(t)
     if kernel and t and not t.lower().startswith("linux"):
-        t = _KERNEL_TITLE + t
-    return t
+        return _KERNEL_TITLE + t
+    return with_product(t, vendors, products)
 
 
-def clean_item(title: str, summary: str, ids: Iterable[str]) -> tuple[str, str]:
+def clean_item(title: str, summary: str, ids: Iterable[str],
+               vendors: Iterable[str] = (), products: Iterable[str] = ()) -> tuple[str, str]:
     """(title, summary) as published. Run on the source text, or again on published text."""
     ids = list(ids or ())
-    new_title = display_title(title, summary, ids)
+    new_title = display_title(title, summary, ids, vendors, products)
     return new_title, display_summary(summary, title)

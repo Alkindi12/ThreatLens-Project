@@ -250,7 +250,7 @@ def test_hostile_text_is_stored_as_plain_data(conn, site):
     db.upsert_items(conn, [cve(1, NOW, title='<img src=x onerror="alert(1)">')], now=NOW)
     export(conn, site, now=NOW)
     card = load(site / "index.json")["items"][0]
-    assert card["title"] == '<img src=x onerror="alert(1)">', "kept as text; the page must escape it"
+    assert card["title"] == 'V1: <img src=x onerror="alert(1)">', "kept as text; the page must escape it"
 
 
 def test_output_models_refuse_unknown_fields():
@@ -372,6 +372,6 @@ def test_published_text_is_cleaned_and_old_files_are_cleaned_once(conn, site):
     (site / "manifest.json").write_text(json.dumps(manifest))
     result = export(conn, site, now=NOW + timedelta(hours=1))
     assert result["changed_items"] == 0, "no database row is read for the clean-up"
-    assert load(site / "index.json")["items"][0]["title"] == "The size was not checked"
+    assert load(site / "index.json")["items"][0]["title"] == "V1: The size was not checked", "vendor in front"
     assert load(site / "manifest.json")["text_cleaned_v2"] is True
     assert export(conn, site, now=NOW + timedelta(hours=2))["mode"] == "no-change", "only once"
