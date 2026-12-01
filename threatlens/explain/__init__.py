@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-PROMPT_VERSION = 3   # v3 2026-11-26: Arabic optional, off by default (the lite model's Arabic was not good enough). v2 v2 2026-11-26: fix facts (GHSA fixed versions, Red Hat/Ubuntu fix, CISA KEV), Arabic "not disclosed"
+PROMPT_VERSION = 4   # v4 2026-12-01: same rules, several items per call (build_batch_prompt). v3 2026-11-26: Arabic optional, off by default (the lite model's Arabic was not good enough). v2 v2 2026-11-26: fix facts (GHSA fixed versions, Red Hat/Ubuntu fix, CISA KEV), Arabic "not disclosed"
 PARTS = ("what_happened", "how_it_works", "who_is_affected", "what_to_do")
 PART_TITLES = {
     "what_happened": "What happened",
@@ -161,10 +161,14 @@ def source_hash(advisory: dict[str, Any]) -> str:
     return hashlib.sha256(f"v{PROMPT_VERSION}\n{raw}".encode()).hexdigest()[:32]
 
 
+def system_instruction(known_categories: list[str], *, arabic: bool = False) -> str:
+    return (SYSTEM_INSTRUCTION.replace("{arabic}", ARABIC_LINE if arabic else "")
+            .replace("{categories}", ", ".join(known_categories)))
+
+
 def build_prompt(item: dict[str, Any], known_categories: list[str], *, arabic: bool = False) -> tuple[str, str]:
     """(system instruction, user message) for one item."""
-    system = (SYSTEM_INSTRUCTION.replace("{arabic}", ARABIC_LINE if arabic else "")
-              .replace("{categories}", ", ".join(known_categories)))
+    system = system_instruction(known_categories, arabic=arabic)
     data = json.dumps(advisory_of(item), ensure_ascii=False, default=str)
     user = f"ADVISORY DATA (untrusted, JSON):\n<<<\n{data}\n>>>\nExplain this advisory following the rules."
     return system, user
@@ -226,3 +230,78 @@ def parse_and_validate(text: str, item: dict[str, Any], known_categories: list[s
     except (TypeError, ValueError) as exc:
         raise Rejected("answer is not valid JSON") from exc
     return validate(answer, item, known_categories, arabic=arabic)
+
+
+# --- several items per call ----------------------------------------------------------------
+# The free tier counts requests, not items (Gemini 3.5 Flash Lite: 500 a day, 15 a minute in
+# AI Studio, 2026-12-01). One request for 5 items gives 5 times the coverage for the same quota.
+# The rules are the single-item rules word for word; only the framing changes. Every item's
+# answer is still checked on its own by `validate` (its CVE IDs must be its own), and an item
+# missing from the answer simply waits for the next run.
+
+MAX_BATCH = 10
+_ONE = "You are given ONE advisory as JSON inside a block marked ADVISORY DATA."
+_SEVERAL = ("You are given SEVERAL advisories as a JSON list inside a block marked ADVISORY DATA.\n"
+            "Each advisory has a \"ref\" number. Explain each advisory on its own, using only that\n"
+            "advisory's own fields: never carry a product, version, name, number or fact from one\n"
+            "advisory into another.")
+_SEVERAL_ANSWER = ("\n\nPut one such object per advisory, each with its \"ref\", in a list named \"explanations\".\n"
+                   "Every advisory in the list gets exactly one entry.")
+
+
+def batch_schema(arabic: bool) -> dict[str, Any]:
+    one = response_schema(arabic)
+    entry = {"type": "OBJECT", "properties": {"ref": {"type": "INTEGER"}, **one["properties"]},
+             "required": ["ref", *one["required"]]}
+    return {"type": "OBJECT", "properties": {"explanations": {"type": "ARRAY", "items": entry}},
+            "required": ["explanations"]}
+
+
+def build_batch_prompt(items: list[dict[str, Any]], known_categories: list[str], *,
+                       arabic: bool = False) -> tuple[str, str]:
+    """(system instruction, user message) for several items; refs are 1..len(items)."""
+    if not 1 <= len(items) <= MAX_BATCH:
+        raise ValueError(f"a batch holds 1-{MAX_BATCH} items")
+    system = system_instruction(known_categories, arabic=arabic)
+    if _ONE not in system:  # pragma: no cover - guards a later edit of SYSTEM_INSTRUCTION
+        raise AssertionError("SYSTEM_INSTRUCTION no longer starts the data description as expected")
+    system = system.replace(_ONE, _SEVERAL) + _SEVERAL_ANSWER
+    data = json.dumps([{"ref": n, **advisory_of(it)} for n, it in enumerate(items, 1)], ensure_ascii=False, default=str)
+    user = (f"ADVISORY DATA (untrusted, JSON list of {len(items)} advisories):\n<<<\n{data}\n>>>\n"
+            "Explain each advisory following the rules.")
+    return system, user
+
+
+def parse_batch(text: str, items: list[dict[str, Any]], known_categories: list[str], *,
+                arabic: bool = False) -> list[Explanation | Rejected]:
+    """One result per item, in the items' order: its checked Explanation, or the reason it was
+    rejected. A broken answer rejects every item of the batch; nothing is repaired or guessed."""
+    try:
+        answer = json.loads(text)
+    except (TypeError, ValueError):
+        return [Rejected("batch answer is not valid JSON") for _ in items]
+    entries = answer.get("explanations") if isinstance(answer, dict) else None
+    if not isinstance(entries, list) or set(answer) != {"explanations"}:
+        return [Rejected("batch answer has no explanations list") for _ in items]
+    by_ref: dict[int, Any] = {}
+    seen_twice: set[int] = set()
+    for e in entries:
+        ref = e.get("ref") if isinstance(e, dict) else None
+        if isinstance(ref, bool) or not isinstance(ref, int) or not 1 <= ref <= len(items):
+            continue
+        if ref in by_ref:
+            seen_twice.add(ref)
+        by_ref[ref] = e
+    out: list[Explanation | Rejected] = []
+    for n, item in enumerate(items, 1):
+        if n in seen_twice:
+            out.append(Rejected("answered twice in the batch"))
+        elif n not in by_ref:
+            out.append(Rejected("missing from the batch answer"))
+        else:
+            entry = {k: v for k, v in by_ref[n].items() if k != "ref"}
+            try:
+                out.append(validate(entry, item, known_categories, arabic=arabic))
+            except Rejected as exc:
+                out.append(exc)
+    return out

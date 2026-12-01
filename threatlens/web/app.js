@@ -567,9 +567,16 @@ function aiSection(item) {
         btn.disabled = false;
       }
     });
-    body.append(el("p", "tiny", "No AI summary for this item yet."), btn, msg);
+    body.append(el("p", "tiny", "No automatic summary for this item. Your own model can make one:"), btn, msg);
   } else {
-    body.append(el("p", "tiny", "No AI summary for this item yet. Set up your own AI model under \"AI assistant\" to make one, or to ask a question."));
+    // Most items never get an automatic summary (the free quota covers the newest, most important
+    // ones), so say why and offer the reader's own model in one tap instead of a dead end.
+    const setup = el("button", "ai-go", "Set up AI assistant");
+    setup.type = "button";
+    setup.addEventListener("click", openAssist);
+    body.append(el("p", "tiny", "No automatic summary for this item. Every hour ThreatLens summarises new items, " +
+      "most important first: exploited flaws, news, breaches, then critical ones. For any other item, " +
+      "use your own free AI model (a Gemini key, or a local model):"), setup);
   }
 
   if (on) {
@@ -604,6 +611,19 @@ function aiSection(item) {
     sec.append(form);
   }
   return sec;
+}
+
+// Opens the "AI assistant" settings and puts the cursor in them (from an item without a summary).
+function openAssist() {
+  const box = document.getElementById("ai-box");
+  box.open = true;
+  box.scrollIntoView({ block: "start", behavior: "smooth" });
+  const form = document.getElementById("ai-form");
+  if (form.elements.provider.value === "off") {
+    form.elements.provider.value = "gemini";
+    form.elements.provider.dispatchEvent(new Event("change"));
+  }
+  form.elements.key.focus({ preventScroll: true });
 }
 
 function setupAssist() {

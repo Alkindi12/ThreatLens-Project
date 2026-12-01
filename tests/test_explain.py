@@ -7,8 +7,9 @@ import httpx
 import pytest
 
 from threatlens import db, redact
-from threatlens.explain import (NOT_DISCLOSED, PARTS, RESPONSE_SCHEMA, Rejected, advisory_of, build_prompt,
-                                parse_and_validate, source_hash, validate)
+from threatlens.explain import (MAX_BATCH, NOT_DISCLOSED, PARTS, RESPONSE_SCHEMA, Rejected, advisory_of,
+                                batch_schema, build_batch_prompt, build_prompt, parse_and_validate, parse_batch,
+                                source_hash, validate)
 from threatlens.explain import __main__ as cli
 from threatlens.explain import gemini
 from threatlens.model import Item, ItemType, SeverityLabel, SourceRef, item_id
@@ -293,7 +294,7 @@ def test_database_is_closed_while_the_model_works(cli_env, monkeypatch):
 
     def call(s, u, schema):
         assert all(c.closed for c in opened), "no open database connection during a model call"
-        return gemini.Answer(json.dumps(good()), "m", 1, 1)
+        return batch_model(s, u, schema)
     monkeypatch.setattr(gemini, "generate", call)
     assert cli.main(["--limit", "2"]) == 0 and len(opened) == 2
 
@@ -324,12 +325,101 @@ def test_batch_counts_outcomes_and_stops_on_quota():
     assert counts == {"ok": 1, "rejected": 1, "failed": 1, "quota_reached": 1}
 
 
+# --- several items per call --------------------------------------------------------------
+
+def data_of(user):
+    return json.loads(user.split("<<<\n", 1)[1].split("\n>>>", 1)[0])
+
+
+def good_for(adv, **over):
+    """A good answer for one advisory, naming its own CVE."""
+    cve = adv["identifiers"][0]
+    return good(**{"what_happened": f"A flaw ({cve}) in a product lets attackers do harm.", **over})
+
+
+def batch_model(system, user, schema):
+    """A fake model that answers every advisory of a batch correctly."""
+    ans = {"explanations": [{"ref": a["ref"], **good_for(a)} for a in data_of(user)]}
+    return gemini.Answer(json.dumps(ans), "m", 100, 50)
+
+
+def batch_items(n):
+    return [stored(id=f"i{k}", identifiers=[f"CVE-2026-{k:05d}"], title=f"Flaw {k}") for k in range(n)]
+
+
+def test_batch_prompt_keeps_every_rule_and_numbers_the_items():
+    single, _ = build_prompt(stored(), CATS)
+    system, user = build_batch_prompt(batch_items(3), CATS)
+    assert "ONE advisory" not in system and "SEVERAL advisories" in system
+    assert "never carry a product, version, name, number or fact from one" in system
+    rules = single.split("Rules:", 1)[1]                       # rules, answer shape and tags unchanged
+    assert rules in system and '"explanations"' in system
+    data = data_of(user)
+    assert [a["ref"] for a in data] == [1, 2, 3] and data[2]["identifiers"] == ["CVE-2026-00002"]
+    assert user.index("<<<") < user.index("Flaw 0") < user.index(">>>")
+    with pytest.raises(ValueError):
+        build_batch_prompt([], CATS)
+    with pytest.raises(ValueError):
+        build_batch_prompt(batch_items(MAX_BATCH + 1), CATS)
+
+
+def test_batch_schema_wraps_the_single_schema():
+    entry = batch_schema(False)["properties"]["explanations"]["items"]
+    assert entry["required"][0] == "ref" and set(PARTS) <= set(entry["properties"])
+    assert "ar" in batch_schema(True)["properties"]["explanations"]["items"]["required"]
+
+
+def test_parse_batch_checks_each_item_on_its_own():
+    items = batch_items(5)
+    adv = [advisory_of(i) for i in items]
+    answer = {"explanations": [
+        {"ref": 3, **good_for(adv[2])},                         # any order is fine
+        {"ref": 1, **good_for(adv[0])},
+        {"ref": 2, **good_for(adv[1], what_happened="Mixed up with CVE-2026-00000 from item one.")},
+        {"ref": 4, **good_for(adv[3])}, {"ref": 4, **good_for(adv[3])},   # answered twice
+        {"ref": 9, **good_for(adv[4])}, {"ref": True}, "junk",           # bad refs are ignored
+    ]}
+    out = parse_batch(json.dumps(answer), items, CATS)
+    assert [type(o).__name__ for o in out] == ["Explanation", "Rejected", "Explanation", "Rejected", "Rejected"]
+    assert "CVE-2026-00000" in str(out[1])                     # another item's CVE: rejected
+    assert "twice" in str(out[3]) and "missing" in str(out[4])
+    assert out[0].categories == ["Remote code execution"]
+
+
+@pytest.mark.parametrize("text", ["not json", "[]", json.dumps({"explanations": "x"}),
+                                  json.dumps({"explanations": [], "extra": 1})])
+def test_parse_batch_rejects_a_broken_answer_for_every_item(text):
+    out = parse_batch(text, batch_items(2), CATS)
+    assert len(out) == 2 and all(isinstance(o, Rejected) for o in out)
+
+
+def test_explain_items_sends_batches_and_shares_tokens():
+    items = batch_items(7)
+    seen = []
+    done, counts = cli.explain_items(items, call=lambda s, u, schema: seen.append(u) or batch_model(s, u, schema),
+                                     batch=5)
+    assert [len(data_of(u)) for u in seen] == [5, 2]
+    assert [d["item_id"] for d in done] == [f"i{k}" for k in range(7)] and counts == {"ok": 7}
+    assert done[0]["input_tokens"] == 20 and done[0]["output_tokens"] == 10      # 100 / 5, 50 / 5
+    assert done[5]["input_tokens"] == 50                                         # 100 / 2
+    with pytest.raises(ValueError):
+        cli.explain_items(items, call=batch_model, batch=0)
+
+
+def test_batch_failures_count_per_item_and_quota_stops():
+    items = batch_items(12)
+    call = fake_call(gemini.GeminiError("HTTP 500"), gemini.QuotaReached("429"))
+    done, counts = cli.explain_items(items, call=call, batch=5)
+    assert done == [] and counts == {"failed": 5, "quota_reached": 1}
+
+
 # --- database -----------------------------------------------------------------------------
 
 def put(conn, n, *, days=1, summary="A long enough summary of the flaw that explains what it does. " * 2,
-        exploited=False, label=SeverityLabel.MEDIUM, epss=None, extra=None, kev_days=None):
+        exploited=False, label=SeverityLabel.MEDIUM, epss=None, extra=None, kev_days=None,
+        kind=ItemType.VULNERABILITY):
     c = f"CVE-2026-{n:05d}"
-    it = Item(id=item_id(cve=c), type=ItemType.VULNERABILITY, title=c, summary=summary, identifiers=[c],
+    it = Item(id=item_id(cve=c), type=kind, title=c, summary=summary, identifiers=[c],
               published_at=NOW - timedelta(days=days), severity_label=label, exploited=exploited,
               exploit_probability=epss, extra=extra or {},
               exploited_since=(NOW - timedelta(days=kev_days)).date() if kev_days is not None else None,
@@ -351,7 +441,9 @@ def test_queue_order_and_filters(conn):
     done = put(conn, 8, label=SeverityLabel.CRITICAL)
     cli.store(conn, [{"item_id": done, "model": "m", "hash": "h", "body": {"en": {}}, "input_tokens": 1,
                       "output_tokens": 1}])
-    assert [r["id"] for r in cli.queue(conn, 10)] == [kev_newer, kev_new, crit, epss, plain]
+    news = put(conn, 11, label=SeverityLabel.UNRATED, kind=ItemType.NEWS)       # no score: used to come last
+    breach = put(conn, 12, label=SeverityLabel.UNRATED, kind=ItemType.BREACH, days=3)
+    assert [r["id"] for r in cli.queue(conn, 10)] == [kev_newer, kev_new, news, breach, crit, epss, plain]
     assert len(cli.queue(conn, 2)) == 2
 
 
@@ -385,7 +477,7 @@ def test_main_sample_writes_a_file_and_not_the_database(cli_env, monkeypatch, tm
     put(cli_env, 12345, label=SeverityLabel.CRITICAL)
     monkeypatch.setattr(gemini, "generate", lambda s, u, schema: gemini.Answer(json.dumps(good(arabic=True)), "m", 3, 4))
     out = tmp_path / "s.json"
-    assert cli.main(["--sample", "2", "--out", str(out)]) == 0
+    assert cli.main(["--sample", "2", "--out", str(out), "--batch", "1"]) == 0
     data = json.loads(out.read_text())
     assert [d["model"] for d in data] == ["m"] and data[0]["advisory"]["identifiers"] == [CVE]
     page = out.with_suffix(".md").read_text()
@@ -396,10 +488,13 @@ def test_main_sample_writes_a_file_and_not_the_database(cli_env, monkeypatch, tm
 
 
 def test_main_stores_answers(cli_env, monkeypatch):
-    put(cli_env, 12345)                                      # the answer names CVE-2026-12345
-    monkeypatch.setattr(gemini, "generate", lambda s, u, schema: gemini.Answer(json.dumps(good()), "m", 1, 1))
-    assert cli.main(["--limit", "3"]) == 0
-    assert cli_env.execute("SELECT count(*) AS n FROM explanations").fetchone()["n"] == 1
+    for n in range(1, 8):
+        put(cli_env, n)
+    calls = []
+    monkeypatch.setattr(gemini, "generate", lambda s, u, schema: calls.append(u) or batch_model(s, u, schema))
+    assert cli.main([]) == 0                                 # defaults: --limit 25 --batch 5
+    assert len(calls) == 2                                   # 7 items = one call of 5 + one of 2
+    assert cli_env.execute("SELECT count(*) AS n FROM explanations").fetchone()["n"] == 7
 
 
 def test_main_reports_total_failure(cli_env, monkeypatch):
@@ -426,3 +521,6 @@ def test_main_list_models_and_usage_errors(key, monkeypatch, capsys):
         cli.main(["--sample", "2"])
     with pytest.raises(SystemExit):
         cli.main(["--limit", "0"])
+    for bad in ("0", str(MAX_BATCH + 1)):
+        with pytest.raises(SystemExit):
+            cli.main(["--batch", bad])

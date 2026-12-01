@@ -22,8 +22,9 @@ made about one Arabic spelling error per item and the larger Flash models only a
   disabled**. With no billing account the worst case is a quota error, never a bill.
 - Model: `GEMINI_MODEL`, default `gemini-flash-lite-latest` (Google's moving alias).
   `python -m threatlens.explain --list-models` shows what the key can call.
-- Free-tier daily limits are not published in advance; they show in AI Studio. HTTP 429 stops
-  the batch for that run; the queue continues on the next run.
+- Free-tier limits are not published in advance; they show in AI Studio → Rate limit (see Queue
+  for the numbers sized against). HTTP 429 stops the batch for that run; the queue continues on
+  the next run.
 
 ## Safety
 
@@ -45,14 +46,32 @@ run applies migrations on its own.
 ## Queue
 
 Items with a summary of 80+ characters and no explanation, published in the last 14 days or
-exploited, rejected CVEs left out. Order: exploited, critical, exploit chance, score, newest.
-At most `--limit` per run (default 5, about 120 a day at 24 runs), to stay inside the free quota
-and keep Neon data out small (~2-3 KB per explanation).
+exploited, rejected CVEs left out. Order: exploited, then **news and breaches**, then critical,
+exploit chance, score, newest. (Until 2026-12-01 news and breaches came last because they have no
+score, so they never got a summary.)
+
+Each run explains at most `--limit` items (default 25), `--batch` items per model call
+(default 5). The free tier counts **calls**, not items: Gemini 3.5 Flash Lite allows 15 calls a
+minute and 500 a day (AI Studio → Rate limit, 2026-12-01). At two runs an hour that is about
+5 × 48 = 240 calls and up to 1,200 items a day, close to everything new (about 580 items a day),
+with half the daily quota left for errors and the maintenance tasks. Before this change it was
+1 item per call and 5 per run: about 240 items a day, so most medium and high items, and every
+news story and breach, had no summary.
+
+Batching keeps the single-item rules word for word; only the framing says "several advisories,
+each with a ref, never carry a fact from one into another". Each item's answer is still checked
+on its own (its CVE IDs must be its own), and an item missing from the answer, answered twice or
+rejected waits for the next run. `--batch 1` is the exact single-item prompt of G4. Each stored
+explanation records an equal share of its call's tokens. Neon data out grows by about 2-3 KB per
+explanation (about 3 MB a day at full use).
 
 ## Reader side (step 4.4)
 
 Items outside the hourly queue, and the question box, use the **reader's own model**, set in
 "AI assistant" on the feed page (`threatlens/web/assist.js`):
+
+Items without a summary say why and show a **Set up AI assistant** button that opens these
+settings with Gemini picked and the cursor in the key box.
 
 | Choice | Where requests go | Notes |
 | --- | --- | --- |

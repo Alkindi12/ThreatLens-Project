@@ -1,6 +1,6 @@
 """Gemini API client for Stage 4 (design choice 2026-11-26: Gemini free tier, key GEMINI_API_KEY).
 
-One call = one item. The key travels in the x-goog-api-key header, never in the URL, so it
+One call = one item, or a small batch of items (explain --batch). The key travels in the x-goog-api-key header, never in the URL, so it
 cannot end up in a logged URL. Free-tier limits are not published in advance (they show only
 in AI Studio), so the client treats HTTP 429 as "daily or minute quota reached": it stops the
 batch (`QuotaReached`) instead of retrying and burning more of the quota.
@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = "gemini-flash-lite-latest"   # Google's moving alias; GEMINI_MODEL overrides
 TIMEOUT = httpx.Timeout(60.0, connect=10.0)
-MAX_OUTPUT_TOKENS = 2048
+MAX_OUTPUT_TOKENS = 8192      # a batch of 5 answers is about 2,000-3,000 tokens
 MAX_ANSWER_BYTES = 64 * 1024
 
 

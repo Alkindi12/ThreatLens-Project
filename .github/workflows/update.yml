@@ -76,8 +76,8 @@ jobs:
           if [ "$FORCE" = "true" ]; then args+=(--force); fi
           { echo '```'; python -m threatlens.run "${args[@]}"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # --- Stage 4 (docs/explain.md): AI explanations for up to 5 queued items, before the export
-      # so they publish in this run. Off unless the repository variable EXPLAIN_ENABLED is "true"
+      # --- Stage 4 (docs/explain.md): AI explanations for up to 25 queued items, 5 per model call,
+      # before the export so they publish in this run. Off unless the repository variable EXPLAIN_ENABLED is "true"
       # (the owner's switch, no code change needed). Never fails the run: a busy or missing
       # model only means the queue waits for the next run.
       - name: Explain
@@ -91,7 +91,7 @@ jobs:
           EXPLAIN_ARABIC: ${{ vars.EXPLAIN_ARABIC }}
         run: |
           set -o pipefail
-          { echo '```'; python -m threatlens.explain --limit 5; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo '```'; python -m threatlens.explain --limit 25 --batch 5; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # --- Step 19: measurement (#17): last 24 hours and the free-plan budget, in the run summary ---
       - name: Measurement
