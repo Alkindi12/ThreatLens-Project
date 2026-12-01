@@ -269,3 +269,10 @@ def test_an_id_only_title_is_replaced_by_any_source_with_text(conn):
     assert suppliers(conn)[0] == "nvd" and suppliers(conn)[2] == "Foo allows remote code execution"
     r = db.upsert_items(conn, [from_source("nvd", "Foo allows remote code execution")], now=T0 + timedelta(hours=2))
     assert r.unchanged == 1
+
+
+def test_epss_move_on_an_exploited_flaw_is_not_news(conn):
+    db.upsert_items(conn, [cve_item(exploit_probability=0.05, exploited=True)], now=T0)
+    r = db.upsert_items(conn, [cve_item(exploit_probability=0.60, exploited=True)], now=T0 + timedelta(days=1))
+    assert r.notes == [], "stored, but no note: the flaw is already known to be exploited"
+    assert float(fetch(conn, "cve:CVE-2026-00001")["exploit_probability"]) == 0.60

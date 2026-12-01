@@ -122,6 +122,17 @@ _BOOKKEEPING_PART = re.compile(
     r"nvd_cvss_version|cvss_vector|cvss_version|kev_references|kev_forensic_triage) (?:added|changed)")
 
 
+def visible_note(note: str | None, exploited: bool) -> str | None:
+    """The note as published: None when it is only enrichment (is_minor_note); on an exploited flaw
+    without its EPSS moves, which were news before 2026-12 (v2) and say nothing once it is exploited."""
+    if not note:
+        return None
+    if exploited:
+        parts = [p.strip() for p in note.split(";") if p.strip() and not _EPSS_MOVE_PART.fullmatch(p.strip())]
+        note = "; ".join(parts) or None
+    return None if note is None or is_minor_note(note) else note
+
+
 def is_minor_note(note: str | None) -> bool:
     """True when a change note holds only enrichment parts: a first EPSS score / EPSS source added,
     an enrichment source (ENRICHMENT_SOURCES) joining with only identifier/product/vendor/platform
@@ -254,7 +265,10 @@ def merge(
         data["exploit_probability"] = new.exploit_probability
         old_pct = round((old.exploit_probability or 0) * 100)
         new_pct = round(new.exploit_probability * 100)
-        if old.exploit_probability is not None and new_pct != old_pct and epss_move_is_news(old_pct, new_pct):
+        # once a flaw is known to be exploited, a predicted chance of exploitation tells a reader nothing new
+        exploited = old.exploited or new.exploited
+        if (old.exploit_probability is not None and new_pct != old_pct and epss_move_is_news(old_pct, new_pct)
+                and not exploited):
             notes.append(f"EPSS {old_pct} % → {new_pct} %")
 
     # title and summary: text precedence (TEXT_PRIORITY); an empty old value is free to claim

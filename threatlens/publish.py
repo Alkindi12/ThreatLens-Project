@@ -220,7 +220,7 @@ def to_full(row: dict[str, Any]) -> FullItem:
         ids=list(row["identifiers"])[:CARD_LIST_MAX],
         published=_iso(row["published_at"]), changed=_iso(row["last_changed_at"]),
         # a note that is only a first EPSS score is enrichment, not news: no "Updated" badge either
-        note=None if db.is_minor_note(row["change_note"]) else row["change_note"],
+        note=db.visible_note(row["change_note"], bool(row["exploited"])),
         sev=str(row["severity_label"]), score=float(score) if score is not None else None,
         exploited=bool(row["exploited"]), epss=float(epss) if epss is not None else None,
         vendors=list(row["vendors"])[:CARD_LIST_MAX], products=list(row["products"])[:CARD_LIST_MAX],
@@ -281,7 +281,8 @@ def backfill_exploited_since(site: "Site", cards: dict[str, dict[str, Any]]) -> 
 
 def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str, dict[str, Any]]) -> int:
     """Files written before v2: clean every title and summary (textclean) in the month files,
-    and the titles on the index cards; mark items with a known fix (has_fix) in both. Files only, no database read; run once (manifest flag).
+    and the titles on the index cards; mark items with a known fix (has_fix) in both; month-file
+    notes as published now (db.visible_note; index notes are redone on every export). Files only, no database read; run once (manifest flag).
     Returns how many items changed."""
     changed = 0
     for month in sorted(months_meta):
@@ -293,6 +294,11 @@ def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str,
                 touched = True
                 if it["id"] in cards:
                     cards[it["id"]]["fix"] = True
+            note = db.visible_note(it.get("note"), it.get("exploited") is True)
+            if note != it.get("note"):
+                it["note"] = note
+                touched = True
+                changed += 1
             names = (it.get("all_vendors", []), it.get("all_products", [])) if it.get("type") in _VULN_TYPES else ((), ())
             title, summary = textclean.clean_item(it.get("title", ""), it.get("summary", ""), it.get("all_ids", []), *names)
             if (title, summary) != (it.get("title"), it.get("summary")):
@@ -554,9 +560,8 @@ def export(conn: psycopg.Connection, root: Path, *, full: bool = False, now: dat
         log.info("publish: cleaned the text of %d items in the existing files (v2)",
                  clean_files_text(site, months_meta, cards))
     kept = [c for c in cards.values() if in_window(Card(**c), now)]
-    for c in kept:   # cards carried over from before: drop a first-EPSS-only note too (no "Updated" badge)
-        if db.is_minor_note(c.get("note")):
-            c["note"] = None
+    for c in kept:   # cards carried over from before: notes as published now (db.visible_note)
+        c["note"] = db.visible_note(c.get("note"), c.get("exploited") is True)
     index_meta = site.write_index(kept, now)
 
     write_atomic(root / "manifest.json", _dump({

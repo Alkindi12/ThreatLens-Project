@@ -399,3 +399,24 @@ def test_cards_say_when_a_fix_is_known(conn, site):
     cards = {c["id"]: c for c in load(site / "index.json")["items"]}
     assert cards["cve:CVE-2026-00001"]["fix"] is True
     assert "fix" not in cards["cve:CVE-2026-00002"], "left out when unknown"
+
+
+def test_visible_note():
+    assert db.visible_note("EPSS 23 % → 7 %", exploited=True) is None, "exploited: the chance says nothing new"
+    assert db.visible_note("EPSS 23 % → 7 %", exploited=False) == "EPSS 23 % → 7 %"
+    assert db.visible_note("EPSS 5 % → 40 %; summary changed", exploited=True) == "summary changed"
+    assert db.visible_note("source added: nvd; cwes added", exploited=False) is None
+    assert db.visible_note(None, exploited=True) is None and db.visible_note("", exploited=False) is None
+
+
+def test_carried_exploited_card_loses_an_epss_note(conn, site):
+    db.upsert_items(conn, [cve(1, NOW - timedelta(days=200), exploited=True, since=(NOW - timedelta(days=100)).date())],
+                    now=NOW - timedelta(days=100))
+    export(conn, site, now=NOW - timedelta(days=1))
+    index = load(site / "index.json")
+    index["items"][0]["note"] = "EPSS 23 % → 7 %"      # written by the previous version
+    (site / "index.json").write_text(json.dumps(index))
+    db.upsert_items(conn, [cve(2, NOW)], now=NOW)        # any change, so the index is written again
+    export(conn, site, now=NOW)
+    card = next(c for c in load(site / "index.json")["items"] if c["id"] == "cve:CVE-2026-00001")
+    assert card["note"] is None
