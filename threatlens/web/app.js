@@ -116,7 +116,8 @@ function renderCard(card) {
 
   const row1 = el("div", "row1");
   row1.append(sevBadge(card), el("span", "type", label(TYPE_LABEL, card.type)));
-  if (card.exploited) row1.append(el("span", "exploited", "Exploited"));
+  // an advisory (Red Hat) is marked exploited when it fixes a flaw that is exploited: say that
+  if (card.exploited) row1.append(el("span", "exploited", card.type === "patch" ? "Fixes an exploited flaw" : "Exploited"));
   if (card.fix === true) row1.append(el("span", "pill fix", "Fix available"));
   const hit = watchPrepared.length ? TLFilters.watchHit(card, watchPrepared) : "";
   if (hit) row1.append(el("span", "pill watching", `Watching · ${hit}`));
@@ -523,7 +524,10 @@ function renderDetail(card, item) {
   const extra = (item && item.extra) || {};
   fact(dl, "Severity", severityText(it, extra));
   fact(dl, "CVSS vector", typeof extra.cvss_vector === "string" ? extra.cvss_vector : null);
-  fact(dl, "Exploited", it.exploited ? `Yes${it.exploited_since ? ` · CISA KEV since ${it.exploited_since}` : ""}` : "No known exploitation");
+  fact(dl, "Exploited", it.exploited
+    ? (it.type === "patch" ? "This advisory fixes at least one flaw that is known to be exploited"
+      : `Yes${it.exploited_since ? ` · CISA KEV since ${it.exploited_since}` : ""}`)
+    : "No known exploitation");
   fact(dl, "Exploit chance", percent(it.epss) ? `${percent(it.epss)} in the next 30 days (FIRST EPSS)` : null);
   fact(dl, "Published", dateText(it.published));
   fact(dl, "Relevance", relevanceText(card));
