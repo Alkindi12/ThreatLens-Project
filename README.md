@@ -7,7 +7,7 @@ common format, and shows them on a single public page that updates itself
 twice an hour — with no server to run and no dependence on anyone's
 computer.
 
-> **Version 1.0.** Twelve collectors (13 public sources) running unattended in the cloud, a dashboard with
+> **Version 1.0.** 12 collectors (13 public sources) running unattended in the cloud, a dashboard with
 > filters, search, watchlist and themes, a category model, plain-language AI summaries,
 > RSS/JSON feeds, encrypted backups and a status page. The weekly summary email is included
 > as **beta**. Set up your own copy with [`docs/self-hosting.md`](docs/self-hosting.md).
