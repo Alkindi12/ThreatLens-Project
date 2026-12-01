@@ -39,7 +39,7 @@ def test_full_export_formats(conn, site):
     index = load(site / "index.json")
     assert index["format"] == FORMAT and index["window_days"] == 90 and index["count"] == 2
     card = next(c for c in index["items"] if c["id"] == "cve:CVE-2026-00001")
-    assert set(card) == set(Card.model_fields) - {"exploited_since"}, "compact fields only; no null exploited_since"
+    assert set(card) == set(Card.model_fields) - {"exploited_since", "fix"}, "compact fields only; no nulls"
     assert card["vendors"] == ["V1", "V2", "V3"] and card["epss"] == 0.12 and card["month"] == "2026-11"
     assert "summary" not in card
 
@@ -375,3 +375,27 @@ def test_published_text_is_cleaned_and_old_files_are_cleaned_once(conn, site):
     assert load(site / "index.json")["items"][0]["title"] == "V1: The size was not checked", "vendor in front"
     assert load(site / "manifest.json")["text_cleaned_v2"] is True
     assert export(conn, site, now=NOW + timedelta(hours=2))["mode"] == "no-change", "only once"
+
+
+@pytest.mark.parametrize("item_type, extra, expected", [
+    ("patch", {}, True),
+    ("vulnerability", {"msrc_release": "2026-Nov"}, True),
+    ("vulnerability", {"redhat_fix_available": True}, True),
+    ("vulnerability", {"ubuntu_fix_available": True}, True),
+    ("vulnerability", {"ghsa_packages": [{"name": "x", "fixed": ["1.2.3"]}]}, True),
+    ("vulnerability", {"ghsa_packages": [{"name": "x", "fixed": []}]}, False),
+    ("vulnerability", {"ghsa_packages": "junk", "redhat_fix_available": "yes"}, False),
+    ("vulnerability", None, False),
+])
+def test_has_fix(item_type, extra, expected):
+    from threatlens.publish import has_fix
+    assert has_fix(item_type, extra) is expected
+
+
+def test_cards_say_when_a_fix_is_known(conn, site):
+    fixed = Item(**{**cve(1, NOW).model_dump(), "extra": {"ubuntu_fix_available": True}})
+    db.upsert_items(conn, [fixed, cve(2, NOW)], now=NOW)
+    export(conn, site, now=NOW)
+    cards = {c["id"]: c for c in load(site / "index.json")["items"]}
+    assert cards["cve:CVE-2026-00001"]["fix"] is True
+    assert "fix" not in cards["cve:CVE-2026-00002"], "left out when unknown"

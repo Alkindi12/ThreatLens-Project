@@ -7,7 +7,7 @@ JSON with a `"format": 1` field. Times are UTC ISO 8601 ending in `Z`.
 | --- | --- | --- |
 | `index.json` | Compact cards for the feed | ~10-13 MB, ~1-1.5 MB compressed |
 | `months/YYYY-MM.json` | Full items published in that month | up to a few MB each |
-| `manifest.json` | Export cursor, per-month counts and SHA-256, item → month, `cards_have_exploited_since` (index cards carry the KEV date; an older index is filled in once from the month files) | ~1-3 MB |
+| `manifest.json` | Export cursor, per-month counts and SHA-256, item → month, `cards_have_exploited_since` (index cards carry the KEV date; an older index is filled in once from the month files), `text_cleaned_v2` (titles and descriptions cleaned for readers and `fix` set; older files are upgraded once from the files themselves) | ~1-3 MB |
 | `status.json` | Latest run, each source's health, database size | ~2 KB |
 
 ## index.json
@@ -44,6 +44,7 @@ sorted by `changed`, newest first.
 | `sources` | string[] | Collector names that contributed |
 | `month` | string | `YYYY-MM`: the months file holding the full item |
 | `exploited_since` | string, optional | Date added to CISA KEV (`YYYY-MM-DD`). Left out when unknown, to keep the file small. The page's "exploited, new in 7 d" counter uses it, so an old CVE added to KEV this week counts. |
+| `fix` | `true`, optional | A fix is known: a vendor advisory, Microsoft's monthly release, a Red Hat or Ubuntu fix, or a GitHub advisory package with a fixed version. Left out when not known. |
 
 ## months/YYYY-MM.json
 

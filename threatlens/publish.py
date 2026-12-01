@@ -103,6 +103,7 @@ class Card(_Strict):
     sources: list[str]
     month: str
     exploited_since: str | None = None   # date added to CISA KEV; left out of index.json when unknown
+    fix: bool | None = None              # v2: a fix is known (has_fix); left out when not
 
 
 class Link(_Strict):
@@ -189,6 +190,18 @@ def month_of(published: datetime) -> str:
     return published.astimezone(timezone.utc).strftime("%Y-%m")
 
 
+def has_fix(item_type: str, extra: dict[str, Any] | None) -> bool:
+    """A fix is known: a vendor advisory or patch item, Microsoft's monthly release, a Red Hat or
+    Ubuntu fix, or a GitHub advisory package with a fixed version."""
+    extra = extra or {}
+    if item_type == "patch" or extra.get("msrc_release"):
+        return True
+    if extra.get("redhat_fix_available") is True or extra.get("ubuntu_fix_available") is True:
+        return True
+    pkgs = extra.get("ghsa_packages")
+    return isinstance(pkgs, list) and any(isinstance(p, dict) and p.get("fixed") for p in pkgs)
+
+
 def to_full(row: dict[str, Any]) -> FullItem:
     links = []
     for s in row["sources"] or []:
@@ -219,12 +232,14 @@ def to_full(row: dict[str, Any]) -> FullItem:
         origin=str(row["severity_origin"]) if row["severity_origin"] is not None else None,
         exploited_since=_iso(row["exploited_since"]), first_seen=_iso(row["first_seen_at"]),
         links=links, extra=dict(row["extra"] or {}), explanation=explanation_of(row.get("explanation")),
+        fix=has_fix(str(row["type"]), row["extra"]) or None,
     )
 
 
 def full_dict(full: FullItem) -> dict[str, Any]:
-    """A FullItem as written to a month file: no "explanation" key when there is none."""
-    return full.model_dump(exclude={"explanation"} if full.explanation is None else None)
+    """A FullItem as written to a month file: no "explanation" or "fix" key when there is none."""
+    leave_out = {k for k in ("explanation", "fix") if getattr(full, k) is None}
+    return full.model_dump(exclude=leave_out or None)
 
 
 def card_of(full: FullItem) -> Card:
@@ -240,8 +255,9 @@ def card_dict(card: Card) -> dict[str, Any]:
     """A card as written to index.json. `exploited_since` is left out when unknown: almost no
     item has one, and a null on every card would add about 3 MB to the index."""
     d = card.model_dump()
-    if d["exploited_since"] is None:
-        del d["exploited_since"]
+    for k in ("exploited_since", "fix"):
+        if d[k] is None:
+            del d[k]
     return d
 
 
@@ -265,13 +281,18 @@ def backfill_exploited_since(site: "Site", cards: dict[str, dict[str, Any]]) -> 
 
 def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str, dict[str, Any]]) -> int:
     """Files written before v2: clean every title and summary (textclean) in the month files,
-    and the titles on the index cards. Files only, no database read; run once (manifest flag).
+    and the titles on the index cards; mark items with a known fix (has_fix) in both. Files only, no database read; run once (manifest flag).
     Returns how many items changed."""
     changed = 0
     for month in sorted(months_meta):
         items = site.month_items(month)
         touched = False
         for it in items.values():
+            if has_fix(it.get("type", ""), it.get("extra")) and it.get("fix") is not True:
+                it["fix"] = True
+                touched = True
+                if it["id"] in cards:
+                    cards[it["id"]]["fix"] = True
             names = (it.get("all_vendors", []), it.get("all_products", [])) if it.get("type") in _VULN_TYPES else ((), ())
             title, summary = textclean.clean_item(it.get("title", ""), it.get("summary", ""), it.get("all_ids", []), *names)
             if (title, summary) != (it.get("title"), it.get("summary")):
@@ -485,7 +506,7 @@ def export(conn: psycopg.Connection, root: Path, *, full: bool = False, now: dat
             prev = items.get(it["id"]) or moved_copy.get(it["id"])
             if prev and _ts(prev["first_seen"]) < _ts(it["first_seen"]):   # re-created after retention
                 it = merge_archived(prev, it)
-                card = Card(**{k: it[k] for k in Card.model_fields})
+                card = Card(**{k: it[k] for k in Card.model_fields if k in it})
                 if in_window(card, now) and not is_rejected(it.get("extra")):
                     cards[it["id"]] = card_dict(card)
             items[it["id"]] = it

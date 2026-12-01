@@ -115,6 +115,7 @@ function renderCard(card) {
   const row1 = el("div", "row1");
   row1.append(sevBadge(card), el("span", "type", label(TYPE_LABEL, card.type)));
   if (card.exploited) row1.append(el("span", "exploited", "Exploited"));
+  if (card.fix === true) row1.append(el("span", "pill fix", "Fix available"));
   const hit = watchPrepared.length ? TLFilters.watchHit(card, watchPrepared) : "";
   if (hit) row1.append(el("span", "pill watching", `Watching · ${hit}`));
   const note = TLFilters.plainNote(card.note, SOURCE_LABEL);
