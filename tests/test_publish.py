@@ -331,3 +331,27 @@ def test_old_card_in_the_feed_only_for_a_small_epss_move_leaves_it(conn, site):
     ids = {c["id"] for c in load(site / "index.json")["items"]}
     assert "cve:CVE-2026-00001" not in ids, "a 1-point EPSS move is not news"
     assert "cve:CVE-2026-00002" in ids, "crossing 10 % still is"
+
+
+def test_published_text_is_cleaned_and_old_files_are_cleaned_once(conn, site):
+    kernel = Item(**{**cve(1, NOW - timedelta(days=1)).model_dump(),
+                     "title": "ntfs: validate sizes", "summary": "In the Linux kernel, the following vulnerability "
+                     "has been resolved: ntfs: validate sizes The size was not checked."})
+    db.upsert_items(conn, [kernel], now=NOW)
+    export(conn, site, now=NOW)
+    month = load(site / "months" / "2026-11.json")["items"][0]
+    assert month["title"] == "Linux kernel: ntfs: validate sizes"
+    assert month["summary"] == "The size was not checked."
+    # files written by the previous version: raw text, no flag -> cleaned once from the files only
+    for name in ("months/2026-11.json", "index.json"):
+        doc = load(site / name)
+        doc["items"][0]["title"] = "CVE-2026-00001"
+        (site / name).write_text(json.dumps(doc))
+    manifest = load(site / "manifest.json")
+    del manifest["text_cleaned_v2"]
+    (site / "manifest.json").write_text(json.dumps(manifest))
+    result = export(conn, site, now=NOW + timedelta(hours=1))
+    assert result["changed_items"] == 0, "no database row is read for the clean-up"
+    assert load(site / "index.json")["items"][0]["title"] == "The size was not checked"
+    assert load(site / "manifest.json")["text_cleaned_v2"] is True
+    assert export(conn, site, now=NOW + timedelta(hours=2))["mode"] == "no-change", "only once"

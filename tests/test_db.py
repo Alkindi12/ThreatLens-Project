@@ -260,3 +260,12 @@ def test_a_record_with_nul_characters_is_stored_and_does_not_sink_the_batch(conn
         cur.execute("SELECT id, title FROM items WHERE id LIKE 'cve:CVE-2026-0000%' ORDER BY id")
         rows = cur.fetchall()
     assert [r["title"] for r in rows] == ["good", "badtitle", "good"]
+
+
+def test_an_id_only_title_is_replaced_by_any_source_with_text(conn):
+    db.upsert_items(conn, [from_source("cve_program", "CVE-2026-00001")], now=T0)
+    r = db.upsert_items(conn, [from_source("nvd", "Foo allows remote code execution")], now=T0 + timedelta(hours=1))
+    assert "title changed" in r.notes[0]
+    assert suppliers(conn)[0] == "nvd" and suppliers(conn)[2] == "Foo allows remote code execution"
+    r = db.upsert_items(conn, [from_source("nvd", "Foo allows remote code execution")], now=T0 + timedelta(hours=2))
+    assert r.unchanged == 1

@@ -255,7 +255,10 @@ def merge(
         if nv in (None, "") or nv == ov:
             continue
         current = suppliers[f"{f}_source"]
-        if ov == "" or writer == current or text_rank(writer) > text_rank(current):
+        # a title that is only the item's own id ("CVE-2026-8863", written while the record had
+        # no description yet) is as good as empty: any source with real text may replace it
+        placeholder = f == "title" and ov.strip().upper() in {i.upper() for i in old.identifiers}
+        if ov == "" or placeholder or writer == current or text_rank(writer) > text_rank(current):
             data[f] = nv
             suppliers[f"{f}_source"] = writer
             if f == "title":

@@ -38,7 +38,7 @@ import psycopg
 from psycopg import sql
 from pydantic import BaseModel, ConfigDict, field_validator
 
-from . import db, feeds
+from . import db, feeds, textclean
 from .report import history, summary
 from .redact import install_logging_filter, redact
 
@@ -55,6 +55,9 @@ OVERLAP = timedelta(0)
 ERROR_MAX = 300
 # manifest flag: index cards carry exploited_since (older index files are filled in once)
 CARDS_HAVE_EXPLOITED_SINCE = "cards_have_exploited_since"
+# manifest flag: titles and summaries in every file went through textclean (v2); older files are
+# cleaned once from the files themselves (no database read)
+TEXT_CLEANED = "text_cleaned_v2"
 
 _COLUMNS = (
     "id, type, title, summary, identifiers, published_at, source_updated_at, first_seen_at, last_changed_at, "
@@ -195,8 +198,9 @@ def to_full(row: dict[str, Any]) -> FullItem:
     names = list(dict.fromkeys(link.source for link in links))
     score = row["severity_score"]
     epss = row["exploit_probability"]
+    title, summary = textclean.clean_item(row["title"], row["summary"] or "", row["identifiers"])
     return FullItem(
-        id=row["id"], type=str(row["type"]), title=row["title"],
+        id=row["id"], type=str(row["type"]), title=title,
         ids=list(row["identifiers"])[:CARD_LIST_MAX],
         published=_iso(row["published_at"]), changed=_iso(row["last_changed_at"]),
         # a note that is only a first EPSS score is enrichment, not news: no "Updated" badge either
@@ -206,7 +210,7 @@ def to_full(row: dict[str, Any]) -> FullItem:
         vendors=list(row["vendors"])[:CARD_LIST_MAX], products=list(row["products"])[:CARD_LIST_MAX],
         platforms=list(row["platforms"]), categories=list(row["categories"]), sources=names,
         month=month_of(row["published_at"]),
-        summary=row["summary"], all_ids=list(row["identifiers"]),
+        summary=summary, all_ids=list(row["identifiers"]),
         all_vendors=list(row["vendors"]), all_products=list(row["products"]),
         countries=list(row["countries"]), sectors=list(row["sectors"]),
         origin=str(row["severity_origin"]) if row["severity_origin"] is not None else None,
@@ -254,6 +258,27 @@ def backfill_exploited_since(site: "Site", cards: dict[str, dict[str, Any]]) -> 
                 c["exploited_since"] = since
                 filled += 1
     return filled
+
+
+def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str, dict[str, Any]]) -> int:
+    """Files written before v2: clean every title and summary (textclean) in the month files,
+    and the titles on the index cards. Files only, no database read; run once (manifest flag).
+    Returns how many items changed."""
+    changed = 0
+    for month in sorted(months_meta):
+        items = site.month_items(month)
+        touched = False
+        for it in items.values():
+            title, summary = textclean.clean_item(it.get("title", ""), it.get("summary", ""), it.get("all_ids", []))
+            if (title, summary) != (it.get("title"), it.get("summary")):
+                it["title"], it["summary"] = title, summary
+                touched = True
+                changed += 1
+                if it["id"] in cards:
+                    cards[it["id"]]["title"] = title
+        if touched:
+            months_meta[month] = site.write_month(month, items.values())
+    return changed
 
 
 def in_window(card: Card, now: datetime) -> bool:
@@ -494,11 +519,15 @@ def export(conn: psycopg.Connection, root: Path, *, full: bool = False, now: dat
         flush(current, buffer)
     conn.commit()  # close the read transaction (Neon can scale to zero)
 
-    if mode == "incremental" and count == 0 and not upgrade:
+    clean_text = previous is not None and not previous.get(TEXT_CLEANED)
+    if mode == "incremental" and count == 0 and not upgrade and not clean_text:
         return {"mode": "no-change", "changed_items": 0, "months_written": [], "index_count": len(cards)}
     for month in sorted(set(leaving) | set(carried)):   # old homes, and archive-only months, with no new rows
         flush(month, [])
 
+    if clean_text:   # after the new rows: also covers archived items a full export carried over
+        log.info("publish: cleaned the text of %d items in the existing files (v2)",
+                 clean_files_text(site, months_meta, cards))
     kept = [c for c in cards.values() if in_window(Card(**c), now)]
     for c in kept:   # cards carried over from before: drop a first-EPSS-only note too (no "Updated" badge)
         if db.is_minor_note(c.get("note")):
@@ -508,7 +537,7 @@ def export(conn: psycopg.Connection, root: Path, *, full: bool = False, now: dat
     write_atomic(root / "manifest.json", _dump({
         "format": FORMAT, "generated": _iso(now), "cursor": _iso(cursor_max),
         "months": dict(sorted(months_meta.items())), "item_month": item_month,
-        CARDS_HAVE_EXPLOITED_SINCE: True,
+        CARDS_HAVE_EXPLOITED_SINCE: True, TEXT_CLEANED: True,
     }))
     result = {"mode": mode, "changed_items": count, "months_written": sorted(set(written)),
               "index_count": index_meta["count"], "index_bytes": index_meta["bytes"]}
