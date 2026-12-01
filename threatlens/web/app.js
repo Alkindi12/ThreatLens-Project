@@ -124,8 +124,11 @@ function renderCard(card) {
 
   // the age of the item itself; an update is said separately, so an old flaw never looks new
   const sources = Array.isArray(card.sources) ? card.sources : [];
-  const when = note && age(card.changed) !== age(card.published)
+  let when = note && age(card.changed) !== age(card.published)
     ? `${age(card.published)} · updated ${age(card.changed)}` : age(card.published);
+  if (card.exploited === true && typeof card.exploited_since === "string" && card.exploited_since) {
+    when += ` · added to CISA KEV ${age(card.exploited_since)}`;      // why an old flaw is in "newly exploited"
+  }
   node.append(el("div", "meta", `${when} · ${sources.length} source${sources.length === 1 ? "" : "s"}`));
 
   const title = el("div", "title", card.title);
@@ -150,11 +153,35 @@ function renderCard(card) {
   return node;
 }
 
+// Briefing order: a small heading where a group starts (filters.js briefingGroup). lastGroup is the
+// group of the last card drawn, so a heading is not repeated when "Show more" adds cards.
+let briefingNow = 0;
+let dataTime = NaN;                     // when index.json was written: "last 7 days" counts from the data, not the device clock
+
+function briefingTime() {
+  return Number.isNaN(dataTime) ? Date.now() : dataTime;
+}
+let lastGroup = null;
+
 function renderMore() {
   const feed = document.getElementById("feed");
   const next = cards.slice(shown, shown + PAGE);
   const frag = document.createDocumentFragment();
-  for (const c of next) frag.append(renderCard(c));
+  const briefing = document.getElementById("sort").value === "briefing";
+  if (shown === 0) lastGroup = null;
+  for (const c of next) {
+    if (briefing) {
+      const g = TLFilters.briefingGroup(c, briefingNow);
+      if (g !== lastGroup) {
+        const item = el("div", "group-head-item");             // the feed is a list: a heading sits in its own item
+        item.setAttribute("role", "listitem");
+        item.append(el("h2", "group-head", TLFilters.BRIEFING_GROUPS[g]));
+        frag.append(item);
+      }
+      lastGroup = g;
+    }
+    frag.append(renderCard(c));
+  }
   feed.append(frag);
   shown += next.length;
   document.getElementById("more").classList.toggle("hidden", shown >= cards.length);
@@ -190,14 +217,16 @@ function applyFilters() {
   const form = document.getElementById("filters");
   const f = readFilters(form);
   const t0 = performance.now();
+  briefingNow = briefingTime();
   cards = TLFilters.sort(TLFilters.apply(all, f, undefined, watch.terms), document.getElementById("sort").value,
-    { terms: watch.terms });
+    { terms: watch.terms, now: briefingNow });
   const ms = Math.round(performance.now() - t0);
   const filtered = !TLFilters.isEmpty(f);
   const set = [f.type, f.sev.length, f.exploited, f.platform, f.source, f.days, f.watch].filter(Boolean).length;
   document.getElementById("filter-summary").textContent = set ? `Filters (${set} set)` : "Filters";
   filterNote = filtered ? ` · filtered from ${all.length.toLocaleString()} in ${ms} ms` : "";
-  document.getElementById("feed-title").textContent = filtered ? "Filtered items" : "Latest items";
+  document.getElementById("feed-title").textContent = filtered ? "Filtered items"
+    : document.getElementById("sort").value === "briefing" ? "Briefing" : "Latest items";
   document.getElementById("feed").replaceChildren();
   shown = 0;
   renderMore();
@@ -806,7 +835,9 @@ async function start() {
     const note = el("p", "tiny edition", `Phone edition: items from the last ${ed.days} days and every exploited flaw.`);
     document.querySelector(".feed-head").after(note);
   }
-  cards = TLFilters.sort(all, document.getElementById("sort").value);   // the first view uses the chosen order too
+  dataTime = Date.parse(index.generated);
+  briefingNow = briefingTime();
+  cards = TLFilters.sort(all, document.getElementById("sort").value, { now: briefingNow });   // the first view too
   setupWatch();
   setupAssist();
   setupFilters();

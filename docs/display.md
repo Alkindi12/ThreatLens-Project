@@ -70,3 +70,30 @@ sources table scrolls inside its own box.
 Fixed: the status graphs and tiles had fixed minimum widths (300 / 140 px) that pushed the
 page sideways with extra-large text; filter drop-downs kept their longest option's width; the
 watchlist panel overflowed by a pixel; the comic logo (white on red) was 4.2:1, now 5.9:1.
+
+## Reading order and card wording (v2)
+
+The feed opens in **Briefing** order: short groups of what to read first, then everything else.
+
+| Group | What is in it | Order inside |
+| --- | --- | --- |
+| Newly exploited, last 7 days | added to CISA KEV in the last 7 days, at any age of the flaw | newest KEV date first |
+| News and breaches, last 14 days | news and breach items (few, and unscored, so other orders bury them) | newest first |
+| Critical, published in the last 24 hours | critical flaws (vendor advisories excluded) | highest score first |
+| Everything else, latest change first | the rest | as "Latest change" |
+
+"Last 7 days" counts back from when the data was written (`generated` in `index.json`), so a
+phone copy that is hours old, or a device with a wrong clock, still groups the same way. The
+other orders (Latest change, Newest published, Most severe, Exploited first, Highest exploit
+chance, Most relevant) are unchanged and have no group headings.
+
+On each card:
+
+- the age is the item's own publication; "updated …" is added only next to a real update, and
+  "added to CISA KEV …" on exploited flaws, so an old flaw never looks new;
+- "Updated" notes are in plain words ("Severity rated 9.8 (NVD)", "Now known to be exploited");
+  NVD's later analysis (product lists, weakness ids, score vector, references) is not shown and
+  does not move an item up in "Latest change";
+- "Fix available" when a fix is known (see `fix` in docs/data-format.md);
+- titles that name neither product nor vendor start with the product, and long titles stop after
+  three lines (the whole title is in the details).

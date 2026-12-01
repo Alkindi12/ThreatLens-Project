@@ -154,7 +154,7 @@ test("speed: sorting 150,000 cards stays under half a second", () => {
     id: String(i), sev: F.SEVERITIES[i % 5], score: i % 3 ? (i % 100) / 10 : null, exploited: i % 40 === 0,
     epss: (i % 1000) / 1000, published: ago(i % 120),
   })));
-  for (const k of ["changed", "published", "severity", "exploited", "epss", "relevance"]) {
+  for (const k of ["briefing", "changed", "published", "severity", "exploited", "epss", "relevance"]) {
     const t0 = performance.now();
     F.sort(big, k, { now: NOW, terms: ["windows server", "cisco"] });
     const ms = performance.now() - t0;
@@ -252,4 +252,26 @@ test("search finds category and platform tags too", () => {
   ]);
   assert.equal(ids(F.apply(all, { q: "sql injection" }, NOW)), "x");
   assert.equal(ids(F.apply(all, { q: "web applications" }, NOW)), "x");
+});
+
+test("briefing: newly exploited, then news and breaches, then today's criticals, then the rest", () => {
+  const all = F.prepare([
+    { id: "old", type: "vulnerability", sev: "high", published: ago(40), changed: ago(40) },
+    { id: "crit-low", type: "vulnerability", sev: "critical", score: 9.1, published: ago(0.2) },
+    { id: "kev", type: "exploited_vulnerability", sev: "high", exploited: true, published: ago(300),
+      exploited_since: ago(2).slice(0, 10) },
+    { id: "news", type: "news", sev: "unrated", published: ago(5) },
+    { id: "crit-top", type: "vulnerability", sev: "critical", score: 10, published: ago(0.5) },
+    { id: "crit-old", type: "vulnerability", sev: "critical", score: 10, published: ago(3) },
+    { id: "kev-old", type: "exploited_vulnerability", sev: "critical", exploited: true, published: ago(400),
+      exploited_since: ago(90).slice(0, 10) },
+    { id: "breach", type: "breach", sev: "unrated", published: ago(1) },
+    { id: "patch", type: "patch", sev: "critical", score: 9.8, published: ago(0.1) },
+  ]);
+  const order = F.sort(all, "briefing", { now: NOW }).map((c) => c.id);
+  assert.deepEqual(order.slice(0, 5), ["kev", "breach", "news", "crit-top", "crit-low"]);
+  assert.deepEqual(order.slice(5).sort(), ["crit-old", "kev-old", "old", "patch"]);
+  assert.deepEqual(all.map((c) => F.briefingGroup(c, NOW)), [0, 1, 3, 2, 1, 0, 0, 2, 0]);
+  assert.equal(F.BRIEFING_GROUPS.length, 4);
+  assert.equal(F.SORTS[0], "briefing");
 });

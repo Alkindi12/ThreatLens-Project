@@ -15,7 +15,7 @@
   const DAY_CHOICES = [1, 7, 30, 90];
   const DAY_MS = 86400000;
   // Sort orders. "changed" is the order of index.json (latest visible change first).
-  const SORTS = ["changed", "published", "severity", "exploited", "epss", "relevance"];
+  const SORTS = ["briefing", "changed", "published", "severity", "exploited", "epss", "relevance"];
   const SEV_RANK = { critical: 4, high: 3, medium: 2, low: 1, unrated: 0 };
   // Relevance 0-100 (Stage 3, proposal 7.1 task 5): a plain formula, worked out in the browser
   // so it never goes stale and can use this browser's watchlist. Points:
@@ -196,6 +196,28 @@
     return { score: relevanceScore(c, at, watched), parts };
   }
 
+  // Briefing (v2, the default order): what a reader should see first, in short groups, then the rest.
+  //   3 newly exploited: added to CISA KEV in the last 7 days, newest first
+  //   2 news and breaches from the last 14 days, newest first (there are few; with no score they sank)
+  //   1 critical flaws published in the last 24 hours, highest score first
+  //   0 everything else, latest visible change first (as "Latest change")
+  const BRIEF_EXPLOITED_DAYS = 7;
+  const BRIEF_NEWS_DAYS = 14;
+  const BRIEF_CRITICAL_HOURS = 24;
+  const BRIEFING_GROUPS = ["Everything else, latest change first", "Critical, published in the last 24 hours",
+    "News and breaches, last 14 days", "Newly exploited, last 7 days"];
+  function briefingGroup(c, now) {
+    if (c.exploited === true && c._x && now - c._x < BRIEF_EXPLOITED_DAYS * DAY_MS) return 3;
+    if ((c.type === "news" || c.type === "breach") && c._t && now - c._t < BRIEF_NEWS_DAYS * DAY_MS) return 2;
+    if (sevOf(c) === "critical" && c.type !== "patch" && c._t && now - c._t < BRIEF_CRITICAL_HOURS * 3600000) return 1;
+    return 0;
+  }
+  function briefingKey(c, now) {
+    const g = briefingGroup(c, now);
+    const within = g === 3 ? c._x : g === 2 ? c._t : g === 1 ? num(c.score) * 1e13 + (c._t || 0) : c._c || 0;
+    return [g, within];
+  }
+
   // A sorted copy. Ties keep the index.json order, so every sort is stable and repeatable.
   // exploited: exploited items first, most severe first among them.
   // ctx (relevance only): { now, terms } with the watchlist terms.
@@ -203,6 +225,11 @@
     const k = SORTS.includes(key) ? key : "changed";
     if (k === "changed") return cards.slice().sort((a, b) => (b._c || 0) - (a._c || 0) || (a._i || 0) - (b._i || 0));
     const now = ctx && typeof ctx.now === "number" ? ctx.now : Date.now();
+    if (k === "briefing") {
+      return cards.map((c) => [briefingKey(c, now), c])
+        .sort((x, y) => y[0][0] - x[0][0] || y[0][1] - x[0][1] || (x[1]._i || 0) - (y[1]._i || 0))
+        .map((p) => p[1]);
+    }
     const watched = ctx && ctx.terms ? prepareTerms(ctx.terms) : null;
     const recent = k === "relevance" ? recentTable() : null;
     // relevance sorts on the unrounded score (same order as the shown whole numbers, fewer ties)
@@ -277,5 +304,5 @@
   }
 
   root.TLFilters = { SEVERITIES, DAY_CHOICES, SORTS, emptyFilter, clean, isEmpty, prepare, apply, sort, choices, relevance,
-    prepareTerms, watchHit, plainNote };
+    prepareTerms, watchHit, plainNote, briefingGroup, BRIEFING_GROUPS };
 })(typeof window !== "undefined" ? window : globalThis);

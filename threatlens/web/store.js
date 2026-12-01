@@ -11,7 +11,7 @@
   const MAX_TERM = 60;
   const MAX_VIEWS = 20;
   const MAX_NAME = 40;
-  const SORTS = ["changed", "published", "severity", "exploited", "epss", "relevance"];
+  const SORTS = ["briefing", "changed", "published", "severity", "exploited", "epss", "relevance"];
 
   function text(v, max) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
