@@ -35,6 +35,12 @@ def test_canonical_url_keeps_real_query():
     assert canonical_url("HTTPS://A.b/p/?id=5&utm_medium=rss") == "https://a.b/p?id=5"
 
 
+def test_canonical_url_drops_only_whole_tracking_names():
+    assert canonical_url("https://a.b/p?ref=rss&fbclid=1&ref_src=tw") == "https://a.b/p"
+    assert canonical_url("https://a.b/p?reference=CVE-1&refid=9") == "https://a.b/p?reference=CVE-1&refid=9"
+    assert item_id(url="https://a.b/p?refid=1") != item_id(url="https://a.b/p?refid=2"), "two pages, two items"
+
+
 def test_severity_bands():
     assert severity_label_for(None) == SeverityLabel.UNRATED
     assert severity_label_for(9.8) == SeverityLabel.CRITICAL

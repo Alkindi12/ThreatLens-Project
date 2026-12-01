@@ -45,7 +45,10 @@ _CISCO_RE = re.compile(r"^CISCO-SA-[A-Z0-9-]{3,80}$")  # Cisco advisory, e.g. CI
 _CERT_EU_RE = re.compile(r"^CERT-EU-\d{4}-\d{3,4}$")  # CERT-EU security advisory, e.g. CERT-EU-2026-022
 _MSRC_RE = re.compile(r"^MSRC-\d{4}-[A-Z]{3}(-[A-Z])?$")  # monthly release, e.g. MSRC-2026-NOV, MSRC-2017-MAY-B
 _GHSA_RE = re.compile(r"^GHSA(-[23456789CFGHJMPQRVWX]{4}){3}$")  # GitHub advisory, e.g. GHSA-H57J-5F5M-789V
-_TRACKING_PARAMS = ("utm_", "fbclid", "gclid", "ref", "mc_cid", "mc_eid")
+# Link parameters that only say where a reader came from. "utm_" is a prefix; the others are whole
+# names (as a prefix, "ref" also removed real parameters such as "reference=" and "refid=").
+_TRACKING_PREFIXES = ("utm_",)
+_TRACKING_NAMES = frozenset({"fbclid", "gclid", "ref", "ref_src", "mc_cid", "mc_eid"})
 
 
 def no_nul(value: Any) -> Any:
@@ -160,12 +163,16 @@ def severity_label_for(score: float | None) -> SeverityLabel:
     return SeverityLabel.UNRATED
 
 
+def _is_tracking(name: str) -> bool:
+    return name in _TRACKING_NAMES or name.startswith(_TRACKING_PREFIXES)
+
+
 def canonical_url(url: str) -> str:
     """Lower-case scheme and host, drop fragment and tracking parameters, drop a trailing slash."""
     parts = urlsplit(url.strip())
     query = "&".join(
         kv for kv in parts.query.split("&")
-        if kv and not kv.split("=", 1)[0].lower().startswith(_TRACKING_PARAMS)
+        if kv and not _is_tracking(kv.split("=", 1)[0].lower())
     )
     path = parts.path.rstrip("/") or "/"
     return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, query, ""))

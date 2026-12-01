@@ -244,3 +244,12 @@ test("latest change: only a change a reader can see lifts an item", () => {
   ]);
   assert.equal(ids(F.sort(all, "changed")), "old-sevnewolderold-nvd");
 });
+
+test("search finds category and platform tags too", () => {
+  const all = F.prepare([
+    { id: "x", title: "Foo admin page flaw", categories: ["SQL injection"], platforms: ["Web applications"], sources: [] },
+    { id: "y", title: "Bar crash", categories: ["Denial of service"], sources: [] },
+  ]);
+  assert.equal(ids(F.apply(all, { q: "sql injection" }, NOW)), "x");
+  assert.equal(ids(F.apply(all, { q: "web applications" }, NOW)), "x");
+});

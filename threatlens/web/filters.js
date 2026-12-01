@@ -73,8 +73,9 @@
       c._t = Number.isNaN(t) ? 0 : t;
       const x = typeof c.exploited_since === "string" ? Date.parse(c.exploited_since) : NaN;
       c._x = Number.isNaN(x) ? 0 : x;
+      // search text: what the card shows, tags included ("sql injection", "ransomware", "windows")
       c._s = fold([typeof c.title === "string" ? c.title : "", ...strings(c.ids), ...strings(c.products),
-        ...strings(c.vendors)].join("\n"));
+        ...strings(c.vendors), ...strings(c.categories), ...strings(c.platforms)].join("\n"));
       c._r = staticSum(c);
       // "Latest change" time: the change time only when the note says something to a reader
       // (plainNote), else the publication time, so bookkeeping never lifts an old item to the top

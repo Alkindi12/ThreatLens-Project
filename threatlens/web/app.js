@@ -6,8 +6,8 @@
 // - no inline code, no outside resources (the Content-Security-Policy enforces it).
 "use strict";
 
-const PAGE = 100;
-const REF_LIMIT = 15;                   // references shown in the detail view                       // cards rendered per step; keeps the page fast with 20,000+ items
+const PAGE = 100;                       // cards rendered per step; keeps the page fast with 20,000+ items
+const REF_LIMIT = 15;                   // references shown in the detail view
 const DATA = "data/";
 const TYPE_LABEL = {
   vulnerability: "Vulnerability",
@@ -26,10 +26,10 @@ const SOURCE_LABEL = {
 let all = [];                           // every card in index.json
 let cards = [];                         // the cards that pass the filters
 let shown = 0;
-let filterNote = "";
+let filterNote = "";                    // "· filtered from 111,226 in 12 ms" while a filter is set
 let watch = { terms: [], views: [] };   // watchlist and saved views (store.js), only in this browser
 let watchPrepared = [];                 // the terms, ready for matching
-let storeOk = true;                     // false when this browser blocks storage                    // "· filtered from 111,226 in 12 ms" while a filter is set
+let storeOk = true;                     // false when this browser blocks storage
 let selected = null;
 const months = new Map();               // "YYYY-MM" -> Promise<Map<id, item>>
 
