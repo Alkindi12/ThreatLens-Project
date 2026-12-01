@@ -378,8 +378,10 @@ function renderCounters() {
 // Detail
 // ---------------------------------------------------------------------------
 
+// A card's "month" names the file with its full item: "YYYY-MM", or "YYYY-MM-DD" in the phone
+// edition (threatlens/phone.py), which splits the items into one small file per day.
 function loadMonth(month) {
-  if (!/^\d{4}-\d{2}$/.test(month)) return Promise.reject(new Error("bad month"));
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(month)) return Promise.reject(new Error("bad month"));
   if (!months.has(month)) {
     months.set(month, fetch(`${DATA}months/${month}.json`, { cache: "no-cache" })
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
@@ -615,6 +617,9 @@ function aiSection(item) {
 
 // Opens the "AI assistant" settings and puts the cursor in them (from an item without a summary).
 function openAssist() {
+  // On a phone the item covers the whole screen (style.css, max-width 900px): close it first,
+  // or the settings would open behind it.
+  if (getComputedStyle(document.getElementById("detail")).position === "fixed") closeDetail();
   const box = document.getElementById("ai-box");
   box.open = true;
   box.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -790,6 +795,11 @@ async function start() {
     return;
   }
   all = TLFilters.prepare(Array.isArray(index.items) ? index.items : []);
+  const ed = index.edition;
+  if (ed && ed.name === "phone" && Number.isInteger(ed.days)) {
+    const note = el("p", "tiny edition", `Phone edition: items from the last ${ed.days} days and every exploited flaw.`);
+    document.querySelector(".feed-head").after(note);
+  }
   cards = all.slice();
   setupWatch();
   setupAssist();

@@ -21,7 +21,7 @@ and never prints a secret.
 | A Linux or macOS terminal with `git`, `python3` (3.12+), `psql`, `openssl` and `xclip` (Linux) | One-time setup of the database logins | Free | **Yes** (setup only) |
 | [NVD API key](https://nvd.nist.gov/developers/request-an-api-key) | Faster NVD fetching | Free | Optional (advised) |
 | [Gemini API key](https://aistudio.google.com/apikey) | Plain-language AI summaries (`docs/explain.md`) | Free tier; leave billing off | Optional |
-| A [Cloudflare](https://dash.cloudflare.com) account | Starts the runs on time + the `/admin` pause switch | Free | Optional (strongly advised: GitHub drops many scheduled runs) |
+| A [Cloudflare](https://dash.cloudflare.com) account | Starts the runs on time + the `/admin` pause switch; your private phone site | Free | Optional (strongly advised: GitHub drops many scheduled runs) |
 | A Gmail account with 2-Step Verification | The weekly summary email (**beta**) | Free | Optional |
 | A password manager | The backup passphrase | — | Advised |
 
@@ -204,6 +204,7 @@ optional `/admin` page (pause and resume) is in `docs/admin.md`.
 * The status page (`docs/status-page.md`) shows the last run, each source and the free-plan
   budget.
 * View the feed on your own computer: see "View the feed on your own machine" in the README.
+* Read it on your phone, from your own private site: `docs/phone-site.md`.
 * Emergency stop: `docs/emergency-stop.md`.
 
 ## All secrets and variables
@@ -219,6 +220,8 @@ optional `/admin` page (pause and resume) is in `docs/admin.md`.
 | `SMTP_USER`, `SMTP_PASSWORD`, `DIGEST_TO` + variable `DIGEST_ENABLED=true` | secret + variable | optional (beta) | 6 |
 | `SMTP_HOST`, `SMTP_PORT`, `DIGEST_FROM`, `GEMINI_MODEL`, `EXPLAIN_ARABIC` | variable | optional | 4, 6 |
 | Cloudflare: `GITHUB_TOKEN` (secret), `GITHUB_REPO` (text) | Worker settings | advised | 8 |
+| `CLOUDFLARE_API_TOKEN` + variables `CLOUDFLARE_ACCOUNT_ID`, `PHONE_KV_ID`, `PHONE_SITE=on` (`PHONE_WORKER_NAME`) | secret + variables | optional | `docs/phone-site.md` |
+| Cloudflare: `SITE_PASSWORD` (secret) | phone Worker settings | with the phone site | `docs/phone-site.md` |
 
 ## Settings on this computer
 

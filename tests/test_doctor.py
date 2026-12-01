@@ -91,6 +91,19 @@ def test_compare_repo():
     assert set(ok.values()) == {OK}
 
 
+def test_phone_site_switch_needs_its_settings():
+    uses = doctor.workflow_uses()
+    assert {"PHONE_SITE", "CLOUDFLARE_ACCOUNT_ID", "PHONE_KV_ID"} <= uses["vars"]
+    assert "CLOUDFLARE_API_TOKEN" in uses["secrets"]
+    off = levels(doctor.compare_repo(uses, set(), {}))
+    assert off["secret CLOUDFLARE_API_TOKEN"] == WARN and "phone site" not in off      # off: optional
+    on = levels(doctor.compare_repo(uses, set(), {"PHONE_SITE": "on", "PHONE_KV_ID": "x"}))
+    assert on["phone site"] == FAIL
+    ready = doctor.compare_repo(uses, {"CLOUDFLARE_API_TOKEN"},
+                                {"PHONE_SITE": "on", "CLOUDFLARE_ACCOUNT_ID": "a", "PHONE_KV_ID": "k"})
+    assert not [c for c in ready if c.name == "phone site"]
+
+
 def test_report_exit_code():
     assert doctor.report([doctor.Check(WARN, "a", "b")])[0] == 0
     assert doctor.report([doctor.Check(FAIL, "a", "b")])[0] == 1

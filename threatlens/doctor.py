@@ -48,7 +48,13 @@ OPTIONAL = {
     "SMTP_PORT": "465 is used",
     "DIGEST_FROM": "the sender is SMTP_USER",
     "THREATLENS_SITE_URL": "RSS/JSON feed entries carry no link to the page (set it when the page is public)",
+    "PHONE_SITE": "no phone site until this is 'on' (docs/phone-site.md)",
+    "CLOUDFLARE_API_TOKEN": "the phone site needs it (Workers Scripts: Edit)",  # pragma: allowlist secret (a description)
+    "CLOUDFLARE_ACCOUNT_ID": "the phone site needs it",
+    "PHONE_KV_ID": "the phone site needs it (failed-login counters)",
+    "PHONE_WORKER_NAME": "the phone site's Worker is called threatlens-phone",
 }
+PHONE_NEEDS = (("secret", "CLOUDFLARE_API_TOKEN"), ("variable", "CLOUDFLARE_ACCOUNT_ID"), ("variable", "PHONE_KV_ID"))
 USES = re.compile(r"\b(secrets|vars)\.([A-Z][A-Z0-9_]*)\b")   # in ${{ }} and in bare `if:` lines
 
 OK, WARN, FAIL = "OK", "WARN", "FAIL"
@@ -166,6 +172,10 @@ def compare_repo(uses: Mapping[str, set[str]], secrets: set[str], variables: Map
         for need in ("SMTP_USER", "SMTP_PASSWORD", "DIGEST_TO"):
             if need not in secrets:
                 out.append(Check(FAIL, "weekly summary", f"DIGEST_ENABLED is 'true' but {need} is not set"))
+    if variables.get("PHONE_SITE") == "on":
+        for kind, need in PHONE_NEEDS:
+            if need not in (secrets if kind == "secret" else variables):
+                out.append(Check(FAIL, "phone site", f"PHONE_SITE is 'on' but {kind} {need} is not set"))
     if variables.get("EXPLAIN_ENABLED") == "true" and "GEMINI_API_KEY" not in secrets:
         out.append(Check(FAIL, "AI summaries", "EXPLAIN_ENABLED is 'true' but GEMINI_API_KEY is not set"))
     return out

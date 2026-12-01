@@ -91,8 +91,8 @@ jobs:
         run: bandit -q -r threatlens
       - name: Committed secrets (detect-secrets, against the audited baseline)
         run: git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline --exclude-files '^requirements/.*\.txt$'
-      - name: Cloudflare Worker (trigger + admin page) with fake GitHub and KV
+      - name: Cloudflare Workers (trigger + admin page, phone site) with fakes
         # Node comes with the runner image; the test needs no packages.
-        run: node --version && node ops/trigger-worker.test.mjs
+        run: node --version && node ops/trigger-worker.test.mjs && node ops/phone-worker.test.mjs
       - name: Page logic tests (Node, built into the runner; no packages)
         run: node --version && node --test tests/web/*.test.mjs

@@ -162,6 +162,13 @@ The viewer only accepts connections from your own machine, serves only the
 page and the feed files, and is read-only. The page loads nothing from outside
 and shows all source text as plain text. File format: `docs/data-format.md`.
 
+## Read it on your phone
+
+Your own private copy of the page on your own free Cloudflare account, behind your own
+password, updated by every run: no computer needs to stay on. It carries the last 14 days and
+every exploited flaw, sized for a phone. Setup (about 15 minutes, $0, no card):
+`docs/phone-site.md`.
+
 ## Licence
 
 [MIT](LICENSE) for the code. Source data keeps its own terms; exploit

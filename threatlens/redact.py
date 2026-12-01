@@ -22,7 +22,8 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 MASK = "[redacted]"
-SECRET_ENV = ("NVD_API_KEY", "GEMINI_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "THREATLENS_BACKUP_PASSPHRASE")  # pragma: allowlist secret
+SECRET_ENV = ("NVD_API_KEY", "GEMINI_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "THREATLENS_BACKUP_PASSPHRASE",
+              "CLOUDFLARE_API_TOKEN")  # pragma: allowlist secret
 MIN_SECRET_LEN = 6   # shorter values are too likely to hit ordinary words
 
 _PATTERNS = (

@@ -138,6 +138,23 @@ jobs:
           if [ "$mode" != "no-change" ]; then
             tar -czf out/site-data.tar.gz -C site/data .   # data files only when something changed
           fi
+      # --- Phone site (docs/phone-site.md): a small edition of the feed to your own Cloudflare
+      # Worker, behind your own password. Off unless the repository variable PHONE_SITE is "on";
+      # only when the export changed something; never fails the run. Only changed files are
+      # uploaded (Cloudflare keeps the rest by hash), so it adds seconds, not minutes.
+      - name: Phone site
+        if: vars.PHONE_SITE == 'on' && steps.export.outputs.mode != 'no-change'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PHONE_KV_ID: ${{ vars.PHONE_KV_ID }}
+          PHONE_WORKER_NAME: ${{ vars.PHONE_WORKER_NAME }}
+        run: |
+          set -o pipefail
+          python -m threatlens.phone build --data site/data --out "$RUNNER_TEMP/phone" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m threatlens.phone deploy --dir "$RUNNER_TEMP/phone" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: artifact
         with:
