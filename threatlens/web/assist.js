@@ -52,6 +52,9 @@ Rules:
    them and the summary say anything about a fix, write "Not yet disclosed.".
 
 Answer with JSON only, in this shape:
+- headline: a short news headline, at most 90 characters, for people scrolling a list: what is
+  affected and what an attacker can do, e.g. "Firefox flaw lets a web page run code on your
+  computer". Same rules as above; no CVE IDs, no full stop at the end.
 - what_happened: what the problem is, in two or three sentences.
 - how_it_works: how the flaw or attack works, at the level of understanding.
 - who_is_affected: which products, versions or people, as stated.
@@ -152,7 +155,7 @@ Rules:
     let ans;
     try { ans = JSON.parse(text); } catch { throw new Error("answer is not valid JSON"); }
     if (!ans || typeof ans !== "object" || Array.isArray(ans)) throw new Error("answer is not a JSON object");
-    const extra = Object.keys(ans).filter((k) => !PARTS.includes(k) && k !== "categories");
+    const extra = Object.keys(ans).filter((k) => !PARTS.includes(k) && k !== "categories" && k !== "headline");
     if (extra.length) throw new Error(`unexpected fields: ${extra.join(", ")}`);
     const parts = PARTS.map((p) => [p, cleanPart(ans[p], p)]);
     const allowed = new Set(strs(item.all_ids || item.ids, 50).map((x) => x.toUpperCase()));

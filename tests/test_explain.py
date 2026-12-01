@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import pytest
 
-from threatlens import db, redact
+from threatlens import db, explain, redact
 from threatlens.explain import (MAX_BATCH, NOT_DISCLOSED, PARTS, RESPONSE_SCHEMA, Rejected, advisory_of,
                                 batch_schema, build_batch_prompt, build_prompt, parse_and_validate, parse_batch,
                                 source_hash, validate)
@@ -524,3 +524,28 @@ def test_main_list_models_and_usage_errors(key, monkeypatch, capsys):
     for bad in ("0", str(MAX_BATCH + 1)):
         with pytest.raises(SystemExit):
             cli.main(["--batch", bad])
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("Firefox flaw lets a web page run code on your computer.", "Firefox flaw lets a web page run code on your computer"),
+    ("  Spaced   out   headline here  ", "Spaced out headline here"),
+    ("Too short", None),
+    ("x" * 101, None),
+    ("See https://example.org for the Firefox flaw", None),
+    ("Firefox flaw CVE-2026-1234 lets pages run code", None),
+    ("**Firefox** flaw lets pages run code", None),
+    (None, None), (42, None),
+])
+def test_headline_rules(value, expected):
+    assert explain.clean_headline(value) == expected
+
+
+def test_a_bad_headline_drops_only_the_headline():
+    item = {"identifiers": ["CVE-2026-1"], "title": "t", "summary": "s"}
+    answer = {p: "A plain sentence about it." for p in PARTS} | {"categories": [], "headline": "x"}
+    ex = explain.validate(answer, item, [])
+    assert ex.headline is None and ex.parts["what_happened"] == "A plain sentence about it."
+    answer["headline"] = "Foo app flaw lets attackers read files"
+    body = explain.validate(answer, item, []).body()
+    assert body["headline"] == "Foo app flaw lets attackers read files" and body["prompt_version"] == 5
+    assert "headline" in RESPONSE_SCHEMA["required"]

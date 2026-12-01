@@ -28,6 +28,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sys
 import tempfile
 from datetime import date, datetime, timedelta, timezone
@@ -104,6 +105,8 @@ class Card(_Strict):
     month: str
     exploited_since: str | None = None   # date added to CISA KEV; left out of index.json when unknown
     fix: bool | None = None              # v2: a fix is known (has_fix); left out when not
+    lead: str | None = None              # v2: one line under the title (lead_of); left out when none
+    lead_ai: bool | None = None          # v2: true when the lead is the AI headline (the page says so)
 
 
 class Link(_Strict):
@@ -128,6 +131,7 @@ class AiExplanation(_Strict):
     label: str
     model: str
     created: str
+    headline: str | None = None          # v2 (prompt 5): a short headline; left out when there is none
 
     @field_validator("what_happened", "how_it_works", "who_is_affected", "what_to_do")
     @classmethod
@@ -146,7 +150,8 @@ def explanation_of(raw: Any) -> AiExplanation | None:
         return AiExplanation(**{k: en.get(k) for k in ("what_happened", "how_it_works", "who_is_affected",
                                                       "what_to_do")},
                              label=str(raw["body"].get("label") or "AI-generated summary"),
-                             model=str(raw.get("model") or ""), created=_iso_any(raw.get("created")))
+                             model=str(raw.get("model") or ""), created=_iso_any(raw.get("created")),
+                             headline=clean_headline(raw["body"].get("headline")))
     except (ValueError, TypeError):
         log.warning("publish: dropped an explanation that does not fit the published shape")
         return None
@@ -188,6 +193,32 @@ def _iso(v: datetime | date | None) -> str | None:
 
 def month_of(published: datetime) -> str:
     return published.astimezone(timezone.utc).strftime("%Y-%m")
+
+
+LEAD_MAX = 160
+_FIRST_SENTENCE = re.compile(r"^(.+?[a-z0-9)\]'\"’”]\s?[.!?])(?:\s+[A-Z]|$)")   # "providers . The" (HIBP) too
+
+
+def clean_headline(value: Any) -> str | None:
+    """A stored AI headline as published: the explain checks again (older rows, a hand-edited row)."""
+    from .explain import clean_headline as check
+    return check(value)
+
+
+def lead_of(item_type: str, summary: str, explanation: "AiExplanation | dict[str, Any] | None") -> tuple[str | None, bool]:
+    """(lead, made by AI): the AI headline when there is one; for news and breaches, the first
+    sentence of the source's own excerpt. Others get none (the index stays small)."""
+    ai = explanation.headline if isinstance(explanation, AiExplanation) else (
+        clean_headline(explanation.get("headline")) if isinstance(explanation, dict) else None)
+    if ai:
+        return ai, True
+    if item_type in ("news", "breach") and summary:
+        m = _FIRST_SENTENCE.match(summary)
+        text = re.sub(r"\s+([.!?,;:])", r"\1", (m.group(1) if m else summary).strip())
+        if len(text) > LEAD_MAX:
+            text = text[:LEAD_MAX].rsplit(" ", 1)[0].rstrip(" ,;:.") + " …"
+        return text or None, False
+    return None, False
 
 
 def has_fix(item_type: str, extra: dict[str, Any] | None) -> bool:
@@ -233,12 +264,18 @@ def to_full(row: dict[str, Any]) -> FullItem:
         exploited_since=_iso(row["exploited_since"]), first_seen=_iso(row["first_seen_at"]),
         links=links, extra=dict(row["extra"] or {}), explanation=explanation_of(row.get("explanation")),
         fix=has_fix(str(row["type"]), row["extra"]) or None,
+        **_lead_fields(str(row["type"]), summary, explanation_of(row.get("explanation"))),
     )
+
+
+def _lead_fields(item_type: str, summary: str, explanation: Any) -> dict[str, Any]:
+    lead, ai = lead_of(item_type, summary, explanation)
+    return {"lead": lead, "lead_ai": True if lead and ai else None}
 
 
 def full_dict(full: FullItem) -> dict[str, Any]:
     """A FullItem as written to a month file: no "explanation" or "fix" key when there is none."""
-    leave_out = {k for k in ("explanation", "fix") if getattr(full, k) is None}
+    leave_out = {k for k in ("explanation", "fix", "lead", "lead_ai") if getattr(full, k) is None}
     return full.model_dump(exclude=leave_out or None)
 
 
@@ -255,7 +292,7 @@ def card_dict(card: Card) -> dict[str, Any]:
     """A card as written to index.json. `exploited_since` is left out when unknown: almost no
     item has one, and a null on every card would add about 3 MB to the index."""
     d = card.model_dump()
-    for k in ("exploited_since", "fix"):
+    for k in ("exploited_since", "fix", "lead", "lead_ai"):
         if d[k] is None:
             del d[k]
     return d
@@ -289,6 +326,21 @@ def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str,
         items = site.month_items(month)
         touched = False
         for it in items.values():
+            lead = _lead_fields(it.get("type", ""), textclean.display_summary(it.get("summary", ""), it.get("title", "")),
+                                it.get("explanation"))
+            if any(it.get(k) != v for k, v in lead.items()):
+                for k, v in lead.items():
+                    if v is None:
+                        it.pop(k, None)
+                    else:
+                        it[k] = v
+                touched = True
+                if it["id"] in cards:
+                    for k, v in lead.items():
+                        if v is None:
+                            cards[it["id"]].pop(k, None)
+                        else:
+                            cards[it["id"]][k] = v
             if has_fix(it.get("type", ""), it.get("extra")) and it.get("fix") is not True:
                 it["fix"] = True
                 touched = True

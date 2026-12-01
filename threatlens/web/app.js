@@ -137,6 +137,17 @@ function renderCard(card) {
   const firstId = (card.ids || []).find((x) => !String(card.title).includes(x));
   if (firstId) title.append(el("span", "cve", firstId));
   node.append(title);
+  // the lead: the AI headline (marked as such), or a news item's first sentence (publish.lead_of)
+  if (typeof card.lead === "string" && card.lead) {
+    const lead = el("p", "lead");
+    if (card.lead_ai === true) {
+      const ai = el("span", "ai-mark", "AI");
+      ai.title = "Written by an AI model from the source text; it can be wrong. The sources are in the details.";
+      lead.append(ai, " ");
+    }
+    lead.append(card.lead);
+    node.append(lead);
+  }
 
   const tags = el("div", "tags");
   const tagNames = [...new Set([...(card.categories || []), ...(card.platforms || []), ...(card.vendors || []),

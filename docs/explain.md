@@ -114,3 +114,15 @@ sits above the item's stored sources by design.
 | 4.4 | Reader side: own key or local model in the browser, question box | Browser only; off by default |
 | 4.5 | Tag cross-check report; thumbs up/down with export | Read-only task; browser only |
 | 4.6 | Gate G4: hand check of 50 | |
+
+## Headline (prompt version 5, v2)
+
+The same call also asks for a `headline`: at most 90 characters, for a reader scrolling the
+feed ("Firefox flaw lets a web page run code on your computer"). It follows the same rules and
+is checked on its own (`clean_headline`: 12-100 characters, plain text, no link, markup or CVE
+ID). A headline that fails is dropped and the four-part summary is kept, so no request is
+wasted. The page shows it under the source's own title, marked "AI"; the title itself is never
+replaced by model text. Explanations stored with prompt version 4 have no headline and are not
+asked again (the queue only takes items without an explanation). Before turning this on, run
+`explain-sample` with `--batch` and read the headlines: the version-5 prompt has not yet been
+tried against the real model.

@@ -44,6 +44,8 @@ sorted by `changed`, newest first.
 | `sources` | string[] | Collector names that contributed |
 | `month` | string | `YYYY-MM`: the months file holding the full item |
 | `exploited_since` | string, optional | Date added to CISA KEV (`YYYY-MM-DD`). Left out when unknown, to keep the file small. The page's "exploited, new in 7 d" counter uses it, so an old CVE added to KEV this week counts. |
+| `lead` | string, optional | One line shown under the title: the AI headline when the item has one, else for news and breaches the first sentence of the source's own excerpt. Left out otherwise. |
+| `lead_ai` | `true`, optional | The lead was written by the AI model (the page marks it "AI"). |
 | `fix` | `true`, optional | A fix is known: a vendor advisory, Microsoft's monthly release, a Red Hat or Ubuntu fix, or a GitHub advisory package with a fixed version. Left out when not known. |
 
 ## months/YYYY-MM.json

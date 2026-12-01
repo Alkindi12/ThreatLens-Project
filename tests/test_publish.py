@@ -39,7 +39,7 @@ def test_full_export_formats(conn, site):
     index = load(site / "index.json")
     assert index["format"] == FORMAT and index["window_days"] == 90 and index["count"] == 2
     card = next(c for c in index["items"] if c["id"] == "cve:CVE-2026-00001")
-    assert set(card) == set(Card.model_fields) - {"exploited_since", "fix"}, "compact fields only; no nulls"
+    assert set(card) == set(Card.model_fields) - {"exploited_since", "fix", "lead", "lead_ai"}, "compact fields only; no nulls"
     assert card["vendors"] == ["V1", "V2", "V3"] and card["epss"] == 0.12 and card["month"] == "2026-11"
     assert "summary" not in card
 
@@ -420,3 +420,28 @@ def test_carried_exploited_card_loses_an_epss_note(conn, site):
     export(conn, site, now=NOW)
     card = next(c for c in load(site / "index.json")["items"] if c["id"] == "cve:CVE-2026-00001")
     assert card["note"] is None
+
+
+def test_lead_line():
+    from threatlens.publish import lead_of
+    assert lead_of("news", "CISA and partners warn of SafePay. The group targets hospitals.", None) == (
+        "CISA and partners warn of SafePay.", False)
+    assert lead_of("vulnerability", "A long description.", None) == (None, False), "flaws: AI headline only"
+    assert lead_of("breach", "In 2026, Foo suffered a breach at a provider . The data was sold.", None) == (
+        "In 2026, Foo suffered a breach at a provider.", False)
+    ai = {"headline": "Foo flaw lets attackers read files"}
+    assert lead_of("vulnerability", "x", ai) == ("Foo flaw lets attackers read files", True)
+    assert lead_of("news", "First. Second.", {"headline": "x"}) == ("First.", False), "a bad headline is not used"
+    text, ai_made = lead_of("breach", "word " * 60, None)
+    assert len(text) <= 162 and text.endswith(" …") and not ai_made
+
+
+def test_news_card_carries_its_lead(conn, site):
+    story = Item(id=item_id(url="https://example.org/s"), type=ItemType.NEWS, title="Warning",
+                 summary="Agencies warn of a ransomware group. More text follows.", published_at=NOW,
+                 sources=[SourceRef(source="ncsc", url="https://example.org/s", fetched_at=NOW)])
+    db.upsert_items(conn, [story, cve(1, NOW)], now=NOW)
+    export(conn, site, now=NOW)
+    cards = {c["id"]: c for c in load(site / "index.json")["items"]}
+    assert cards[story.id]["lead"] == "Agencies warn of a ransomware group." and "lead_ai" not in cards[story.id]
+    assert "lead" not in cards["cve:CVE-2026-00001"]

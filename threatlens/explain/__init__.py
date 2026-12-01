@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-PROMPT_VERSION = 4   # v4 2026-12-01: same rules, several items per call (build_batch_prompt). v3 2026-11-26: Arabic optional, off by default (the lite model's Arabic was not good enough). v2 v2 2026-11-26: fix facts (GHSA fixed versions, Red Hat/Ubuntu fix, CISA KEV), Arabic "not disclosed"
+PROMPT_VERSION = 5   # v5 2026-12-01: a short headline for the card (optional: a bad one is dropped, not the answer). v4 2026-12-01: same rules, several items per call (build_batch_prompt). v3 2026-11-26: Arabic optional, off by default (the lite model's Arabic was not good enough). v2 v2 2026-11-26: fix facts (GHSA fixed versions, Red Hat/Ubuntu fix, CISA KEV), Arabic "not disclosed"
 PARTS = ("what_happened", "how_it_works", "who_is_affected", "what_to_do")
 PART_TITLES = {
     "what_happened": "What happened",
@@ -38,6 +38,7 @@ MAX_PART_CHARS = 900          # a part longer than this is rambling or padded
 MIN_PART_CHARS = 8            # "Update." is the shortest honest answer
 MAX_SUMMARY_CHARS = 6000      # input cap: long advisories are cut, not summarised twice
 MAX_CATEGORIES = 4
+HEADLINE_MIN, HEADLINE_MAX = 12, 100   # asked for at most 90; a little slack before it is dropped
 NOT_DISCLOSED = "Not yet disclosed."
 NOT_DISCLOSED_AR = "لم يُكشف عنه بعد."
 MAX_FIXES = 10
@@ -64,6 +65,9 @@ Rules:
    them and the summary say anything about a fix, write "{NOT_DISCLOSED}".
 
 Answer with JSON only, in this shape:
+- headline: a short news headline, at most 90 characters, for people scrolling a list: what is
+  affected and what an attacker can do, e.g. "Firefox flaw lets a web page run code on your
+  computer". Same rules as above; no CVE IDs, no full stop at the end.
 - what_happened: what the problem is, in two or three sentences.
 - how_it_works: how the flaw or attack works, at the level of understanding.
 - who_is_affected: which products, versions or people, as stated.
@@ -87,11 +91,12 @@ def arabic_enabled() -> bool:
 
 
 def response_schema(arabic: bool) -> dict[str, Any]:
-    props: dict[str, Any] = {p: _PART_SCHEMA for p in PARTS}
+    props: dict[str, Any] = {"headline": _PART_SCHEMA, **{p: _PART_SCHEMA for p in PARTS}}
     if arabic:
         props["ar"] = {"type": "OBJECT", "properties": {p: _PART_SCHEMA for p in PARTS}, "required": list(PARTS)}
     props["categories"] = {"type": "ARRAY", "items": {"type": "STRING"}}
-    return {"type": "OBJECT", "properties": props, "required": [*PARTS, *(["ar"] if arabic else []), "categories"]}
+    return {"type": "OBJECT", "properties": props,
+            "required": ["headline", *PARTS, *(["ar"] if arabic else []), "categories"]}
 
 
 RESPONSE_SCHEMA = response_schema(False)
@@ -111,10 +116,14 @@ class Explanation:
     parts: dict[str, str]
     ar: dict[str, str] | None
     categories: list[str] = field(default_factory=list)
+    headline: str | None = None
 
     def body(self) -> dict[str, Any]:
-        return {"en": dict(self.parts), "ar": dict(self.ar) if self.ar else None, "categories": list(self.categories),
-                "label": "AI-generated summary", "prompt_version": PROMPT_VERSION}
+        out = {"en": dict(self.parts), "ar": dict(self.ar) if self.ar else None, "categories": list(self.categories),
+               "label": "AI-generated summary", "prompt_version": PROMPT_VERSION}
+        if self.headline:
+            out["headline"] = self.headline
+        return out
 
 
 def advisory_of(item: dict[str, Any]) -> dict[str, Any]:
@@ -193,7 +202,7 @@ def validate(answer: Any, item: dict[str, Any], known_categories: list[str], *, 
     """Check one parsed model answer against the rules above. Raises Rejected."""
     if not isinstance(answer, dict):
         raise Rejected("answer is not a JSON object")
-    extra = set(answer) - {*PARTS, *(["ar"] if arabic else []), "categories"}
+    extra = set(answer) - {"headline", *PARTS, *(["ar"] if arabic else []), "categories"}
     if extra:
         raise Rejected(f"unexpected fields: {sorted(extra)}")
     parts = {p: _clean_part(answer.get(p), p, arabic=False) for p in PARTS}
@@ -220,7 +229,18 @@ def validate(answer: Any, item: dict[str, Any], known_categories: list[str], *, 
     for c in cats_in:
         if isinstance(c, str) and c in known and c not in cats:
             cats.append(c)
-    return Explanation(parts=parts, ar=ar, categories=cats[:MAX_CATEGORIES])
+    return Explanation(parts=parts, ar=ar, categories=cats[:MAX_CATEGORIES], headline=clean_headline(answer.get("headline")))
+
+
+def clean_headline(value: Any) -> str | None:
+    """The headline, or None when it breaks a rule (only the headline is dropped, the answer stays):
+    plain text of HEADLINE_MIN-HEADLINE_MAX characters, no link, markup or CVE ID."""
+    if not isinstance(value, str):
+        return None
+    text = " ".join(value.split()).rstrip(".").strip()
+    if not HEADLINE_MIN <= len(text) <= HEADLINE_MAX or _LINK.search(text) or _MARKUP.search(text) or _CVE.search(text):
+        return None
+    return text
 
 
 def parse_and_validate(text: str, item: dict[str, Any], known_categories: list[str], *,
