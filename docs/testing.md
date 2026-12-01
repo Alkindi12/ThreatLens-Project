@@ -20,7 +20,10 @@ The suite needs no network: every source is tested against saved sample response
 | --- | --- | --- |
 | `pytest` | ubuntu-latest + PostgreSQL 17 service | all tests, including database ones and the backup round trip (the PostgreSQL 17 client is installed for it); coverage floor 90 % |
 | `slim` | ubuntu-slim (1 CPU) | the hourly jobs' setup works on the cheap runner (#44): its own Python, the locked install, the tests that need no database, the commands, `gh` |
-| `security` | ubuntu-latest | known vulnerabilities in every locked package (pip-audit), risky code (bandit), committed secrets (detect-secrets) |
+| `security` | ubuntu-latest | known vulnerabilities in every locked package (pip-audit), risky code (bandit), committed secrets (detect-secrets); also every Monday on its own, so a flaw published later in a locked package is seen in a week without pushes |
+
+Dependabot (`.github/dependabot.yml`) opens one pull request a month that moves the pinned
+GitHub Actions to their newest releases. Python packages stay locked by hand (requirements/README.md).
 
 ## Issue #16 checklist
 

@@ -4,12 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Mondays: only the security job, so a flaw found later in a locked package is seen even in
+  # a week without pushes (pip-audit reads the advisories of the day)
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
 
 jobs:
   pytest:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -47,6 +52,7 @@ jobs:
   # python3, a fresh environment, the locked packages, the tests that need no database
   # (the rest skip: no PostgreSQL here), the command-line tools and gh. No secrets.
   slim:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:

@@ -1,0 +1,15 @@
+# Pull requests that move the pinned GitHub Actions (full commit ids in .github/workflows) to new
+# releases. Python packages are locked with hashes by pip-compile (requirements/README.md) and
+# checked every Monday by pip-audit in the tests workflow; update those by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "ci"
