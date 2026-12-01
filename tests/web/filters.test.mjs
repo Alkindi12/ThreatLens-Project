@@ -275,3 +275,19 @@ test("briefing: newly exploited, then news and breaches, then today's criticals,
   assert.equal(F.BRIEFING_GROUPS.length, 4);
   assert.equal(F.SORTS[0], "briefing");
 });
+
+test("same-day repeats are folded under the first card; exploited, news and breaches never", () => {
+  const day = "2026-11-10T17:00:00Z";
+  const c = (id, extra) => ({ id, type: "vulnerability", title: "Microsoft Office Word Remote Code Execution Vulnerability",
+    published: day, ...extra });
+  const sorted = F.prepare([
+    c("w1"), c("other", { title: "Something else" }), c("w2", { title: "microsoft office word remote code execution vulnerability" }),
+    c("w3", { published: "2026-12-08T17:00:00Z" }), c("w4", { exploited: true }), c("w5"),
+    { id: "n1", type: "news", title: "Same news", published: day }, { id: "n2", type: "news", title: "Same news", published: day },
+  ]);
+  const g = F.group(sorted);
+  assert.equal(JSON.stringify(g.cards.map((x) => x.id)), '["w1","other","w3","w4","n1","n2"]');
+  assert.equal(JSON.stringify([...g.more].map(([k, v]) => [k, v.map((x) => x.id)])), '[["w1",["w2","w5"]]]');
+  assert.equal(F.group([]).cards.length, 0);
+  assert.equal(F.group([{ id: "x" }, { id: "y" }]).cards.length, 2, "no title or date: never folded");
+});

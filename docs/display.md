@@ -97,3 +97,10 @@ On each card:
 - "Fix available" when a fix is known (see `fix` in docs/data-format.md);
 - titles that name neither product nor vendor start with the product, and long titles stop after
   three lines (the whole title is in the details).
+- same-day repeats are folded: when several flaws share one title on one publication day (108 ×
+  "Microsoft Office Word Remote Code Execution Vulnerability" on a Patch Tuesday, 206 IBM bulletins
+  in one day), the first card in the chosen order stands for them and says "+ N more with this
+  title, same day (severities)"; the list opens under it and each row opens its own details. A
+  link to a folded item opens its list. Exploited flaws, news and breaches are never folded. On
+  2026-12-01 this folded 6,713 of 53,013 cards. Search and filters run first, so a search for one
+  CVE always finds it.

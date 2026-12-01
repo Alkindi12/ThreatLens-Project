@@ -24,7 +24,9 @@ const SOURCE_LABEL = {
 };
 
 let all = [];                           // every card in index.json
-let cards = [];                         // the cards that pass the filters
+let cards = [];                         // the cards that pass the filters, same-day repeats folded
+let more = new Map();                   // first card id -> its folded same-day repeats (TLFilters.group)
+let headOf = new Map();                 // folded card id -> the id of the card it is listed under
 let shown = 0;
 let filterNote = "";                    // "· filtered from 111,226 in 12 ms" while a filter is set
 let watch = { terms: [], views: [] };   // watchlist and saved views (store.js), only in this browser
@@ -146,6 +148,9 @@ function renderCard(card) {
   if (epss) tags.append(el("span", "pill", `EPSS ${epss}`));
   if (tags.childElementCount) node.append(tags);
 
+  const repeats = more.get(card.id);
+  if (repeats) node.append(repeatList(repeats));
+
   node.addEventListener("click", () => select(card, node));
   node.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(card, node); }
@@ -162,6 +167,49 @@ function briefingTime() {
   return Number.isNaN(dataTime) ? Date.now() : dataTime;
 }
 let lastGroup = null;
+
+// "+ 107 more with this title, same day": opens a short list of the folded cards; each opens its details.
+function repeatList(repeats) {
+  const box = el("div", "repeats");
+  const counts = {};
+  for (const r of repeats) counts[sevOf(r)] = (counts[sevOf(r)] || 0) + 1;
+  const mix = Object.keys(SEV_LABEL).filter((k) => counts[k]).map((k) => `${counts[k]} ${SEV_LABEL[k].toLowerCase()}`).join(", ");
+  const btn = el("button", "repeats-toggle", `+ ${repeats.length} more with this title, same day (${mix})`);
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  const list = el("div", "repeats-list hidden");
+  list.setAttribute("role", "list");
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    list.classList.toggle("hidden", !open);
+    if (open && !list.childElementCount) {
+      for (const r of repeats) list.append(repeatRow(r));
+    }
+  });
+  box.append(btn, list);
+  return box;
+}
+
+function repeatRow(r) {
+  const row = el("button", "repeat");
+  row.type = "button";
+  row.setAttribute("role", "listitem");
+  row.dataset.id = r.id;
+  const what = [...(r.ids || []).slice(0, 1), ...(r.products || []).slice(0, 2)].join(" · ");
+  row.append(sevBadge(r), el("span", null, what || r.title));
+  row.addEventListener("click", (e) => { e.stopPropagation(); select(r, row); });
+  return row;
+}
+
+function setCards(sorted) {
+  const g = TLFilters.group(sorted);
+  cards = g.cards;
+  more = g.more;
+  headOf = new Map();
+  for (const [id, list] of more) for (const r of list) headOf.set(r.id, id);
+}
 
 function renderMore() {
   const feed = document.getElementById("feed");
@@ -185,7 +233,9 @@ function renderMore() {
   feed.append(frag);
   shown += next.length;
   document.getElementById("more").classList.toggle("hidden", shown >= cards.length);
-  document.getElementById("feed-info").textContent = `Showing ${shown.toLocaleString()} of ${cards.length.toLocaleString()}${filterNote}`;
+  const folded = headOf.size ? ` · ${headOf.size.toLocaleString()} same-day repeats folded` : "";
+  document.getElementById("feed-info").textContent =
+    `Showing ${shown.toLocaleString()} of ${cards.length.toLocaleString()}${folded}${filterNote}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -218,8 +268,8 @@ function applyFilters() {
   const f = readFilters(form);
   const t0 = performance.now();
   briefingNow = briefingTime();
-  cards = TLFilters.sort(TLFilters.apply(all, f, undefined, watch.terms), document.getElementById("sort").value,
-    { terms: watch.terms, now: briefingNow });
+  setCards(TLFilters.sort(TLFilters.apply(all, f, undefined, watch.terms), document.getElementById("sort").value,
+    { terms: watch.terms, now: briefingNow }));
   const ms = Math.round(performance.now() - t0);
   const filtered = !TLFilters.isEmpty(f);
   const set = [f.type, f.sev.length, f.exploited, f.platform, f.source, f.days, f.watch].filter(Boolean).length;
@@ -793,16 +843,23 @@ function openFromAddress() {
   if (!m) return;
   let id;
   try { id = decodeURIComponent(m[1]); } catch { return; }
-  let pos = cards.findIndex((c) => c.id === id);
+  const find = () => cards.findIndex((c) => c.id === (headOf.get(id) || id));
+  let pos = find();
   if (pos < 0 && all.some((c) => c.id === id)) {
     clearControls();                                                    // the item is hidden by a filter or search
     applyFilters();
-    pos = cards.findIndex((c) => c.id === id);
+    pos = find();
   }
   if (pos < 0) return;
   while (shown <= pos) renderMore();
-  const node = [...document.querySelectorAll("#feed .card")].find((n) => n.dataset.id === id);
-  if (node) { select(cards[pos], node); node.scrollIntoView({ block: "center" }); }
+  const node = [...document.querySelectorAll("#feed .card")].find((n) => n.dataset.id === cards[pos].id);
+  if (!node) return;
+  if (cards[pos].id === id) { select(cards[pos], node); node.scrollIntoView({ block: "center" }); return; }
+  const toggle = node.querySelector(".repeats-toggle");                 // a folded repeat: open its list
+  if (toggle && toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+  const row = [...node.querySelectorAll(".repeat")].find((n) => n.dataset.id === id);
+  const card = (more.get(cards[pos].id) || []).find((c) => c.id === id);
+  if (row && card) { select(card, row); row.scrollIntoView({ block: "center" }); }
 }
 
 async function getJson(path) {
@@ -837,7 +894,7 @@ async function start() {
   }
   dataTime = Date.parse(index.generated);
   briefingNow = briefingTime();
-  cards = TLFilters.sort(all, document.getElementById("sort").value, { now: briefingNow });   // the first view too
+  setCards(TLFilters.sort(all, document.getElementById("sort").value, { now: briefingNow }));   // the first view too
   setupWatch();
   setupAssist();
   setupFilters();

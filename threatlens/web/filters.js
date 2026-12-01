@@ -291,6 +291,36 @@
     return out.join(" · ");
   }
 
+  // Same-day repeats (v2): vendors publish many flaws under one title on one day (108 x "Microsoft
+  // Office Word Remote Code Execution Vulnerability" on Patch Tuesday, 206 IBM bulletins). In a sorted
+  // list, the first card of each title + publication day stands for the rest; the others are listed
+  // under it. Exploited flaws, news and breaches are never folded away.
+  function groupKey(c) {
+    if (!c || c.exploited === true || c.type === "news" || c.type === "breach") return "";
+    const t = typeof c.title === "string" ? fold(c.title).trim() : "";
+    const d = typeof c.published === "string" ? c.published.slice(0, 10) : "";
+    return t && d ? `${t}\n${d}` : "";
+  }
+
+  // { cards: the list with repeats folded, more: Map(id of the first card -> [the others, in order]) }
+  function group(sorted) {
+    const first = new Map();
+    const more = new Map();
+    const cards = [];
+    for (const c of sorted) {
+      const k = groupKey(c);
+      const head = k ? first.get(k) : undefined;
+      if (head) {
+        if (!more.has(head.id)) more.set(head.id, []);
+        more.get(head.id).push(c);
+        continue;
+      }
+      if (k) first.set(k, c);
+      cards.push(c);
+    }
+    return { cards, more };
+  }
+
   // Choices for the drop-downs: [value, count] for every value seen, most common first.
   function choices(cards, field) {
     const counts = new Map();
@@ -304,5 +334,5 @@
   }
 
   root.TLFilters = { SEVERITIES, DAY_CHOICES, SORTS, emptyFilter, clean, isEmpty, prepare, apply, sort, choices, relevance,
-    prepareTerms, watchHit, plainNote, briefingGroup, BRIEFING_GROUPS };
+    prepareTerms, watchHit, plainNote, briefingGroup, BRIEFING_GROUPS, group };
 })(typeof window !== "undefined" ? window : globalThis);
