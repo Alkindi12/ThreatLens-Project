@@ -39,7 +39,8 @@ MAX_STORIES, MAX_EXPLOITED, MAX_VENDORS, MAX_NEWS = 5, 10, 5, 8
 SEV_TEXT = {"critical": "Critical", "high": "High", "medium": "Medium", "low": "Low", "unrated": "Not rated"}
 SOURCE_TEXT = {"cisa_kev": "CISA KEV", "cve_program": "CVE", "nvd": "NVD", "epss": "EPSS", "msrc": "Microsoft",
                "redhat": "Red Hat", "cisco": "Cisco", "ghsa": "GitHub", "ubuntu": "Ubuntu", "cert_eu": "CERT-EU",
-               "hibp": "HIBP", "ncsc": "NCSC", "cisa_news": "CISA news", "cisa_advisories": "CISA advisories"}
+               "hibp": "HIBP", "ncsc": "NCSC", "cisa_news": "CISA news", "cisa_advisories": "CISA advisories",
+               "cisa_ics": "CISA ICS advisories"}
 
 
 def _ts(v: str) -> datetime:
@@ -56,7 +57,7 @@ def _in(v: str | None, start: datetime, end: datetime) -> bool:
         return False
 
 
-BULLETIN_SOURCES = {"cert_eu", "ncsc", "cisa_news", "cisa_advisories"}
+BULLETIN_SOURCES = {"cert_eu", "ncsc", "cisa_news", "cisa_advisories"}   # not cisa_ics: ~6 product advisories a week
 NOT_A_TREND = {"Patch release"}
 
 

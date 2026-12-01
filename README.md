@@ -29,7 +29,7 @@ when you pick an item.
 | Exploitation | CISA Known Exploited Vulnerabilities, FIRST EPSS | Which flaws attackers are actually using, and how likely each is to be |
 | Patches | Microsoft MSRC, Red Hat Security Data, Cisco PSIRT, Ubuntu USN, CERT-EU | "Update now" notices from large vendors |
 | Breaches | Have I Been Pwned | Verified data breaches from the last 12 months: accounts, breach date, what leaked |
-| News | NCSC (UK), CISA news and advisories | Headline, short excerpt and a link to the publisher (never the full article). BleepingComputer, The Hacker News, SecurityWeek, The Record, Krebs on Security and Dark Reading are configured but switched off until their terms allow it |
+| News | NCSC (UK), CISA news, advisories and ICS advisories | Headline, short excerpt and a link to the publisher (never the full article). Event and campaign announcements are left out. CERT-FR (French) and NCSC-NL (Dutch) are configured but off: their licences allow reuse, turn them on if your readers read those languages. BleepingComputer, The Hacker News, SecurityWeek, The Record, Krebs on Security and Dark Reading are configured but switched off until their terms allow it |
 
 Every item is converted to one **common format** (type, title, summary,
 identifiers, severity, exploited, products, vendors, platforms, categories,

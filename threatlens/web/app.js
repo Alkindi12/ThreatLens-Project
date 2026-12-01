@@ -20,7 +20,7 @@ const TYPE_LABEL = {
 const SEV_LABEL = { critical: "Critical", high: "High", medium: "Medium", low: "Low", unrated: "Unrated" };
 const SOURCE_LABEL = {
   cisa_kev: "CISA KEV", cve_program: "CVE Program", nvd: "NVD", epss: "FIRST EPSS", msrc: "Microsoft MSRC",
-  redhat: "Red Hat", cisco: "Cisco PSIRT", ghsa: "GitHub advisories", ubuntu: "Ubuntu USN", cert_eu: "CERT-EU", hibp: "Have I Been Pwned", ncsc: "NCSC", cisa_news: "CISA news", cisa_advisories: "CISA advisories",
+  redhat: "Red Hat", cisco: "Cisco PSIRT", ghsa: "GitHub advisories", ubuntu: "Ubuntu USN", cert_eu: "CERT-EU", hibp: "Have I Been Pwned", ncsc: "NCSC", cisa_news: "CISA news", cisa_advisories: "CISA advisories", cisa_ics: "CISA ICS advisories",
 };
 
 let all = [];                           // every card in index.json

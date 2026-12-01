@@ -15,7 +15,7 @@ const NEON_STORAGE_BYTES = 1e9;          // Neon Free: 1 GB per project
 
 const SOURCE_LABEL = {
   cisa_kev: "CISA KEV", cve_program: "CVE Program", nvd: "NVD", epss: "FIRST EPSS", msrc: "Microsoft MSRC",
-  redhat: "Red Hat", cisco: "Cisco PSIRT", ghsa: "GitHub advisories", ubuntu: "Ubuntu USN", cert_eu: "CERT-EU", hibp: "Have I Been Pwned", ncsc: "NCSC", cisa_news: "CISA news", cisa_advisories: "CISA advisories",
+  redhat: "Red Hat", cisco: "Cisco PSIRT", ghsa: "GitHub advisories", ubuntu: "Ubuntu USN", cert_eu: "CERT-EU", hibp: "Have I Been Pwned", ncsc: "NCSC", cisa_news: "CISA news", cisa_advisories: "CISA advisories", cisa_ics: "CISA ICS advisories",
 };
 // Fixed links. The one exception is the GitHub Actions link: its repository comes from
 // status.json "repo" (this copy's $GITHUB_REPOSITORY) and is used only if it matches REPO_RE,

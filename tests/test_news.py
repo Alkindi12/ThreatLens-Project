@@ -108,7 +108,8 @@ def test_ncsc_run(conn):
     feed = Feed(body)
     report = collector("ncsc", feed).run(conn, now=T0)
     assert report.status == "ok", report.error
-    assert report.added == report.info["items_in_feed"] == 20
+    assert report.info["items_in_feed"] == 20 and report.info["skipped_titles"] == 4, "4 announcements left out"
+    assert report.added == 16
     row = stored(conn, item_id(url="https://www.ncsc.gov.uk/blogs/why-threat-hunting-should-matter-to-every-board"))
     assert row["type"] == "news" and row["title"] == "Why threat hunting should matter to every board"
     assert row["summary"].startswith("Monitoring alone cannot detect every threat.") and len(row["summary"]) <= EXCERPT_MAX
@@ -123,9 +124,9 @@ def test_ncsc_run(conn):
 
 def test_cisa_news_has_headline_and_link_only(conn):
     report = collector("cisa_news", Feed((FIX / "cisa_news.xml").read_bytes(), etag=None)).run(conn, now=T0)
-    assert report.status == "ok" and report.added == 10
-    row = stored(conn, item_id(url="https://www.cisa.gov/news-events/news/cisa-announces-enhanced-reporting-form-cyber-incidents"))
-    assert row["title"] == "CISA Announces Enhanced Reporting Form for Cyber Incidents" and row["summary"] == ""
+    assert report.status == "ok" and report.added == 4 and report.info["skipped_titles"] == 6, "announcements left out"
+    row = stored(conn, item_id(url="https://www.cisa.gov/news-events/news/cisa-fbi-and-partners-warn-organizations-safepay-ransomware-actors-targeting-multiple-critical"))
+    assert row["title"].startswith("CISA, FBI and Partners Warn Organizations of SafePay") and row["summary"] == ""
 
 
 def test_cisa_advisory_excerpt_skips_boilerplate_and_finds_cves(conn):
@@ -171,3 +172,38 @@ def test_hostile_feed_fails_the_source_only(conn):
     bomb = b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]><rss><channel>&b;</channel></rss>'
     report = collector("ncsc", Feed(bomb, etag=None)).run(conn, now=T0)
     assert report.status == "failed" and "Entit" in report.error
+
+
+def test_announcements_are_left_out_warnings_kept(conn):
+    report = collector("cisa_news", Feed((FIX / "cisa_news.xml").read_bytes(), etag=None)).run(conn, now=T0)
+    assert report.status == "ok"
+    with conn.cursor() as cur:
+        cur.execute("SELECT title FROM items")
+        titles = {r["title"] for r in cur.fetchall()}
+    assert not any(t.startswith(("CISA Kicks Off", "CISA Launches", "CISA Hosts", "CISA Unveils")) for t in titles)
+    assert any("Warn" in t for t in titles), "warnings stay"
+    ncsc = collector("ncsc", Feed((FIX / "ncsc_all.xml").read_bytes(), etag=None)).run(conn, now=T0)
+    assert ncsc.status == "ok"
+    with conn.cursor() as cur:
+        cur.execute("SELECT title FROM items WHERE sources->0->>'source' = 'ncsc'")
+        titles = {r["title"] for r in cur.fetchall()}
+    assert "Critical security issue affecting PHP" in titles
+    assert not any(t.startswith(("Help the NCSC", "NCSC scheme", "Introducing")) for t in titles)
+
+
+def test_cisa_ics_advisories_are_stored_as_advisories(conn):
+    report = collector("cisa_ics", Feed((FIX / "cisa_ics.xml").read_bytes(), etag=None)).run(conn, now=T0)
+    assert report.status == "ok" and report.added == 3
+    row = stored(conn, item_id(url="https://www.cisa.gov/news-events/ics-advisories/icsa-26-328-03"))
+    assert row["type"] == "patch" and row["title"] == "ICS advisory: Danfoss AK-SM 8xxA Series"
+    assert row["summary"].startswith("Successful exploitation of this vulnerability could allow an attacker")
+    assert len(row["summary"]) <= EXCERPT_MAX and "View CSAF" not in row["summary"]
+    assert "CVE-2026-129713" in row["identifiers"]
+
+
+def test_cert_fr_and_ncsc_nl_are_configured_but_off():
+    reg = load_all()
+    by = {f.name: f for f in FEEDS}
+    for name in ("cert_fr", "ncsc_nl"):
+        assert name not in reg and not by[name].enabled and by[name].licence and by[name].note
+    assert "cisa_ics" in reg

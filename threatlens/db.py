@@ -52,6 +52,7 @@ TEXT_PRIORITY = {
     "ncsc": 1,
     "cisa_news": 1,
     "cisa_advisories": 1,
+    "cisa_ics": 1,
 }
 
 

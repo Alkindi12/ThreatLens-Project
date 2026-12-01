@@ -19,6 +19,15 @@ Licences (checked 2026-11-17; design decision: only feeds whose terms allow reus
   without written permission. Turn on only after written permission.
 - The Hacker News: OFF. Its terms page refuses automated readers, so the terms
   are unread. Turn on only after the owner has read them (or has permission).
+- CISA ICS advisories (v2, 2026-12-01): US government work, as above. Stored as advisories
+  ("patch" type), not news: about 6 a week, one per vendor product, each naming its CVEs.
+- CERT-FR (France): "les contenus de ce site sont proposés sous licence etalab-2.0" (Licence
+  Ouverte 2.0: reuse with attribution), except third-party material (cert.cyber.gouv.fr, read
+  2026-12-01). NCSC-NL (Netherlands): CC0 unless stated otherwise, attribution not required
+  (ncsc.nl/copyright, read 2026-12-01). Both configured but OFF: titles and text are in French /
+  Dutch, and the feed format was not yet checked against a saved sample.
+- Not added (2026-12-01): Australian Cyber Security Centre (terms page did not load), Canadian
+  Centre for Cyber Security (terms page 404), JPCERT/CC (no reuse terms found; RSS 1.0).
 - Checked 2026-11-25 (Stage 2 step 11, design decision E3: configured but OFF):
   SecurityWeek: "All Rights Reserved", no reuse terms. The Record: owned by
   Recorded Future, whose terms forbid redistribution. Krebs on Security: no
@@ -68,17 +77,37 @@ class Feed:
     skip_title: str | None = None   # regex for non-news items (e.g. webinar promotions)
     excerpt_after: str | None = None  # regex; the excerpt starts after its first match (skips page boilerplate)
     attack_hosts: tuple[str, ...] = ()  # read each item's page once for the ATT&CK technique ids it lists (step 12)
+    item_type: ItemType = ItemType.NEWS  # advisory feeds (CISA ICS) store "patch" items
+    title_prefix: str = ""              # e.g. "ICS advisory: " before a title that is only a product name
+
+
+# Announcements that are not threat news (events, campaigns, reports, staffing). Only these are left
+# out; warnings, guidance and incidents are kept (checked against 30 real titles, 2026-12-01).
+_CISA_NEWS_SKIP = (r"\b(Awareness Month|Cyber Storm|Kicks Off|Hosts|Launches|Unveils|Whitepaper|Reporting Form|"
+                   r"Strategy|Exercise|Webinar|Conference|Summit|Hiring|Welcomes|Appoints|Celebrates|"
+                   r"Statement (?:from|by)|Remarks)\b")
+_NCSC_SKIP = (r"^(Introducing\b|Help the NCSC\b|NCSC scheme\b|Join (?:us|the)\b)|\b(scheme documents|now available|"
+              r"Awareness Month|webinar|conference|CYBERUK|Annual Review|research problem book)\b")
 
 
 FEEDS: tuple[Feed, ...] = (
     Feed("ncsc", "NCSC (UK)", "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml",
          "Open Government Licence v3.0",
-         "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/", True),
+         "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/", True, skip_title=_NCSC_SKIP),
     Feed("cisa_news", "CISA", "https://www.cisa.gov/news.xml",
-         "US government work (17 U.S.C. § 105)", None, True),
+         "US government work (17 U.S.C. § 105)", None, True, skip_title=_CISA_NEWS_SKIP),
     Feed("cisa_advisories", "CISA", "https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml",
          "US government work (17 U.S.C. § 105)", None, True, excerpt_after=r"\bExecutive Summary\b",
          attack_hosts=("www.cisa.gov",)),
+    Feed("cisa_ics", "CISA", "https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml",
+         "US government work (17 U.S.C. § 105)", None, True, excerpt_after=r"\bSummary\b",
+         item_type=ItemType.PATCH, title_prefix="ICS advisory: "),
+    Feed("cert_fr", "CERT-FR", "https://cert.cyber.gouv.fr/alerte/feed/", "Licence Ouverte 2.0 (etalab-2.0)",
+         "https://www.etalab.gouv.fr/licence-ouverte-open-licence/", False,
+         note="off: French titles and text; turn on if your readers read French (check the feed against a sample first)"),
+    Feed("ncsc_nl", "NCSC (NL)", "https://advisories.ncsc.nl/rss/advisories", "CC0 1.0 (ncsc.nl/copyright)",
+         "https://creativecommons.org/publicdomain/zero/1.0/", False,
+         note="off: Dutch titles and text; turn on if your readers read Dutch (check the feed against a sample first)"),
     Feed("bleepingcomputer", "BleepingComputer", "https://www.bleepingcomputer.com/feed/",
          "Terms of Use: written permission required", None, False,
          note="off until BleepingComputer grants written permission"),
@@ -205,8 +234,8 @@ class NewsCollector(Collector):
         lead = description[start.end():].strip() if start else description
         return Item(
             id=item_id(url=link),
-            type=ItemType.NEWS,
-            title=title,
+            type=self.feed.item_type,
+            title=self.feed.title_prefix + title,
             summary=excerpt(lead),
             identifiers=cve_ids(title, description),
             published_at=raw["_published"],
