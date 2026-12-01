@@ -83,3 +83,15 @@ def test_product_in_front_of_titles_that_do_not_name_it(title, vendors, products
     title2, _ = clean_item(title, "", ["CVE-2026-1"], vendors, products)
     assert title2 == expected
     assert clean_item(title2, "", ["CVE-2026-1"], vendors, products)[0] == title2
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("Booking Calendar for Appointments &amp; Services", "Booking Calendar for Appointments & Services"),
+    ("double &amp;amp; escaped", "double & escaped"),
+    ("tag &lt;script&gt; shown as text", "tag <script> shown as text"),
+    ("R&D and AT&T stay", "R&D and AT&T stay"),
+])
+def test_html_character_codes_are_decoded(raw, expected):
+    title, summary = clean_item(raw, raw, ["CVE-2026-1"])
+    assert title == expected and summary == expected
+    assert clean_item(title, summary, ["CVE-2026-1"]) == (title, summary)

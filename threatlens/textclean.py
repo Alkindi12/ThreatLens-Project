@@ -12,12 +12,14 @@ nothing, so the same functions also upgrade files written by older versions (pub
 - A title that names neither the product nor the vendor gets the product in front
   ("Firefox: Privilege escalation in ..."), except for Linux distributions' package
   titles; a doubled package name ("Sssd: sssd: ...") is said once.
+- HTML character codes some records carry as text ("Appointments &amp; Services") are decoded.
 - GitHub advisories are Markdown: heading marks, code marks, bold and link syntax are removed,
   and the text stops before the proof of concept, references and credits.
 """
 
 from __future__ import annotations
 
+import html
 import re
 from typing import Iterable
 
@@ -48,8 +50,22 @@ _NAME_STOP = {"the", "inc", "ltd", "corp", "corporation", "software", "foundatio
               "gmbh", "n/a"}
 
 
+_ENTITY = re.compile(r"&(?:[a-zA-Z]{2,8}|#\d{1,7}|#x[0-9a-fA-F]{1,6});")
+
+
 def _one_line(text: str) -> str:
     return _SPACE.sub(" ", text or "").strip()
+
+
+def decode_entities(text: str) -> str:
+    """"&amp;" -> "&", also when a source escaped twice ("&amp;amp;"); repeated until nothing changes,
+    so decoding published text again is a no-op. The page sets text, never HTML, so "&lt;" becoming
+    "<" is shown as the character."""
+    for _ in range(3):
+        if not _ENTITY.search(text):
+            break
+        text = html.unescape(text)
+    return text
 
 
 def is_id_only(title: str, ids: Iterable[str]) -> bool:
@@ -111,7 +127,8 @@ def _clean_markdown_once(text: str) -> str:
 
 
 def display_summary(summary: str, title: str = "") -> str:
-    s = summary or ""
+    s = decode_entities(summary or "")
+    title = decode_entities(title or "")
     if is_kernel(s):
         s = _KERNEL_LEAD.sub("", s, count=1)
         subject = title[len(_KERNEL_TITLE):] if title.startswith(_KERNEL_TITLE) else title
@@ -153,7 +170,8 @@ def with_product(title: str, vendors: Iterable[str], products: Iterable[str]) ->
 def display_title(title: str, summary: str, ids: Iterable[str],
                   vendors: Iterable[str] = (), products: Iterable[str] = ()) -> str:
     """The title a reader sees (see the module text). `summary` is the source's own text."""
-    t = _one_line(title)
+    t = _one_line(decode_entities(title))
+    summary = decode_entities(summary or "")
     kernel = is_kernel(summary)
     if (not t or is_id_only(t, ids)) and summary:
         body = display_summary(summary, "")
