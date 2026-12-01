@@ -274,7 +274,7 @@
     if ((m = /^source added: (\w+)$/.exec(part))) {
       if (QUIET_SOURCES.includes(m[1])) return "";
       const names = sourceNames || {};
-      return `Now also in ${Object.prototype.hasOwnProperty.call(names, m[1]) ? names[m[1]] : m[1]}`;
+      return `Also listed by ${Object.prototype.hasOwnProperty.call(names, m[1]) ? names[m[1]] : m[1]}`;
     }
     if (/^kev_(due_date|ransomware) (added|changed)$/.test(part)) return "CISA KEV details updated";
     if (/^[a-z]+(_[a-z0-9]+)* (added|changed)$/.test(part)) return "";      // other field names: bookkeeping

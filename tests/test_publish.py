@@ -379,7 +379,8 @@ def test_published_text_is_cleaned_and_old_files_are_cleaned_once(conn, site):
 
 @pytest.mark.parametrize("item_type, extra, expected", [
     ("patch", {}, True),
-    ("vulnerability", {"msrc_release": "2026-Nov"}, True),
+    ("vulnerability", {"msrc_release": "2026-Nov"}, False),                 # whose product? unknown: no
+    ("vulnerability", {"msrc_release": "2026-Nov", "cve_assigner": "microsoft"}, True),
     ("vulnerability", {"redhat_fix_available": True}, True),
     ("vulnerability", {"ubuntu_fix_available": True}, True),
     ("vulnerability", {"ghsa_packages": [{"name": "x", "fixed": ["1.2.3"]}]}, True),
@@ -390,6 +391,13 @@ def test_published_text_is_cleaned_and_old_files_are_cleaned_once(conn, site):
 def test_has_fix(item_type, extra, expected):
     from threatlens.publish import has_fix
     assert has_fix(item_type, extra) is expected
+
+
+def test_microsofts_release_is_a_fix_only_for_microsofts_own_flaws():
+    from threatlens.publish import has_fix
+    assert has_fix("vulnerability", {"msrc_release": "2026-Nov"}, ["Microsoft"]) is True
+    assert has_fix("vulnerability", {"msrc_release": "2026-Nov"}, ["Google"]) is False, "Chromium fixed in Edge"
+    assert has_fix("vulnerability", {"msrc_release": "2026-Nov", "ubuntu_fix_available": True}, ["Linux"]) is True
 
 
 def test_cards_say_when_a_fix_is_known(conn, site):

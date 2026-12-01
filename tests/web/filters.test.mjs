@@ -225,8 +225,8 @@ test("change notes in plain words, bookkeeping left out", () => {
   assert.equal(F.plainNote("severity 7.5 → 9.8 (vendor); title changed; summary changed"),
     "Severity 7.5 → 9.8 (vendor) · Description updated");
   assert.equal(F.plainNote("now an exploited vulnerability; exploited: no → yes"), "Now known to be exploited");
-  assert.equal(F.plainNote("source added: msrc", names), "Now also in Microsoft MSRC");
-  assert.equal(F.plainNote("source added: toString", names), "Now also in toString");
+  assert.equal(F.plainNote("source added: msrc", names), "Also listed by Microsoft MSRC");
+  assert.equal(F.plainNote("source added: toString", names), "Also listed by toString");
   assert.equal(F.plainNote("EPSS 5 % → 40 %"), "Exploit chance 5 % → 40 %");
   assert.equal(F.plainNote("products added: Windows 11 version 24H2"), "More products: Windows 11 version 24H2");
   assert.equal(F.plainNote("kev_due_date added"), "CISA KEV details updated");

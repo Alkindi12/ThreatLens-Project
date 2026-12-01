@@ -221,12 +221,24 @@ def lead_of(item_type: str, summary: str, explanation: "AiExplanation | dict[str
     return None, False
 
 
-def has_fix(item_type: str, extra: dict[str, Any] | None) -> bool:
-    """A fix is known: a vendor advisory or patch item, Microsoft's monthly release, a Red Hat or
-    Ubuntu fix, or a GitHub advisory package with a fixed version."""
+_MICROSOFT = re.compile(r"microsoft", re.I)
+
+
+def has_fix(item_type: str, extra: dict[str, Any] | None, vendors: list[str] | None = None) -> bool:
+    """A fix is known: a vendor advisory or patch item, Microsoft's monthly release for Microsoft's
+    own flaws, a Red Hat or Ubuntu fix, or a GitHub advisory package with a fixed version.
+
+    Microsoft also lists other vendors' flaws that it ships (Chromium in Edge, packages in Azure
+    Linux); its release fixes Microsoft's product, not Chrome or Firefox, so it does not count then
+    (1,990 cards in Oct-Dec 2026). Red Hat and Ubuntu fixes do count: they are fixed packages of the
+    same software for their users."""
     extra = extra or {}
-    if item_type == "patch" or extra.get("msrc_release"):
+    if item_type == "patch":
         return True
+    if extra.get("msrc_release"):
+        owners = [*(vendors or []), str(extra.get("cve_assigner") or "")]
+        if any(_MICROSOFT.search(v) for v in owners if isinstance(v, str)):
+            return True
     if extra.get("redhat_fix_available") is True or extra.get("ubuntu_fix_available") is True:
         return True
     pkgs = extra.get("ghsa_packages")
@@ -263,7 +275,7 @@ def to_full(row: dict[str, Any]) -> FullItem:
         origin=str(row["severity_origin"]) if row["severity_origin"] is not None else None,
         exploited_since=_iso(row["exploited_since"]), first_seen=_iso(row["first_seen_at"]),
         links=links, extra=dict(row["extra"] or {}), explanation=explanation_of(row.get("explanation")),
-        fix=has_fix(str(row["type"]), row["extra"]) or None,
+        fix=has_fix(str(row["type"]), row["extra"], list(row["vendors"])) or None,
         **_lead_fields(str(row["type"]), summary, explanation_of(row.get("explanation"))),
     )
 
@@ -341,11 +353,18 @@ def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str,
                             cards[it["id"]].pop(k, None)
                         else:
                             cards[it["id"]][k] = v
-            if has_fix(it.get("type", ""), it.get("extra")) and it.get("fix") is not True:
-                it["fix"] = True
+            fix = has_fix(it.get("type", ""), it.get("extra"), it.get("all_vendors")) or None
+            if it.get("fix") != fix:
+                if fix:
+                    it["fix"] = True
+                else:
+                    it.pop("fix", None)
                 touched = True
                 if it["id"] in cards:
-                    cards[it["id"]]["fix"] = True
+                    if fix:
+                        cards[it["id"]]["fix"] = True
+                    else:
+                        cards[it["id"]].pop("fix", None)
             note = db.visible_note(it.get("note"), it.get("exploited") is True)
             if note != it.get("note"):
                 it["note"] = note
