@@ -92,6 +92,14 @@ button { font: inherit; color: inherit; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 12px; display: grid; gap: 10px;
 }
+/* Phones and narrow windows: the header wraps and the Display button lands on the left, so a
+   panel pinned to the button's right edge opened off the left of the screen (seen on an iPhone,
+   2026-12-01: an empty white box). Here it spans the header's width, just under the button. */
+@media (max-width: 900px) {
+  .top { position: relative; }
+  .display { position: static; }
+  .display-panel { left: 12px; right: 12px; top: auto; width: auto; margin-top: 6px; }
+}
 .display-panel fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
 .display-panel legend { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
 .display-panel label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
