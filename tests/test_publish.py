@@ -453,3 +453,39 @@ def test_news_card_carries_its_lead(conn, site):
     cards = {c["id"]: c for c in load(site / "index.json")["items"]}
     assert cards[story.id]["lead"] == "Agencies warn of a ransomware group." and "lead_ai" not in cards[story.id]
     assert "lead" not in cards["cve:CVE-2026-00001"]
+
+
+def test_one_time_file_pass_corrects_fix_lead_and_notes(conn, site):
+    """Files written before v2: a wrong "fix" (Microsoft's release for a Chromium flaw), a missing news
+    lead and an EPSS note on an exploited flaw are corrected from the files alone, once."""
+    chromium = Item(**{**cve(1, NOW).model_dump(), "vendors": ["Google"], "extra": {"msrc_release": "2026-Nov"}})
+    kev = cve(2, NOW, exploited=True, since=NOW.date())
+    story = Item(id=item_id(url="https://example.org/s"), type=ItemType.NEWS, title="Warning",
+                 summary="Agencies warn of a group. More text.", published_at=NOW,
+                 sources=[SourceRef(source="ncsc", url="https://example.org/s", fetched_at=NOW)])
+    db.upsert_items(conn, [chromium, kev, story], now=NOW)
+    export(conn, site, now=NOW)
+    month_path = site / "months" / "2026-11.json"
+    # make the files look like the previous version wrote them
+    for path in (month_path, site / "index.json"):
+        doc = load(path)
+        for it in doc["items"]:
+            if it["id"] == "cve:CVE-2026-00001":
+                it["fix"] = True
+            if it["id"] == story.id:
+                it.pop("lead", None)
+            if it["id"] == "cve:CVE-2026-00002":
+                it["note"] = "EPSS 3 % → 60 %"
+        path.write_text(json.dumps(doc))
+    manifest = load(site / "manifest.json")
+    del manifest["text_cleaned_v2"]
+    (site / "manifest.json").write_text(json.dumps(manifest))
+
+    export(conn, site, now=NOW + timedelta(hours=1))
+    for path in (month_path, site / "index.json"):
+        items = {i["id"]: i for i in load(path)["items"]}
+        assert "fix" not in items["cve:CVE-2026-00001"], path.name
+        assert items[story.id]["lead"] == "Agencies warn of a group.", path.name
+        assert items["cve:CVE-2026-00002"]["note"] is None, path.name
+    month_meta = load(site / "manifest.json")["months"]["2026-11"]
+    assert month_meta["sha256"] == __import__("hashlib").sha256(month_path.read_bytes()).hexdigest(), "checksum kept true"
