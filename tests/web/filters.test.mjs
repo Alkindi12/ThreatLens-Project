@@ -140,12 +140,12 @@ const sortCards = () => F.prepare([
 
 test("sort orders are stable and keep the file order on ties", () => {
   const all = sortCards();
-  assert.equal(ids(F.sort(all, "changed")), "abcde", "file order");
+  assert.equal(ids(F.sort(all, "changed")), "beacd", "no visible change: newest published first");
   assert.equal(ids(F.sort(all, "published")), "beacd", "newest first, unreadable date last");
   assert.equal(ids(F.sort(all, "severity")), "cabde", "score first, then the severity word");
   assert.equal(ids(F.sort(all, "exploited")), "bdcae", "exploited first, most severe first among them");
   assert.equal(ids(F.sort(all, "epss")), "dabce", "no score last, ties in file order");
-  assert.equal(ids(F.sort(all, "<script>")), "abcde", "unknown key = file order");
+  assert.equal(ids(F.sort(all, "<script>")), "beacd", "unknown key = latest change");
   assert.equal(ids(all), "abcde", "the input is not changed");
 });
 
@@ -154,7 +154,7 @@ test("speed: sorting 150,000 cards stays under half a second", () => {
     id: String(i), sev: F.SEVERITIES[i % 5], score: i % 3 ? (i % 100) / 10 : null, exploited: i % 40 === 0,
     epss: (i % 1000) / 1000, published: ago(i % 120),
   })));
-  for (const k of ["published", "severity", "exploited", "epss", "relevance"]) {
+  for (const k of ["changed", "published", "severity", "exploited", "epss", "relevance"]) {
     const t0 = performance.now();
     F.sort(big, k, { now: NOW, terms: ["windows server", "cisco"] });
     const ms = performance.now() - t0;
@@ -215,4 +215,32 @@ test("relevance sort: exploited and fresh first, watchlist breaks the tie", () =
   assert.equal(ids(F.sort(all, "relevance", { now: NOW, terms: [] })), "kevoldw1w2");
   assert.equal(ids(F.sort(all, "relevance", { now: NOW, terms: ["apache"] })), "kevoldw2w1");
   assert.ok(F.SORTS.includes("relevance"));
+});
+
+test("change notes in plain words, bookkeeping left out", () => {
+  const names = { msrc: "Microsoft MSRC" };
+  assert.equal(F.plainNote("source added: nvd; cwes changed; nvd_cvss_vector added", names), "");
+  assert.equal(F.plainNote("cpe_vendors added; cpe_products added"), "");
+  assert.equal(F.plainNote("source added: nvd; severity unrated → 9.8 (nvd); cwes added"), "Severity rated 9.8 (NVD)");
+  assert.equal(F.plainNote("severity 7.5 → 9.8 (vendor); title changed; summary changed"),
+    "Severity 7.5 → 9.8 (vendor) · Description updated");
+  assert.equal(F.plainNote("now an exploited vulnerability; exploited: no → yes"), "Now known to be exploited");
+  assert.equal(F.plainNote("source added: msrc", names), "Now also in Microsoft MSRC");
+  assert.equal(F.plainNote("source added: toString", names), "Now also in toString");
+  assert.equal(F.plainNote("EPSS 5 % → 40 %"), "Exploit chance 5 % → 40 %");
+  assert.equal(F.plainNote("products added: Windows 11 version 24H2"), "More products: Windows 11 version 24H2");
+  assert.equal(F.plainNote("kev_due_date added"), "CISA KEV details updated");
+  assert.equal(F.plainNote("something new from a source"), "something new from a source");
+  assert.equal(F.plainNote(null), "");
+  assert.equal(F.plainNote(42), "");
+});
+
+test("latest change: only a change a reader can see lifts an item", () => {
+  const all = F.prepare([
+    { id: "old-nvd", published: ago(300), changed: ago(0.01), note: "source added: nvd; cwes changed" },
+    { id: "new", published: ago(0.5), changed: ago(0.5), note: null },
+    { id: "old-sev", published: ago(200), changed: ago(0.1), note: "severity unrated → 9.8 (vendor)" },
+    { id: "older", published: ago(2), changed: ago(2), note: null },
+  ]);
+  assert.equal(ids(F.sort(all, "changed")), "old-sevnewolderold-nvd");
 });

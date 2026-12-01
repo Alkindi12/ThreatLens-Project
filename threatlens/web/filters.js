@@ -76,6 +76,10 @@
       c._s = fold([typeof c.title === "string" ? c.title : "", ...strings(c.ids), ...strings(c.products),
         ...strings(c.vendors)].join("\n"));
       c._r = staticSum(c);
+      // "Latest change" time: the change time only when the note says something to a reader
+      // (plainNote), else the publication time, so bookkeeping never lifts an old item to the top
+      const ch = Date.parse(c && c.changed);
+      c._c = !Number.isNaN(ch) && plainNote(c.note) ? Math.max(ch, c._t) : c._t;
     }
     return cards;
   }
@@ -196,7 +200,7 @@
   // ctx (relevance only): { now, terms } with the watchlist terms.
   function sort(cards, key, ctx) {
     const k = SORTS.includes(key) ? key : "changed";
-    if (k === "changed") return cards.slice().sort((a, b) => (a._i || 0) - (b._i || 0));
+    if (k === "changed") return cards.slice().sort((a, b) => (b._c || 0) - (a._c || 0) || (a._i || 0) - (b._i || 0));
     const now = ctx && typeof ctx.now === "number" ? ctx.now : Date.now();
     const watched = ctx && ctx.terms ? prepareTerms(ctx.terms) : null;
     const recent = k === "relevance" ? recentTable() : null;
@@ -219,6 +223,46 @@
       .map((p) => p[1]);
   }
 
+  // A change note in plain words for readers (v2). The data keeps the database's own note, e.g.
+  // "source added: nvd; cwes changed; severity unrated → 9.8 (nvd)"; this shows "Severity rated 9.8
+  // (NVD)". Bookkeeping parts (field names, NVD joining) are left out; "" means nothing to show.
+  // sourceNames: { cisa_kev: "CISA KEV", ... } for "source added: x".
+  const QUIET_SOURCES = ["nvd", "epss"];
+  const ORIGIN = { vendor: "vendor", nvd: "NVD", estimated: "estimate" };
+  function notePart(part, sourceNames) {
+    let m;
+    if (/^(now an exploited vulnerability|exploited: no → yes.*)$/.test(part)) return "Now known to be exploited";
+    if ((m = /^exploited since (\d{4}-\d{2}-\d{2})$/.exec(part))) return `Exploited since ${m[1]}`;
+    if ((m = /^severity unrated → ([\d.]+) \((\w+)\)$/.exec(part))) return `Severity rated ${m[1]} (${ORIGIN[m[2]] || m[2]})`;
+    if ((m = /^severity ([\d.]+) → ([\d.]+) \((\w+)\)$/.exec(part))) return `Severity ${m[1]} → ${m[2]} (${ORIGIN[m[3]] || m[3]})`;
+    if ((m = /^EPSS (\d+) % → (\d+) %$/.exec(part))) return `Exploit chance ${m[1]} % → ${m[2]} %`;
+    if (/^EPSS \d+ %$/.test(part)) return "";
+    if (/^(title|summary) (changed|added)$/.test(part)) return "Description updated";
+    if ((m = /^(products|vendors|identifiers|platforms|categories|countries|sectors) added: (.+)$/.exec(part))) {
+      const what = { products: "More products", vendors: "More vendors", identifiers: "Also listed as",
+        platforms: "Platform", categories: "Type", countries: "Country", sectors: "Sector" }[m[1]];
+      return `${what}: ${m[2]}`;
+    }
+    if ((m = /^source added: (\w+)$/.exec(part))) {
+      if (QUIET_SOURCES.includes(m[1])) return "";
+      const names = sourceNames || {};
+      return `Now also in ${Object.prototype.hasOwnProperty.call(names, m[1]) ? names[m[1]] : m[1]}`;
+    }
+    if (/^kev_(due_date|ransomware) (added|changed)$/.test(part)) return "CISA KEV details updated";
+    if (/^[a-z]+(_[a-z0-9]+)* (added|changed)$/.test(part)) return "";      // other field names: bookkeeping
+    return part;
+  }
+
+  function plainNote(note, sourceNames) {
+    if (typeof note !== "string") return "";
+    const out = [];
+    for (const raw of note.split(";")) {
+      const p = notePart(raw.trim(), sourceNames);
+      if (p && !out.includes(p)) out.push(p);
+    }
+    return out.join(" · ");
+  }
+
   // Choices for the drop-downs: [value, count] for every value seen, most common first.
   function choices(cards, field) {
     const counts = new Map();
@@ -232,5 +276,5 @@
   }
 
   root.TLFilters = { SEVERITIES, DAY_CHOICES, SORTS, emptyFilter, clean, isEmpty, prepare, apply, sort, choices, relevance,
-    prepareTerms, watchHit };
+    prepareTerms, watchHit, plainNote };
 })(typeof window !== "undefined" ? window : globalThis);

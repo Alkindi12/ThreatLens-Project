@@ -127,13 +127,13 @@ def test_first_epss_score_never_puts_an_old_cve_in_the_window(conn, site):
     db.upsert_items(conn, [cve(1, old), cve(2, old), cve(3, old)], now=NOW - timedelta(days=200))
     db.upsert_items(conn, [cve(1, old, epss=0.3)], now=NOW)                   # first score: silent now
     with conn.cursor() as cur:   # rows marked before the fix: notes made only of the first EPSS score
-        for n, note in ((2, "EPSS 0 %; source added: epss"), (3, "EPSS 1 %; source added: epss; cwes added")):
+        for n, note in ((2, "EPSS 0 %; source added: epss"), (3, "EPSS 1 %; source added: epss; summary changed")):
             cur.execute("UPDATE items SET change_note = %s, last_changed_at = %s WHERE id = %s",
                         (note, NOW, f"cve:CVE-2026-{n:05d}"))
     conn.commit()
     export(conn, site, now=NOW)
     ids = {c["id"] for c in load(site / "index.json")["items"]}
-    assert ids == {"cve:CVE-2026-00003"}, "only a real change (cwes added) brings an old CVE back"
+    assert ids == {"cve:CVE-2026-00003"}, "only a real change (summary changed) brings an old CVE back"
 
 
 def test_a_first_epss_note_is_not_published_as_a_change(conn, site):
@@ -176,7 +176,7 @@ def test_is_minor_note():
     assert not db.is_minor_note("EPSS 5 % → 11 %"), "crossing 10 % is news"
     assert not db.is_minor_note("EPSS 5 % → 7 %; summary changed")
     assert not db.is_minor_note("EPSS 1 %; exploited: no → yes")
-    assert not db.is_minor_note(None) and not db.is_minor_note("") and not db.is_minor_note("source added: nvd")
+    assert not db.is_minor_note(None) and not db.is_minor_note("")
 
 
 def test_is_minor_note_enrichment_links():
@@ -193,7 +193,27 @@ def test_is_minor_note_enrichment_links():
         "source added: ghsa; exploited: no → yes",
         "summary added; source added: ubuntu",
         "products added: openssl",                                  # no enrichment source: stays visible
+    ):
+        assert not db.is_minor_note(note), note
+
+
+def test_nvd_bookkeeping_is_not_news():
+    for note in (
+        "source added: nvd",
         "source added: nvd; identifiers added: GHSA-abcd-efgh-ijkl",
+        "cpe_vendors added; cpe_products added",
+        "source added: nvd; nvd_cvss_vector added; nvd_cvss_version added; cwes changed",
+        "cve_references changed",
+        "cwes added; products added: Foo",
+        "kev_references changed; EPSS 3 % → 4 %",
+    ):
+        assert db.is_minor_note(note), note
+    for note in (
+        "source added: nvd; severity unrated → 9.8 (nvd)",           # a first score is news
+        "cwes changed; summary changed",
+        "cpe_products added; exploited: no → yes",
+        "kev_due_date added",                                       # a KEV deadline is news
+        "source added: msrc",
     ):
         assert not db.is_minor_note(note), note
 

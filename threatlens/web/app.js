@@ -117,11 +117,15 @@ function renderCard(card) {
   if (card.exploited) row1.append(el("span", "exploited", "Exploited"));
   const hit = watchPrepared.length ? TLFilters.watchHit(card, watchPrepared) : "";
   if (hit) row1.append(el("span", "pill watching", `Watching · ${hit}`));
-  if (card.note) row1.append(el("span", "pill updated", `Updated · ${card.note}`));
+  const note = TLFilters.plainNote(card.note, SOURCE_LABEL);
+  if (note) row1.append(el("span", "pill updated", `Updated · ${note}`));
   node.append(row1);
 
+  // the age of the item itself; an update is said separately, so an old flaw never looks new
   const sources = Array.isArray(card.sources) ? card.sources : [];
-  node.append(el("div", "meta", `${age(card.changed)} · ${sources.length} source${sources.length === 1 ? "" : "s"}`));
+  const when = note && age(card.changed) !== age(card.published)
+    ? `${age(card.published)} · updated ${age(card.changed)}` : age(card.published);
+  node.append(el("div", "meta", `${when} · ${sources.length} source${sources.length === 1 ? "" : "s"}`));
 
   const title = el("div", "title", card.title);
   const firstId = (card.ids || []).find((x) => !String(card.title).includes(x));
@@ -430,7 +434,8 @@ function renderDetail(card, item) {
   fact(dl, "Exploit chance", percent(it.epss) ? `${percent(it.epss)} in the next 30 days (FIRST EPSS)` : null);
   fact(dl, "Published", dateText(it.published));
   fact(dl, "Relevance", relevanceText(card));
-  fact(dl, "Last change", it.note ? `${dateText(it.changed)} · ${it.note}` : null);
+  const note = TLFilters.plainNote(it.note, SOURCE_LABEL);
+  fact(dl, "Last change", note ? `${dateText(it.changed)} · ${note}` : null);
   fact(dl, "Category", it.categories);
   fact(dl, "Platform", it.platforms);
   fact(dl, "Vendors", it.all_vendors || it.vendors);
@@ -800,7 +805,7 @@ async function start() {
     const note = el("p", "tiny edition", `Phone edition: items from the last ${ed.days} days and every exploited flaw.`);
     document.querySelector(".feed-head").after(note);
   }
-  cards = all.slice();
+  cards = TLFilters.sort(all, document.getElementById("sort").value);   // the first view uses the chosen order too
   setupWatch();
   setupAssist();
   setupFilters();

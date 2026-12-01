@@ -114,18 +114,26 @@ def _minor_epss_move(part: str) -> bool:
 ENRICHMENT_SOURCES = frozenset({"ghsa", "ubuntu", "cisco", "cert_eu"})
 _ENRICHMENT_SOURCE_PART = re.compile(r"source added: (?:%s)" % "|".join(sorted(ENRICHMENT_SOURCES)))
 _LINK_ONLY_PART = re.compile(r"(?:identifiers|products|vendors|platforms) added: .*")
+# NVD bookkeeping (v2): NVD's analysis arriving days after the CVE Program record ("source added: nvd",
+# product lists, weakness ids, its own score vector, references). 2,877 cards were "Updated" only by
+# these on 2026-12-01 and filled the top of the feed; a severity NVD gives stays visible ("severity ...").
+_BOOKKEEPING_PART = re.compile(
+    r"source added: nvd|(?:cpe_vendors|cpe_products|cwes|cve_references|cve_assigner|nvd_cvss_vector|"
+    r"nvd_cvss_version|cvss_vector|cvss_version|kev_references|kev_forensic_triage) (?:added|changed)")
 
 
 def is_minor_note(note: str | None) -> bool:
     """True when a change note holds only enrichment parts: a first EPSS score / EPSS source added,
-    or an enrichment source (ENRICHMENT_SOURCES) joining with only identifier/product/vendor/platform links."""
+    an enrichment source (ENRICHMENT_SOURCES) joining with only identifier/product/vendor/platform
+    links, or NVD bookkeeping (_BOOKKEEPING_PART), possibly with such links."""
     parts = [p.strip() for p in (note or "").split(";") if p.strip()]
     if not parts:
         return False
     if all(_MINOR_NOTE_PART.fullmatch(p) or _minor_epss_move(p) for p in parts):
         return True
-    return any(_ENRICHMENT_SOURCE_PART.fullmatch(p) for p in parts) and all(
-        _MINOR_NOTE_PART.fullmatch(p) or _ENRICHMENT_SOURCE_PART.fullmatch(p) or _LINK_ONLY_PART.fullmatch(p)
+    return any(_ENRICHMENT_SOURCE_PART.fullmatch(p) or _BOOKKEEPING_PART.fullmatch(p) for p in parts) and all(
+        _MINOR_NOTE_PART.fullmatch(p) or _minor_epss_move(p) or _ENRICHMENT_SOURCE_PART.fullmatch(p)
+        or _BOOKKEEPING_PART.fullmatch(p) or _LINK_ONLY_PART.fullmatch(p)
         for p in parts
     )
 
