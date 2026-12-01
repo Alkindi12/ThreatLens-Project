@@ -150,8 +150,10 @@ function renderCard(card) {
   }
 
   const tags = el("div", "tags");
-  const tagNames = [...new Set([...(card.categories || []), ...(card.platforms || []), ...(card.vendors || []),
-    ...(card.products || [])])];
+  // one tag per name, whatever its case ("rejetto" from one source, "Rejetto" from another)
+  const seenTag = new Set();
+  const tagNames = [...(card.categories || []), ...(card.platforms || []), ...(card.vendors || []), ...(card.products || [])]
+    .filter((t) => typeof t === "string" && t && !seenTag.has(t.toLowerCase()) && seenTag.add(t.toLowerCase()));
   for (const v of tagNames.slice(0, 6)) {
     tags.append(el("span", "pill", v));
   }
