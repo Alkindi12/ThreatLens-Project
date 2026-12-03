@@ -119,6 +119,7 @@ gh run watch "$(gh run list -w maintenance.yml -L 1 --json databaseId -q '.[0].d
 | --- | --- | --- |
 | NVD (faster CVE details) | [nvd.nist.gov → Request an API key](https://nvd.nist.gov/developers/request-an-api-key); the key arrives by email | `gh secret set NVD_API_KEY` |
 | AI summaries | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → Create API key. Leave billing **off**: the free tier then simply stops at its limit | `gh secret set GEMINI_API_KEY` and `gh variable set EXPLAIN_ENABLED --body true` |
+| Backup AI model (1.2) | Your own free key at [console.groq.com](https://console.groq.com) → API Keys. No card needed. Used only when Gemini is busy or out of quota; never share it | `gh secret set GROQ_API_KEY` |
 | Links in feeds and emails | Your public page address, if you publish one | `gh variable set THREATLENS_SITE_URL --body https://YOUR-PAGE` |
 
 ## 5. Backups (advised)
@@ -215,10 +216,11 @@ optional `/admin` page (pause and resume) is in `docs/admin.md`.
 | `COLLECTOR_DATABASE_URL`, `READER_DATABASE_URL`, `RETENTION_DATABASE_URL` | secret | yes (set by the script) | 3 |
 | `NVD_API_KEY` | secret | optional | 4 |
 | `GEMINI_API_KEY` + variable `EXPLAIN_ENABLED=true` | secret + variable | optional | 4 |
+| `GROQ_API_KEY` (backup AI model) | secret | optional | 4 |
 | `THREATLENS_SITE_URL` | variable | optional | 4 |
 | `THREATLENS_BACKUP_PASSPHRASE` + variable `THREATLENS_BACKUP=on` | secret + variable | advised | 5 |
 | `SMTP_USER`, `SMTP_PASSWORD`, `DIGEST_TO` + variable `DIGEST_ENABLED=true` | secret + variable | optional (beta) | 6 |
-| `SMTP_HOST`, `SMTP_PORT`, `DIGEST_FROM`, `GEMINI_MODEL`, `EXPLAIN_ARABIC` | variable | optional | 4, 6 |
+| `SMTP_HOST`, `SMTP_PORT`, `DIGEST_FROM`, `GEMINI_MODEL`, `GROQ_MODEL`, `EXPLAIN_ARABIC` | variable | optional | 4, 6 |
 | Cloudflare: `GITHUB_TOKEN` (secret), `GITHUB_REPO` (text) | Worker settings | advised | 8 |
 | `CLOUDFLARE_API_TOKEN` + variables `CLOUDFLARE_ACCOUNT_ID`, `PHONE_KV_ID`, `PHONE_SITE=on` (`PHONE_WORKER_NAME`) | secret + variables | optional | `docs/phone-site.md` |
 | Cloudflare: `SITE_PASSWORD` (secret) | phone Worker settings | with the phone site | `docs/phone-site.md` |
@@ -233,7 +235,7 @@ never prints a value.
 | `DATABASE_URL` | A local database for running, testing and `threatlens.publish` |
 | `THREATLENS_SITE_URL` | The public page address. RSS/JSON feed entries link to it |
 | `THREATLENS_CONTACT_URL` | The https address sent to sources in the User-Agent. In Actions it defaults to your repository |
-| `NVD_API_KEY`, `GEMINI_API_KEY` | As above |
+| `NVD_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY` | As above |
 | `THREATLENS_BACKUP_PASSPHRASE` | Restoring a backup on this computer |
 
 `--online` also logs in with each of the three limited logins (read only).
