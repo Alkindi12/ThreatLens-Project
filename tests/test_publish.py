@@ -456,7 +456,7 @@ def test_news_card_carries_its_lead(conn, site):
 
 
 def test_one_time_file_pass_corrects_fix_lead_and_notes(conn, site):
-    """Files written before v2: a wrong "fix" (Microsoft's release for a Chromium flaw), a missing news
+    """Files written before 1.1: a wrong "fix" (Microsoft's release for a Chromium flaw), a missing news
     lead and an EPSS note on an exploited flaw are corrected from the files alone, once."""
     chromium = Item(**{**cve(1, NOW).model_dump(), "vendors": ["Google"], "extra": {"msrc_release": "2026-Nov"}})
     kev = cve(2, NOW, exploited=True, since=NOW.date())

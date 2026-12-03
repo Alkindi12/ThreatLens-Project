@@ -115,7 +115,7 @@ sits above the item's stored sources by design.
 | 4.5 | Tag cross-check report; thumbs up/down with export | Read-only task; browser only |
 | 4.6 | Gate G4: hand check of 50 | |
 
-## Headline (prompt version 5, v2)
+## Headline (prompt version 5, 1.1)
 
 The same call also asks for a `headline`: at most 90 characters, for a reader scrolling the
 feed ("Firefox flaw lets a web page run code on your computer"). It follows the same rules and

@@ -56,7 +56,7 @@ OVERLAP = timedelta(0)
 ERROR_MAX = 300
 # manifest flag: index cards carry exploited_since (older index files are filled in once)
 CARDS_HAVE_EXPLOITED_SINCE = "cards_have_exploited_since"
-# manifest flag: titles and summaries in every file went through textclean (v2); older files are
+# manifest flag: titles and summaries in every file went through textclean (1.1); older files are
 # cleaned once from the files themselves (no database read)
 TEXT_CLEANED = "text_cleaned_v2"
 _VULN_TYPES = ("vulnerability", "exploited_vulnerability")   # only flaws get the product in front of the title
@@ -104,9 +104,9 @@ class Card(_Strict):
     sources: list[str]
     month: str
     exploited_since: str | None = None   # date added to CISA KEV; left out of index.json when unknown
-    fix: bool | None = None              # v2: a fix is known (has_fix); left out when not
-    lead: str | None = None              # v2: one line under the title (lead_of); left out when none
-    lead_ai: bool | None = None          # v2: true when the lead is the AI headline (the page says so)
+    fix: bool | None = None              # 1.1: a fix is known (has_fix); left out when not
+    lead: str | None = None              # 1.1: one line under the title (lead_of); left out when none
+    lead_ai: bool | None = None          # 1.1: true when the lead is the AI headline (the page says so)
 
 
 class Link(_Strict):
@@ -131,7 +131,7 @@ class AiExplanation(_Strict):
     label: str
     model: str
     created: str
-    headline: str | None = None          # v2 (prompt 5): a short headline; left out when there is none
+    headline: str | None = None          # 1.1 (prompt 5): a short headline; left out when there is none
 
     @field_validator("what_happened", "how_it_works", "who_is_affected", "what_to_do")
     @classmethod
@@ -329,7 +329,7 @@ def backfill_exploited_since(site: "Site", cards: dict[str, dict[str, Any]]) -> 
 
 
 def clean_files_text(site: "Site", months_meta: dict[str, Any], cards: dict[str, dict[str, Any]]) -> int:
-    """Files written before v2: clean every title and summary (textclean) in the month files,
+    """Files written before 1.1: clean every title and summary (textclean) in the month files,
     and the titles on the index cards; mark items with a known fix (has_fix) in both; month-file
     notes as published now (db.visible_note; index notes are redone on every export). Files only, no database read; run once (manifest flag).
     Returns how many items changed."""
@@ -628,7 +628,7 @@ def export(conn: psycopg.Connection, root: Path, *, full: bool = False, now: dat
         flush(month, [])
 
     if clean_text:   # after the new rows: also covers archived items a full export carried over
-        log.info("publish: cleaned the text of %d items in the existing files (v2)",
+        log.info("publish: cleaned the text of %d items in the existing files (1.1)",
                  clean_files_text(site, months_meta, cards))
     kept = [c for c in cards.values() if in_window(Card(**c), now)]
     for c in kept:   # cards carried over from before: notes as published now (db.visible_note)

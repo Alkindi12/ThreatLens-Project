@@ -1,4 +1,4 @@
-"""Reader-facing text clean-up, done when the data files are written (v2).
+"""Reader-facing text clean-up, done when the data files are written (1.1).
 
 The database keeps every source's own text unchanged; only what the page, the feeds and the
 email show is cleaned here. Every function is idempotent: cleaning cleaned text changes

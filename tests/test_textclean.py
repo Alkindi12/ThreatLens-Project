@@ -1,4 +1,4 @@
-"""Reader-facing text clean-up (v2): id-only titles, Linux kernel boilerplate, GitHub Markdown."""
+"""Reader-facing text clean-up (1.1): id-only titles, Linux kernel boilerplate, GitHub Markdown."""
 import pytest
 
 from threatlens.textclean import KERNEL_LEAD, clean_item, clean_markdown, display_title, is_id_only

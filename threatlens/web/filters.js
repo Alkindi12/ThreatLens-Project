@@ -196,7 +196,7 @@
     return { score: relevanceScore(c, at, watched), parts };
   }
 
-  // Briefing (v2, the default order): what a reader should see first, in short groups, then the rest.
+  // Briefing (1.1, the default order): what a reader should see first, in short groups, then the rest.
   //   3 newly exploited: added to CISA KEV in the last 7 days, newest first
   //   2 news and breaches from the last 14 days, newest first (there are few; with no score they sank)
   //   1 critical flaws published in the last 24 hours, highest score first
@@ -251,7 +251,7 @@
       .map((p) => p[1]);
   }
 
-  // A change note in plain words for readers (v2). The data keeps the database's own note, e.g.
+  // A change note in plain words for readers (1.1). The data keeps the database's own note, e.g.
   // "source added: nvd; cwes changed; severity unrated → 9.8 (nvd)"; this shows "Severity rated 9.8
   // (NVD)". Bookkeeping parts (field names, NVD joining) are left out; "" means nothing to show.
   // sourceNames: { cisa_kev: "CISA KEV", ... } for "source added: x".
@@ -291,7 +291,7 @@
     return out.join(" · ");
   }
 
-  // Same-day repeats (v2): vendors publish many flaws under one title on one day (108 x "Microsoft
+  // Same-day repeats (1.1): vendors publish many flaws under one title on one day (108 x "Microsoft
   // Office Word Remote Code Execution Vulnerability" on Patch Tuesday, 206 IBM bulletins). In a sorted
   // list, the first card of each title + publication day stands for the rest; the others are listed
   // under it. Exploited flaws, news and breaches are never folded away.

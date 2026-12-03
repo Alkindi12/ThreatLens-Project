@@ -19,7 +19,7 @@ Licences (checked 2026-11-17; design decision: only feeds whose terms allow reus
   without written permission. Turn on only after written permission.
 - The Hacker News: OFF. Its terms page refuses automated readers, so the terms
   are unread. Turn on only after the owner has read them (or has permission).
-- CISA ICS advisories (v2, 2026-12-01): US government work, as above. Stored as advisories
+- CISA ICS advisories (1.1, 2026-12-01): US government work, as above. Stored as advisories
   ("patch" type), not news: about 6 a week, one per vendor product, each naming its CVEs.
 - CERT-FR (France): "les contenus de ce site sont proposés sous licence etalab-2.0" (Licence
   Ouverte 2.0: reuse with attribution), except third-party material (cert.cyber.gouv.fr, read

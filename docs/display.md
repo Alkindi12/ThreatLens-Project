@@ -71,7 +71,7 @@ Fixed: the status graphs and tiles had fixed minimum widths (300 / 140 px) that 
 page sideways with extra-large text; filter drop-downs kept their longest option's width; the
 watchlist panel overflowed by a pixel; the comic logo (white on red) was 4.2:1, now 5.9:1.
 
-## Reading order and card wording (v2)
+## Reading order and card wording (1.1)
 
 The feed opens in **Briefing** order: short groups of what to read first, then everything else.
 

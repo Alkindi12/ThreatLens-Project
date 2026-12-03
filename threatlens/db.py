@@ -115,7 +115,7 @@ def _minor_epss_move(part: str) -> bool:
 ENRICHMENT_SOURCES = frozenset({"ghsa", "ubuntu", "cisco", "cert_eu"})
 _ENRICHMENT_SOURCE_PART = re.compile(r"source added: (?:%s)" % "|".join(sorted(ENRICHMENT_SOURCES)))
 _LINK_ONLY_PART = re.compile(r"(?:identifiers|products|vendors|platforms) added: .*")
-# NVD bookkeeping (v2): NVD's analysis arriving days after the CVE Program record ("source added: nvd",
+# NVD bookkeeping (1.1): NVD's analysis arriving days after the CVE Program record ("source added: nvd",
 # product lists, weakness ids, its own score vector, references). 2,877 cards were "Updated" only by
 # these on 2026-12-01 and filled the top of the feed; a severity NVD gives stays visible ("severity ...").
 _BOOKKEEPING_PART = re.compile(
@@ -125,7 +125,7 @@ _BOOKKEEPING_PART = re.compile(
 
 def visible_note(note: str | None, exploited: bool) -> str | None:
     """The note as published: None when it is only enrichment (is_minor_note); on an exploited flaw
-    without its EPSS moves, which were news before 2026-12 (v2) and say nothing once it is exploited."""
+    without its EPSS moves, which were news before 2026-12 (1.1) and say nothing once it is exploited."""
     if not note:
         return None
     if exploited:
