@@ -37,6 +37,7 @@ OPTIONAL = {
     "GEMINI_API_KEY": "no AI summaries (Stage 4); the feed works without them",  # pragma: allowlist secret (a description)
     "GROQ_API_KEY": "no backup AI model when Gemini is busy (1.2); everything else works",  # pragma: allowlist secret (a description)
     "GROQ_MODEL": "the default Groq model is used",
+    "AI_LIMITS": "the admin page measures AI use against the free limits known on 2026-12-03 (1.2)",
     "THREATLENS_BACKUP_PASSPHRASE": "nightly encrypted backups need it (with variable THREATLENS_BACKUP=on)",  # nosec B105 # pragma: allowlist secret (a description, not a password)
     "EXPLAIN_ENABLED": "AI summaries stay off until this is 'true'",
     "EXPLAIN_ARABIC": "summaries are English only",
