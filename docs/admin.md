@@ -42,3 +42,23 @@ stop in docs/emergency-stop.md does the same by hand.
    running update.
 
 Tests: `node ops/trigger-worker.test.mjs` (fake GitHub and KV; no packages needed).
+
+## AI usage (1.2)
+
+The **AI usage** card shows this copy's own AI calls: the hourly summaries (while they are on) and
+the weekly email's AI step. Nothing about AI usage is on the public status page.
+
+- **Where it comes from:** each hourly run writes `ai-usage.json` (`python -m threatlens.ai_usage`,
+  read-only login) from the `ai_calls` table and keeps it as a private run artifact for 2 days.
+  The Worker downloads the newest one with its own token when this page loads. The token goes to
+  GitHub only; the file itself comes from GitHub's short-lived storage link without it.
+- **Checks:** AI calls working, busy rate and backup use (Groq), free-plan budgets, weekly email AI.
+- **Bars:** use in the last 24 hours against the free limits (amber at 70 %, red at 90 %). Limits
+  change without notice: set the repository variable `AI_LIMITS` (JSON), for example
+  `{"gemini": {"requests_per_day": 500}, "groq": {"requests_per_day": 1000, "tokens_per_day": 200000}}`.
+- **Table:** per model and job: calls, ok, busy (503), limit (429), not found (404), timeouts,
+  other errors, rejected answers, average seconds, last success, and what Groq says is left.
+- Counts and labels only: never a prompt, an answer, error text or a key. A reader's own key in
+  the page (Explain and Arabic buttons) is not counted.
+- After updating the Worker code, paste it into Cloudflare again (docs/external-trigger.md).
+

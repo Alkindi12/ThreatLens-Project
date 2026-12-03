@@ -81,6 +81,90 @@ async function recentRuns(env, workflow, n) {
 }
 
 // ---------------------------------------------------------------------------
+// AI usage (1.2): the newest "ai-usage" artifact of the hourly run, for this page only
+// ---------------------------------------------------------------------------
+
+const AI_ZIP_MAX = 512 * 1024;           // the zip as downloaded
+const AI_JSON_MAX = 256 * 1024;          // the file inside
+const AI_OUTCOMES = ["ok", "429", "404", "503", "timeout", "error"];
+const AI_LEVELS = ["ok", "warn", "bad"];
+
+const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+
+// The first file of a zip (GitHub artifacts hold one file here), read from the central directory.
+async function unzipFirst(buf) {
+  const b = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = b.length - 22; i >= Math.max(0, b.length - 22 - 65535); i--) {
+    if (u32(b, i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("not a zip file");
+  const cd = u32(b, eocd + 16);
+  if (cd + 46 > b.length || u32(b, cd) !== 0x02014b50) throw new Error("zip directory not found");
+  const method = u16(b, cd + 10), size = u32(b, cd + 20), full = u32(b, cd + 24), local = u32(b, cd + 42);
+  if (full > AI_JSON_MAX) throw new Error("file in the zip is too large");
+  if (local + 30 > b.length || u32(b, local) !== 0x04034b50) throw new Error("zip entry not found");
+  const start = local + 30 + u16(b, local + 26) + u16(b, local + 28);
+  if (start + size > b.length) throw new Error("zip entry is cut short");
+  const data = b.subarray(start, start + size);
+  if (method === 0) return new TextDecoder().decode(data);
+  if (method !== 8) throw new Error("unknown zip compression");
+  const out = new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+  const text = await out.text();
+  if (text.length > AI_JSON_MAX) throw new Error("file in the zip is too large");
+  return text;
+}
+
+const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
+
+// Only the known fields, with their types: the page shows these and nothing else.
+function cleanAi(doc) {
+  if (!doc || typeof doc !== "object" || doc.format !== 1) throw new Error("unknown AI usage format");
+  const line = (t) => {
+    const o = { provider: str(t.provider, 20), model: str(t.model, 80), job: str(t.job, 30), calls: num(t.calls),
+                items: num(t.items), rejected: num(t.rejected), tokens: num(t.tokens), avg_seconds: num(t.avg_seconds),
+                last_ok: str(t.last_ok, 30), remaining_requests: num(t.remaining_requests),
+                remaining_tokens: num(t.remaining_tokens) };
+    for (const k of AI_OUTCOMES) o[k] = num(t[k]);
+    return o;
+  };
+  const list = (v, n) => (Array.isArray(v) ? v.slice(0, n).filter((x) => x && typeof x === "object") : []);
+  const level = (v) => (AI_LEVELS.includes(v) ? v : "warn");
+  return {
+    generated: str(doc.generated, 30), days: num(doc.days),
+    today: list(doc.today, 50).map(line), week: list(doc.week, 50).map(line),
+    budget: list(doc.budget, 20).map((b) => ({ name: str(b.name, 80), used: num(b.used), limit: num(b.limit),
+                                               share: num(b.share), level: level(b.level) })),
+    checks: list(doc.checks, 10).map((c) => ({ level: level(c.level), name: str(c.name, 40), text: str(c.text, 300) })),
+  };
+}
+
+async function aiUsage(env) {
+  const doc = await github(env, "GET", "/actions/artifacts?name=ai-usage&per_page=1");
+  const a = doc && Array.isArray(doc.artifacts) ? doc.artifacts[0] : null;
+  if (!a) return { none: true };
+  if (a.expired) return { none: true };
+  if (num(a.size_in_bytes) > AI_ZIP_MAX) throw new Error("AI usage artifact is too large");
+  // GitHub answers with a redirect to short-lived storage; the token is sent to GitHub only.
+  const first = await fetch(`https://api.github.com/repos/${repoOf(env)}/actions/artifacts/${Number(a.id)}/zip`, {
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "threatlens-trigger" },
+    redirect: "manual",
+  });
+  const where = first.headers.get("Location");
+  if (first.status < 300 || first.status > 399 || !where || !where.startsWith("https://")) {
+    throw new Error(`GitHub answered ${first.status} for the AI usage file`);
+  }
+  const res = await fetch(where, { headers: { "User-Agent": "threatlens-trigger" } });
+  if (!res.ok) throw new Error(`AI usage download failed (${res.status})`);
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength > AI_ZIP_MAX) throw new Error("AI usage artifact is too large");
+  return { ...cleanAi(JSON.parse(await unzipFirst(buf))), created: str(a.created_at, 30) };
+}
+
+// ---------------------------------------------------------------------------
 // State (KV)
 // ---------------------------------------------------------------------------
 
@@ -272,12 +356,13 @@ async function handleApi(request, env, path, now) {
   }
   switch (path) {
     case "/admin/api/status": {
-      const [paused, log, updates, backups] = await Promise.all([
+      const [paused, log, updates, backups, ai] = await Promise.all([
         getPaused(env), env.STATE.get("log"),
         recentRuns(env, "update.yml", 5).catch((e) => ({ error: e.message })),
         recentRuns(env, "backup.yml", 5).catch((e) => ({ error: e.message })),
+        aiUsage(env).catch((e) => ({ error: e.message.slice(0, 200) })),
       ]);
-      return { paused, log: log ? JSON.parse(log) : [], updates, backups };
+      return { paused, log: log ? JSON.parse(log) : [], updates, backups, ai };
     }
     case "/admin/api/pause":
       if (body.confirm !== "PAUSE") throw new HttpError(400, "Type PAUSE to confirm.");
@@ -378,6 +463,13 @@ const ADMIN_HTML = `<!doctype html>
         <button id="fix-download" type="button">Download corrections file</button></div>
       <ul id="fixes" class="runs"></ul>
     </div>
+    <div class="card"><h2>AI usage</h2>
+      <p class="tiny" id="ai-when"></p>
+      <ul id="ai-checks" class="runs"></ul>
+      <div id="ai-budget" class="bars"></div>
+      <div class="tablewrap"><table id="ai-table" class="aitable"></table></div>
+      <p class="tiny">This copy's own AI calls (hourly summaries, weekly email), counts only. A reader's own key in the page is not counted here. Free limits: variable AI_LIMITS.</p>
+    </div>
     <div class="card"><h2>Last hourly updates</h2><ul id="updates" class="runs"></ul></div>
     <div class="card"><h2>Last backups</h2><ul id="backups" class="runs"></ul></div>
     <div class="card"><h2>Action log</h2><ul id="log" class="runs"></ul></div>
@@ -424,6 +516,12 @@ dialog input{width:100%;margin-bottom:12px}dialog::backdrop{background:rgba(0,0,
 .fixcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 16px;margin:10px 0}
 .fixcats label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}
 .fixcats select{width:auto}
+.bars{display:grid;gap:6px;margin:10px 0}.bar-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:13px}
+.bar{height:10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}.bar .fill{height:100%;background:var(--ok-line)}
+.bar-row.lvl-warn .fill{background:var(--warn-line)}.bar-row.lvl-bad .fill{background:var(--bad)}.bar-row.lvl-bad .bar-pct{color:var(--bad)}
+.tablewrap{overflow-x:auto}.aitable{border-collapse:collapse;font-size:12px;width:100%}
+.aitable th,.aitable td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+.runs li b{font-weight:600}
 `;
 
 const ADMIN_THEME_JS = `"use strict";
@@ -497,12 +595,49 @@ function render(s) {
   $("resume-btn").classList.toggle("hidden", !s.paused);
   for (const id of ["update-btn", "backup-state-btn", "backup-full-btn"]) $(id).disabled = Boolean(s.paused);
   runList("updates", s.updates); runList("backups", s.backups);
+  renderAi(s.ai);
   const log = $("log"); log.replaceChildren();
   for (const e of s.log || []) {
     const li = el("li"); li.append(el("span", e.ok ? "ok" : "bad", e.ok ? "ok" : "failed"), el("span", null, e.action),
       el("span", null, when(e.at)), el("span", "tiny", e.detail)); log.append(li);
   }
   if (!(s.log || []).length) log.append(el("li", "tiny", "no actions yet"));
+}
+
+// AI usage (1.2). Every value goes in with textContent.
+function renderAi(ai) {
+  const checks = $("ai-checks"), bars = $("ai-budget"), table = $("ai-table");
+  checks.replaceChildren(); bars.replaceChildren(); table.replaceChildren();
+  if (!ai || ai.error) { checks.append(el("li", "bad", "Could not read the AI usage file: " + ((ai && ai.error) || "error"))); $("ai-when").textContent = ""; return; }
+  if (ai.none) { checks.append(el("li", "tiny", "No AI usage file yet (it comes with the next hourly run).")); $("ai-when").textContent = ""; return; }
+  $("ai-when").textContent = "From the hourly run of " + when(ai.generated || ai.created) + ".";
+  const word = { ok: "OK", warn: "Warning", bad: "Problem" };
+  for (const c of ai.checks || []) {
+    const li = el("li"); li.append(el("span", c.level, word[c.level] || c.level), el("b", null, c.name), el("span", null, c.text)); checks.append(li);
+  }
+  for (const b of ai.budget || []) {
+    const row = el("div", "bar-row lvl-" + b.level);
+    const bar = el("div", "bar"); const fill = el("div", "fill");
+    fill.style.width = Math.min(100, Math.max(0, (b.share || 0) * 100)) + "%"; bar.append(fill);
+    row.append(el("span", "bar-name", b.name), bar, el("span", "bar-pct", Math.round((b.share || 0) * 100) + " % (" + b.used + " of " + b.limit + ")"));
+    bars.append(row);
+  }
+  const head = ["Model", "Job", "Calls", "OK", "Busy 503", "Limit 429", "Not found 404", "Timeout", "Other error", "Rejected", "Avg s", "Last OK", "Left today"];
+  const tr = el("tr"); for (const h of head) tr.append(el("th", null, h)); table.append(tr);
+  if (!(ai.today || []).length) { const r = el("tr"); const td = el("td", "tiny", "No AI calls in the last 24 hours."); td.colSpan = head.length; r.append(td); table.append(r); }
+  for (const t of ai.today || []) {
+    const r = el("tr");
+    const left = t.remaining_requests == null ? "—" : t.remaining_requests + " requests" + (t.remaining_tokens == null ? "" : ", " + t.remaining_tokens + " tokens/min");
+    const cells = [t.provider + " · " + t.model, t.job, t.calls, t.ok, t["503"], t["429"], t["404"], t.timeout, t.error, t.rejected,
+                   t.avg_seconds, t.last_ok ? when(t.last_ok) : "never", left];
+    cells.forEach((v, i) => {
+      const td = el("td", null, v == null ? "—" : v);
+      if ((i === 4 && v > 0) || (i === 7 && v > 0)) td.className = "warn";
+      if ((i === 5 || i === 6) && v > 0) td.className = "bad";
+      r.append(td);
+    });
+    table.append(r);
+  }
 }
 
 async function refresh() { try { render(await api("status")); } catch (e) { msg(e.message, "bad"); } }
