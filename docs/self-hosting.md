@@ -220,6 +220,7 @@ optional `/admin` page (pause and resume) is in `docs/admin.md`.
 | `THREATLENS_SITE_URL` | variable | optional | 4 |
 | `THREATLENS_BACKUP_PASSPHRASE` + variable `THREATLENS_BACKUP=on` | secret + variable | advised | 5 |
 | `SMTP_USER`, `SMTP_PASSWORD`, `DIGEST_TO` + variable `DIGEST_ENABLED=true` | secret + variable | optional (beta) | 6 |
+| variable `DIGEST_AI=true` (AI overview and missing summaries in the email) | variable | optional | 6, `docs/digest.md` |
 | `SMTP_HOST`, `SMTP_PORT`, `DIGEST_FROM`, `GEMINI_MODEL`, `GROQ_MODEL`, `EXPLAIN_ARABIC` | variable | optional | 4, 6 |
 | Cloudflare: `GITHUB_TOKEN` (secret), `GITHUB_REPO` (text) | Worker settings | advised | 8 |
 | `CLOUDFLARE_API_TOKEN` + variables `CLOUDFLARE_ACCOUNT_ID`, `PHONE_KV_ID`, `PHONE_SITE=on` (`PHONE_WORKER_NAME`) | secret + variables | optional | `docs/phone-site.md` |

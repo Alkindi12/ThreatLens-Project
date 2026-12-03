@@ -378,6 +378,29 @@ def send(s: Settings, msg: EmailMessage, *, timeout: int = 30) -> None:
         raise DigestError("sending failed: " + redact(str(e)).replace(s.password, "***")[:300]) from None
 
 
+AI_FILE = "weekly-ai.json"
+AI_TEXT_MAX = 1200
+
+
+def load_ai(data: Path) -> tuple[str | None, dict[str, dict[str, str]]]:
+    """The optional result of threatlens.weekly_ai: (overview, {item id: explanation}).
+    Anything unexpected is left out, so a broken file never stops the email."""
+    try:
+        raw = json.loads((data / AI_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, {}
+    if not isinstance(raw, dict) or raw.get("format") != 1:
+        return None, {}
+    ov = raw.get("overview")
+    overview = ov if isinstance(ov, str) and 0 < len(ov) <= AI_TEXT_MAX else None
+    exps: dict[str, dict[str, str]] = {}
+    for cid, e in (raw.get("explanations") or {}).items() if isinstance(raw.get("explanations"), dict) else []:
+        if isinstance(cid, str) and isinstance(e, dict) and all(
+                isinstance(e.get(k), str) and len(e[k]) <= AI_TEXT_MAX for k in ("what_happened", "how_it_works")):
+            exps[cid] = {k: str(v) for k, v in e.items() if isinstance(v, str) and len(v) <= AI_TEXT_MAX}
+    return overview, exps
+
+
 def run_weekly(data: Path, s: Settings, *, now: datetime, dry_run: bool = False, sender=send) -> str:
     """The weekly summary: the 7 days before `now`; no email when nothing interesting happened."""
     w = weekly.analyse(load_cards(data), now)
@@ -393,7 +416,12 @@ def run_weekly(data: Path, s: Settings, *, now: datetime, dry_run: bool = False,
             status = {**status, "github_runs": gh}
     except (OSError, ValueError):
         pass
-    text, page = weekly.render(w, load_full(data, weekly.ids_to_load(w)), s.site_url, status)
+    full = load_full(data, weekly.ids_to_load(w))
+    overview, explanations = load_ai(data)
+    for cid, e in explanations.items():      # fill only gaps: a summary already in the files wins
+        if not (full.get(cid) or {}).get("explanation"):
+            full[cid] = {**full.get(cid, {}), "explanation": e}
+    text, page = weekly.render(w, full, s.site_url, status, overview=overview)
     if dry_run:           # subject and text only: no addresses in a log
         return f"Subject: {weekly.subject(w)}\n\n{text}"
     msg = build_message(s, weekly.subject(w), text, page)

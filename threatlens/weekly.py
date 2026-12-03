@@ -299,7 +299,7 @@ SEV_COLOR = {"critical": ("#c8102e", "#ffffff"), "high": ("#ff7a1a", INK), "medi
              "low": ("#1645a8", "#ffffff"), "unrated": ("#575757", "#ffffff")}
 SECTION_COLOR = {"exploited": ("#c8102e", "#ffffff"), "stories": ("#1645a8", "#ffffff"),
                  "breaches": ("#3ec1d3", INK), "epss": ("#ff7a1a", INK), "vendors": ("#ffd23f", INK),
-                 "rising": ("#129a4a", "#ffffff"), "news": ("#575757", "#ffffff")}
+                 "rising": ("#129a4a", "#ffffff"), "news": ("#575757", "#ffffff"), "short": ("#141414", "#ffd23f")}
 GOOD, WARN = ("#129a4a", "#ffffff"), ("#e08a00", INK)
 
 
@@ -402,7 +402,7 @@ def health(status: Mapping[str, Any] | None, end: datetime) -> str | None:
 
 
 def render(w: Week, full: Mapping[str, Mapping[str, Any]], site: str | None,
-           status: Mapping[str, Any] | None = None) -> tuple[str, str]:
+           status: Mapping[str, Any] | None = None, overview: str | None = None) -> tuple[str, str]:
     """(plain text, HTML in the comic theme). CVE numbers are left out on purpose:
     the reader uses the source link for the full story."""
     page = (lambda cid: f"{site}#item={quote(cid, safe='')}") if site else (lambda cid: None)
@@ -410,6 +410,10 @@ def render(w: Week, full: Mapping[str, Mapping[str, Any]], site: str | None,
     span = f"{w.start:%a %d %b} to {(w.end - timedelta(seconds=1)):%a %d %b %Y}"
     d.p(f"{span} (UTC): {w.new:,} new items, {w.critical:,} of them critical; "
         f"{len(w.exploited)} vulnerabilities became exploited.")
+
+    if overview:          # 1.2: written by threatlens.weekly_ai and checked there; plain text, escaped here
+        d.h("The week in short", "short", "AI-written from this week's items below. Check the items before acting.")
+        d.p(overview)
 
     if w.exploited:
         d.h("Newly exploited", "exploited", "Attackers are using these now (CISA list of exploited vulnerabilities).")
