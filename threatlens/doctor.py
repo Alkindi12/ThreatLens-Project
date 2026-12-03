@@ -35,6 +35,8 @@ LOGINS = {var: role for role, var in LOGIN_SECRETS.items()}   # secret name -> l
 OPTIONAL = {
     "NVD_API_KEY": "NVD is fetched without a key: slower, stricter rate limit",  # pragma: allowlist secret (a description)
     "GEMINI_API_KEY": "no AI summaries (Stage 4); the feed works without them",  # pragma: allowlist secret (a description)
+    "GROQ_API_KEY": "no backup AI model when Gemini is busy (1.2); everything else works",  # pragma: allowlist secret (a description)
+    "GROQ_MODEL": "the default Groq model is used",
     "THREATLENS_BACKUP_PASSPHRASE": "nightly encrypted backups need it (with variable THREATLENS_BACKUP=on)",  # nosec B105 # pragma: allowlist secret (a description, not a password)
     "EXPLAIN_ENABLED": "AI summaries stay off until this is 'true'",
     "EXPLAIN_ARABIC": "summaries are English only",
@@ -114,7 +116,8 @@ def check_settings(env: Mapping[str, str], *, local_run: bool = True) -> list[Ch
         out += [check_dsn(k, env.get(k), required=True) for k in LOGINS]
     else:           # a single local database
         out.append(check_dsn("DATABASE_URL", env.get("DATABASE_URL"), required=local_run))
-    for key, lost in (("NVD_API_KEY", OPTIONAL["NVD_API_KEY"]), ("GEMINI_API_KEY", OPTIONAL["GEMINI_API_KEY"])):
+    for key, lost in (("NVD_API_KEY", OPTIONAL["NVD_API_KEY"]), ("GEMINI_API_KEY", OPTIONAL["GEMINI_API_KEY"]),
+                      ("GROQ_API_KEY", OPTIONAL["GROQ_API_KEY"])):
         out.append(Check(OK, key, "set") if env.get(key, "").strip() else Check(WARN, key, f"not set: {lost}"))
     p = env.get("THREATLENS_BACKUP_PASSPHRASE", "")
     if not p:

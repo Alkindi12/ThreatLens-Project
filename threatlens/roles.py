@@ -70,10 +70,14 @@ def setup(conn: psycopg.Connection) -> list[str]:
                 cur.execute(sql.SQL("GRANT SELECT ON {} TO {}").format(sql.Identifier(table), sql.Identifier(role)))
         for seq in SEQUENCES:
             cur.execute(sql.SQL("GRANT USAGE, SELECT ON SEQUENCE {} TO {}").format(sql.Identifier(seq), sql.Identifier(COLLECTOR)))
+        # AI usage log (1.2, migration 008): the collector adds rows and drops its own old ones
+        cur.execute(sql.SQL("GRANT SELECT, INSERT, DELETE ON ai_calls TO {}").format(sql.Identifier(COLLECTOR)))
+        cur.execute(sql.SQL("GRANT USAGE, SELECT ON SEQUENCE ai_calls_id_seq TO {}").format(sql.Identifier(COLLECTOR)))
+        cur.execute(sql.SQL("GRANT SELECT ON ai_calls TO {}").format(sql.Identifier(READER)))
         # backups (#15) run as the reader: pg_dump also reads the migration list and the counters
         rd = sql.Identifier(READER)
         cur.execute(sql.SQL("GRANT SELECT ON schema_migrations TO {}").format(rd))
-        for seq in ("runs_id_seq", "retention_log_id_seq"):
+        for seq in ("runs_id_seq", "retention_log_id_seq", "ai_calls_id_seq"):
             cur.execute(sql.SQL("GRANT SELECT ON SEQUENCE {} TO {}").format(sql.Identifier(seq), rd))
         # retention: remove archived items, nothing more
         r = sql.Identifier(RETENTION)

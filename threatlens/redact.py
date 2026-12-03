@@ -22,7 +22,7 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 MASK = "[redacted]"
-SECRET_ENV = ("NVD_API_KEY", "GEMINI_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "THREATLENS_BACKUP_PASSPHRASE",
+SECRET_ENV = ("NVD_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "THREATLENS_BACKUP_PASSPHRASE",
               "CLOUDFLARE_API_TOKEN")  # pragma: allowlist secret
 MIN_SECRET_LEN = 6   # shorter values are too likely to hit ordinary words
 
@@ -36,6 +36,8 @@ _PATTERNS = (
     (re.compile(r"(\bauthorization\s*[:=]\s*(?:bearer|token|basic)?\s*)[^\s,;\"']+", re.I), r"\1" + MASK),
     # GitHub token formats
     (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"), MASK),
+    # Groq API keys (1.2)
+    (re.compile(r"\bgsk_[A-Za-z0-9]{20,}\b"), MASK),
 )
 
 

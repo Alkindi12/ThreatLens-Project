@@ -22,11 +22,13 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 import time
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import psycopg
 from psycopg.rows import dict_row
@@ -36,7 +38,7 @@ from .. import db, redact, tagging
 from . import (MAX_BATCH, PART_TITLES, PARTS, PROMPT_VERSION, Rejected, advisory_of, arabic_enabled,
                batch_schema, build_batch_prompt, build_prompt, parse_and_validate, parse_batch,
                response_schema, source_hash)
-from . import gemini
+from . import gemini, groq, llm
 
 log = logging.getLogger("threatlens.explain")
 
@@ -82,47 +84,150 @@ def known_categories() -> list[str]:
     return [r.tag for r in tagging.rules().categories]
 
 
+@dataclass
+class Provider:
+    """One model the loop can call: Gemini first, Groq as the backup (1.2)."""
+    name: str
+    model: str
+    call: Callable[..., llm.Answer]
+    batch: int = 1
+    gap: float = 0.0          # seconds to wait between two calls to this model
+
+
+def default_providers(batch: int) -> list[Provider]:
+    """The models this copy has keys for, in order. Without GROQ_API_KEY: Gemini only, as before."""
+    out = []
+    if gemini_key_set():
+        out.append(Provider("gemini", gemini.model_name(), gemini.generate, batch))
+    if groq.enabled():
+        out.append(Provider("groq", groq.model_name(), groq.generate, 1, groq.MIN_GAP))
+    return out
+
+
+def gemini_key_set() -> bool:
+    try:
+        gemini.api_key()
+    except gemini.GeminiError:
+        return False
+    return True
+
+
+def outcome_of(exc: Exception) -> str:
+    """A short, key-free label for a failed call, for the usage record: 429, 404, 503, timeout, error."""
+    if isinstance(exc, llm.QuotaReached):
+        return "429"
+    if isinstance(exc, llm.ModelMissing):
+        return "404"
+    text = str(exc)
+    m = re.search(r"HTTP (\d{3})", text)
+    if m:
+        return m.group(1)
+    return "timeout" if "Timeout" in text else "error"
+
+
 def explain_items(items: list[dict[str, Any]], *, call=None, budget: float | None = None,
-                  clock=time.monotonic, batch: int = 1) -> tuple[list[dict[str, Any]], Counter]:
-    """Call the model for the items, `batch` items per call; returns (accepted results, outcome
-    counts per item). Stops on quota, when the model looks busy, or when `budget` seconds have
-    passed (no new call is started), so a workflow step's time limit never throws away answers
-    already received. batch=1 sends the single-item prompt, exactly as before."""
+                  clock=time.monotonic, batch: int = 1, providers: list[Provider] | None = None,
+                  usage: list[dict[str, Any]] | None = None, sleep=time.sleep,
+                  job: str = "explain") -> tuple[list[dict[str, Any]], Counter]:
+    """Call the models for the items; returns (accepted results, outcome counts per item).
+
+    The first provider takes `batch` items per call. When it reaches its quota (429), turns out to
+    be missing (404) or fails BUSY_STOP calls in a row, the loop moves to the next provider (the
+    backup) for the rest; with no provider left it stops, and the rest wait for the next run.
+    It also stops when `budget` seconds have passed (no new call is started), so a workflow
+    step's time limit never throws away answers already received. Every call is appended to
+    `usage` (provider, model, job, outcome, items, tokens, seconds, what is left) when given.
+    `call` (tests, old callers) means one provider that is that function."""
     if not 1 <= batch <= MAX_BATCH:
         raise ValueError(f"batch must be 1-{MAX_BATCH}")
+    if providers is None:
+        providers = [Provider("gemini", gemini.model_name(), call, batch)] if call else default_providers(batch)
     started = clock()
-    call = call or gemini.generate
     cats = known_categories()
     arabic = arabic_enabled()
-    schema = response_schema(arabic) if batch == 1 else batch_schema(arabic)
     done: list[dict[str, Any]] = []
     counts: Counter = Counter()
     failed_in_a_row = 0
-    for start in range(0, len(items), batch):
-        group = items[start:start + batch]
+    pi, i = 0, 0
+    last_call: dict[str, float] = {}
+
+    def record(p: Provider, outcome: str, n: int, seconds: float, answer: llm.Answer | None = None,
+               rejected: int = 0) -> None:
+        if usage is None:
+            return
+        usage.append({"provider": p.name, "model": answer.model if answer else p.model, "job": job,
+                      "outcome": outcome, "items": n, "rejected": rejected,
+                      "input_tokens": answer.input_tokens if answer else None,
+                      "output_tokens": answer.output_tokens if answer else None,
+                      "seconds": round(seconds, 2),
+                      "remaining_requests": answer.remaining_requests if answer else None,
+                      "remaining_tokens": answer.remaining_tokens if answer else None})
+
+    def next_provider(reason: str) -> bool:
+        nonlocal pi, failed_in_a_row
+        if pi + 1 < len(providers):
+            log.warning("%s %s; the rest go to %s", providers[pi].name, reason, providers[pi + 1].name)
+            pi += 1
+            failed_in_a_row = 0
+            counts["fallback"] += 1
+            return True
+        return False
+
+    while i < len(items) and pi < len(providers):
+        p = providers[pi]
         if budget is not None and clock() - started > budget:
             counts["time_stop"] += 1
             log.warning("time budget of %ss used; the rest wait for the next run", budget)
             break
         if failed_in_a_row >= BUSY_STOP:
+            if next_provider(f"failed {BUSY_STOP} calls in a row (looks busy)"):
+                continue
             counts["busy_stop"] += 1
             log.warning("%d calls failed in a row: the model looks busy; the rest wait for the next run", BUSY_STOP)
             break
-        system, user = build_prompt(group[0], cats, arabic=arabic) if batch == 1 else \
+        if p.gap and p.name in last_call:
+            wait = p.gap - (time.monotonic() - last_call[p.name])
+            if wait > 0:
+                if budget is not None and clock() - started + wait > budget:
+                    counts["time_stop"] += 1
+                    log.warning("time budget of %ss used; the rest wait for the next run", budget)
+                    break
+                sleep(wait)
+        group = items[i:i + p.batch]
+        single = p.batch == 1
+        schema = response_schema(arabic) if single else batch_schema(arabic)
+        system, user = build_prompt(group[0], cats, arabic=arabic) if single else \
             build_batch_prompt(group, cats, arabic=arabic)
+        t0 = time.monotonic()
         try:
-            answer = call(system, user, schema)
-        except gemini.QuotaReached:
+            answer = p.call(system, user, schema)
+        except llm.QuotaReached as exc:
+            last_call[p.name] = time.monotonic()
+            record(p, outcome_of(exc), len(group), time.monotonic() - t0)
             counts["quota_reached"] += 1
+            if next_provider("reached its quota"):
+                continue
             log.warning("quota reached after %d item(s); the rest wait for the next run", len(done))
             break
-        except gemini.GeminiError as exc:
+        except llm.ModelMissing as exc:
+            last_call[p.name] = time.monotonic()
+            record(p, outcome_of(exc), len(group), time.monotonic() - t0)
+            counts["model_missing"] += 1
+            log.warning("%s: %s", p.name, redact.redact(str(exc)))
+            if next_provider("is not available"):
+                continue
+            break
+        except llm.ModelError as exc:
+            last_call[p.name] = time.monotonic()
+            record(p, outcome_of(exc), len(group), time.monotonic() - t0)
             counts["failed"] += len(group)
             failed_in_a_row += 1
-            log.warning("%s: model call failed: %s", ", ".join(i["id"] for i in group), redact.redact(str(exc)))
+            log.warning("%s: model call failed: %s", ", ".join(it["id"] for it in group), redact.redact(str(exc)))
+            i += len(group)
             continue
+        last_call[p.name] = time.monotonic()
         failed_in_a_row = 0
-        if batch == 1:
+        if single:
             try:
                 outcomes: list[Any] = [parse_and_validate(answer.text, group[0], cats, arabic=arabic)]
             except Rejected as exc:
@@ -132,15 +237,19 @@ def explain_items(items: list[dict[str, Any]], *, call=None, budget: float | Non
         # token use is per call; each item of the call is booked an equal share
         tin = None if answer.input_tokens is None else answer.input_tokens // len(group)
         tout = None if answer.output_tokens is None else answer.output_tokens // len(group)
+        n_rejected = 0
         for item, exp in zip(group, outcomes):
             if isinstance(exp, Rejected):
                 counts["rejected"] += 1
+                n_rejected += 1
                 log.warning("%s: answer rejected: %s", item["id"], exp)
                 continue
             counts["ok"] += 1
             advisory = advisory_of(item)
             done.append({"item_id": item["id"], "model": answer.model, "hash": source_hash(advisory),
                          "body": exp.body(), "input_tokens": tin, "output_tokens": tout, "advisory": advisory})
+        record(p, "ok", len(group), time.monotonic() - t0, answer, n_rejected)
+        i += len(group)
     return done, counts
 
 
@@ -161,6 +270,26 @@ def review_markdown(results: list[dict[str, Any]], counts: Counter) -> str:
                 lines += ["> " + body["ar"][p], ""]
         lines += ["Suggested categories: " + (", ".join(body["categories"]) or "none"), "", "---", ""]
     return "\n".join(lines)
+
+
+USAGE_SQL = """
+INSERT INTO ai_calls (provider, model, job, outcome, items, rejected, input_tokens, output_tokens, seconds,
+                      remaining_requests, remaining_tokens)
+VALUES (%(provider)s, %(model)s, %(job)s, %(outcome)s, %(items)s, %(rejected)s, %(input_tokens)s, %(output_tokens)s,
+        %(seconds)s, %(remaining_requests)s, %(remaining_tokens)s)
+"""
+USAGE_KEEP_DAYS = 60
+
+
+def store_usage(conn: psycopg.Connection, usage: list[dict[str, Any]]) -> None:
+    """Keep one row per model call for the admin page (1.2), and drop rows older than USAGE_KEEP_DAYS.
+    Counts and labels only: no prompt, no answer, no error text."""
+    if not usage:
+        return
+    with conn.cursor() as cur:
+        cur.executemany(USAGE_SQL, usage)
+        cur.execute("DELETE FROM ai_calls WHERE at < now() - make_interval(days => %s)", (USAGE_KEEP_DAYS,))
+    conn.commit()
 
 
 def store(conn: psycopg.Connection, results: list[dict[str, Any]]) -> None:
@@ -204,9 +333,9 @@ def main(argv: list[str] | None = None) -> int:
             for name in gemini.list_models():
                 print(name)
             return 0
-        if not args.dry_run:
-            gemini.api_key()  # fail before touching the database
-    except gemini.GeminiError as exc:
+        if not args.dry_run and not default_providers(args.batch):
+            gemini.api_key()  # no key for any model: fail before touching the database
+    except llm.ModelError as exc:
         print(f"explain: {redact.redact(str(exc))}", file=sys.stderr)
         return 1
 
@@ -223,18 +352,21 @@ def main(argv: list[str] | None = None) -> int:
                   f"prompt={len(system) + len(user):,} chars")
         print(f"{len(items)} item(s) in the queue (limit {limit})")
         return 0
-    results, counts = explain_items(items, budget=args.budget, batch=args.batch)
-    if args.sample is not None:
+    usage: list[dict[str, Any]] = []
+    results, counts = explain_items(items, budget=args.budget, batch=args.batch, usage=usage)
+    if args.sample is not None:   # read-only login: nothing is written to the database
         args.out.write_text(json.dumps(results, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         args.out.with_suffix(".md").write_text(review_markdown(results, counts), encoding="utf-8")
-    elif results:
+    elif results or usage:
         with db.connect() as conn:
             store(conn, results)
+            store_usage(conn, usage)
     summary = ", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "nothing to do"
     tokens = sum((r["input_tokens"] or 0) + (r["output_tokens"] or 0) for r in results)
     print(f"explain: {len(items)} queued, {summary}, {tokens:,} tokens"
           + (f", written to {args.out}" if args.sample is not None else ", stored"))
-    if counts and not counts["ok"] and counts["failed"] + counts["busy_stop"] >= 1 and not counts["rejected"]:
+    if counts and not counts["ok"] and counts["failed"] + counts["busy_stop"] + counts["model_missing"] >= 1 \
+            and not counts["rejected"]:
         return 1
     return 0
 

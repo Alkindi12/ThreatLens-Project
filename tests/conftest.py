@@ -26,6 +26,6 @@ def dsn() -> str:
 @pytest.fixture
 def conn(dsn):
     with psycopg.connect(dsn, row_factory=dict_row) as c:
-        c.execute("TRUNCATE explanations, items, source_state, runs, retired_items, retention_log")
+        c.execute("TRUNCATE explanations, items, source_state, runs, retired_items, retention_log, ai_calls")
         c.commit()
         yield c

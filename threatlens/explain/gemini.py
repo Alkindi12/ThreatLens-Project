@@ -14,12 +14,13 @@ from __future__ import annotations
 import logging
 import os
 import time
-from dataclasses import dataclass
 from typing import Any, Callable
 
 import httpx
 
 from .. import http
+from . import llm
+from .llm import Answer
 
 log = logging.getLogger(__name__)
 
@@ -30,20 +31,16 @@ MAX_OUTPUT_TOKENS = 8192      # a batch of 5 answers is about 2,000-3,000 tokens
 MAX_ANSWER_BYTES = 64 * 1024
 
 
-class GeminiError(RuntimeError):
+class GeminiError(llm.ModelError):
     """A call failed for good. The message never contains the key or the answer text."""
 
 
-class QuotaReached(GeminiError):
+class QuotaReached(GeminiError, llm.QuotaReached):
     """HTTP 429: stop for this run; the queue continues next run."""
 
 
-@dataclass(frozen=True)
-class Answer:
-    text: str
-    model: str
-    input_tokens: int | None
-    output_tokens: int | None
+class ModelMissing(GeminiError, llm.ModelMissing):
+    """HTTP 404: the model name is wrong or withdrawn (seen: gemini-2.5-flash listed but 404)."""
 
 
 def api_key() -> str:
@@ -114,6 +111,8 @@ def generate(system: str, user: str, schema: dict[str, Any], *, client: httpx.Cl
                 continue
             if r.status_code == 429:
                 raise QuotaReached("HTTP 429: quota reached")
+            if r.status_code == 404:
+                raise ModelMissing(f"HTTP 404: model {model} is not available to this key")
             if r.status_code >= 500 and attempt < attempts:
                 sleep(http.backoff_delay(attempt, base=4.0))
                 continue

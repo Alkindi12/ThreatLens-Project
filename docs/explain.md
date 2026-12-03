@@ -26,6 +26,24 @@ made about one Arabic spelling error per item and the larger Flash models only a
   for the numbers sized against). HTTP 429 stops the batch for that run; the queue continues on
   the next run.
 
+## Backup model: Groq (1.2)
+
+- Optional. With secret `GROQ_API_KEY` (each copy's owner makes a free key at console.groq.com;
+  keys are never shared), the run moves to Groq when Gemini reaches its quota (429), is not
+  available (404) or fails two calls in a row (busy). Without the key nothing changes.
+- Model: `GROQ_MODEL`, default `qwen/qwen3.8-27b`. Free plan measured 2026-12-03: 30 requests and
+  8K tokens a minute, 1,000 requests and 200K tokens a day, and 1,000 output tokens a minute
+  (not on the limits page). So Groq gets one item per call, answers stop at 900 tokens, and the
+  loop waits 30 seconds between Groq calls (about 4-5 items in the 150-second budget).
+- A 404 now means "model not available" and moves on at once. Before 1.2 it counted as busy.
+
+## Usage record (1.2)
+
+Every model call adds one row to `ai_calls` (migration 008): provider, model, job, outcome (`ok`,
+`429`, `404`, `503`, `timeout`, `error`), items, rejected answers, tokens, seconds, and what Groq
+says is left today. No prompt, answer or error text, never a key. Rows are kept 60 days. The
+admin page shows them; nothing about AI usage is on the public status page.
+
 ## Safety
 
 | Risk | Control |
@@ -34,7 +52,7 @@ made about one Arabic spelling error per item and the larger Flash models only a
 | Invented facts | "Only from the advisory", `Not yet disclosed.` when unknown; any CVE ID in the answer must be one of the item's own identifiers. G4 hand-checks 50. |
 | Malicious links or markup | Answers with a URL, HTML, markdown or code are rejected. The page shows the item's stored source links, never model text as HTML. |
 | Attack instructions | Defensive-only rule in the prompt; code and commands rejected by the checker. |
-| Key leak | Key only in the `x-goog-api-key` header (never in a URL); `redact` masks it in every log and error. |
+| Key leak | Gemini key only in the `x-goog-api-key` header, Groq key only in `Authorization` (never in a URL); `redact` masks both (and any `gsk_…` key) in every log and error. |
 
 ## Storage
 
