@@ -57,6 +57,21 @@ Gmail, or another provider that still offers app passwords or SMTP keys.
 
 Check with `python -m threatlens.doctor --github`.
 
+## AI in the summary (optional, 1.2)
+
+With the variable `DIGEST_AI` = `true` and your own `GEMINI_API_KEY` and/or `GROQ_API_KEY`, a step
+before the email (`python -m threatlens.weekly_ai`) does two things:
+
+- **Fills the gaps.** Items the email shows without an AI summary (often breaches and news) get
+  one, with the same checks as the hourly summaries. They are stored, so the page shows them too.
+- **The week in short.** Three to five plain sentences at the top of the email, written only
+  from the week's facts. Code checks the answer: no CVE ID, link or markup, and no number or name
+  that is not in the week's data. A rejected answer is asked for once more, then left out.
+
+When the step fails the email still goes out, without these parts. Each call is counted on the
+admin page. `python -m threatlens.weekly_ai --data site/data --plan` shows what it would do,
+without calling a model.
+
 ## On your own computer
 
 The same summary can be run locally from a settings file:

@@ -43,6 +43,7 @@ OPTIONAL = {
     "GEMINI_MODEL": "the default model is used",
     "THREATLENS_BACKUP": "backups stay off until this is 'on'",
     "DIGEST_ENABLED": "no weekly summary email until this is 'true' (docs/digest.md)",
+    "DIGEST_AI": "the weekly email has no AI overview and no extra summaries until this is 'true' (1.2)",
     "SMTP_USER": "the weekly summary email needs it",
     "SMTP_PASSWORD": "the weekly summary email needs it (an app password)",  # nosec B105 # pragma: allowlist secret (a description, not a password)
     "DIGEST_TO": "the weekly summary email needs it (where to send)",
@@ -181,6 +182,8 @@ def compare_repo(uses: Mapping[str, set[str]], secrets: set[str], variables: Map
                 out.append(Check(FAIL, "phone site", f"PHONE_SITE is 'on' but {kind} {need} is not set"))
     if variables.get("EXPLAIN_ENABLED") == "true" and "GEMINI_API_KEY" not in secrets:
         out.append(Check(FAIL, "AI summaries", "EXPLAIN_ENABLED is 'true' but GEMINI_API_KEY is not set"))
+    if variables.get("DIGEST_AI") == "true" and not {"GEMINI_API_KEY", "GROQ_API_KEY"} & set(secrets):
+        out.append(Check(FAIL, "weekly email AI", "DIGEST_AI is 'true' but neither GEMINI_API_KEY nor GROQ_API_KEY is set"))
     return out
 
 

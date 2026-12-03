@@ -83,6 +83,22 @@ jobs:
             --jq '{total: length, failed: ([.[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")] | length)}' \
             > site/data/update-runs.json
           cat site/data/update-runs.json
+      # 1.2, optional (variable DIGEST_AI=true): summaries for the email's items that have none, and
+      # "The week in short". Stored in the database for the page too. The email goes out without it
+      # when it fails. Each copy's own keys; never shared.
+      - name: AI for the summary
+        if: steps.once.outputs.skip != 'true' && vars.DIGEST_AI == 'true' && (env.MODE == 'send' || env.MODE == 'dry-run')
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          DATABASE_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+        run: |
+          if [ "$MODE" = dry-run ]; then store=--no-store; else store=; fi
+          python -m threatlens.weekly_ai --data site/data --out site/data/weekly-ai.json $store | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Weekly summary
         if: steps.once.outputs.skip != 'true'
         env:
