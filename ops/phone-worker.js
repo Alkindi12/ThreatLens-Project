@@ -31,7 +31,7 @@ const MAX_FIELD = 200;
 const enc = new TextEncoder();
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
-  "connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:11434 http://localhost:11434; " +
+  "connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const LOGIN_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; " +
   "frame-ancestors 'none'";

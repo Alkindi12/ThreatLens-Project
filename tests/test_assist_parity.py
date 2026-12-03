@@ -24,7 +24,8 @@ def test_browser_limits_match_the_server():
 
 
 def test_page_may_connect_only_to_itself_and_the_readers_model():
-    expected = "connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:11434 http://localhost:11434;"
+    expected = ("connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com "
+                "http://127.0.0.1:11434 http://localhost:11434;")
     assert expected in CSP
     assert expected in (WEB_DIR / "index.html").read_text(encoding="utf-8")
     js = (WEB_DIR / "assist.js").read_text(encoding="utf-8")

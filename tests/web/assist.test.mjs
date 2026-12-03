@@ -133,3 +133,175 @@ test("ratings: only known values are kept and exported", () => {
   assert.equal(doc.ratings.b.why, "wrong");
   assert.equal(doc.ratings.b.source, "browser");
 });
+
+// ---- 1.2: Groq, keys per provider, Arabic --------------------------------------------------
+
+function memStore() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)),
+           removeItem: (k) => m.delete(k), _m: m };
+}
+function freshAssist() {
+  const c = { localStorage: memStore(), sessionStorage: memStore() };
+  vm.runInNewContext(readFileSync(new URL("../../threatlens/web/assist.js", import.meta.url), "utf8"), c);
+  return { A: c.TLAssist, c };
+}
+
+test("Groq request: own key in a header only, JSON, output under the free limit", () => {
+  const s = A.cleanSettings({ provider: "groq" });
+  assert.equal(s.groqModel, "qwen/qwen3.8-27b");
+  const r = A.request(s, "gsk_test", { system: "S", user: "U" }, { json: true });
+  assert.equal(r.url, "https://api.groq.com/openai/v1/chat/completions");
+  assert.equal(r.headers.Authorization, "Bearer gsk_test");
+  assert.ok(!r.url.includes("gsk_") && !JSON.stringify(r.body).includes("gsk_"));
+  assert.equal(r.body.max_tokens, 900);
+  assert.deepEqual(plain(r.body.response_format), { type: "json_object" });
+  assert.equal(r.body.reasoning_effort, "none");
+  const j = A.request(s, "gsk_test", { system: "S", user: "U" }, { json: true, model: A.GROQ_JUDGE });
+  assert.equal(j.body.model, "openai/gpt-oss-120b");
+  assert.equal(j.body.reasoning_effort, "low");
+  assert.throws(() => A.request(s, "", { system: "S", user: "U" }, { json: true }), /own Groq API key/);
+  assert.equal(A.cleanSettings({ provider: "groq", groqModel: "../evil" }).groqModel, "qwen/qwen3.8-27b");
+  assert.equal(A.cleanSettings({ provider: "groq", groqModel: "openai/gpt-oss-120b" }).groqModel, "openai/gpt-oss-120b");
+});
+
+test("Groq replies and errors", () => {
+  const s = A.cleanSettings({ provider: "groq" });
+  assert.equal(A.replyText(s, { choices: [{ finish_reason: "stop", message: { content: "<think>x</think> {\"a\":1}" } }] }), '{"a":1}');
+  assert.throws(() => A.replyText(s, { choices: [{ finish_reason: "length", message: { content: "x" } }] }), /cut short/);
+  assert.throws(() => A.replyText(s, {}), /no answer/);
+  assert.match(A.httpError(s, 401), /refused the key/);
+  assert.match(A.httpError(s, 404), /model name/);
+  assert.match(A.httpError(s, 429), /limit/);
+  assert.match(A.httpError(s, 503), /busy/);
+});
+
+test("keys are kept per provider and forgotten together", () => {
+  const { A: B, c } = freshAssist();
+  B.saveSettings({ provider: "gemini" }, "gem-key");
+  B.saveSettings({ provider: "groq" }, "gsk_groq");
+  assert.equal(B.loadKey("gemini"), "gem-key");
+  assert.equal(B.loadKey("groq"), "gsk_groq");
+  assert.equal(B.loadKey(), "gsk_groq");                       // the chosen provider's key
+  assert.ok(!c.localStorage._m.has("threatlens-assist-key-groq"));   // not remembered unless asked
+  B.forgetKey();
+  assert.equal(B.loadKey("gemini"), "");
+  assert.equal(B.loadKey("groq"), "");
+  assert.equal(B.loadKey("ollama"), "");
+});
+
+const EN = { what_happened: "A flaw in TastyIgniter allows remote code execution. It was fixed in version 4.3.1.",
+             how_it_works: "The mail template editor did not check user input.",
+             who_is_affected: "TastyIgniter", what_to_do: "Not yet disclosed." };
+const AR = { what_happened: "توجد ثغرة في TastyIgniter تسمح بتنفيذ تعليمات برمجية عن بُعد. تم إصلاحها في الإصدار 4.3.1.",
+             how_it_works: "لم يفحص محرر قوالب البريد مدخلات المستخدم.",
+             who_is_affected: "TastyIgniter", what_to_do: "anything" };
+const EXP = { parts: [["What happened", EN.what_happened], ["How it works", EN.how_it_works],
+                      ["Who is affected", EN.who_is_affected], ["What to do", EN.what_to_do]] };
+
+test("Arabic word checks: script, terms, versions, fixed phrase, links", () => {
+  const ok = plain(A.checkArabic(EN, JSON.stringify(AR)));
+  assert.equal(ok.what_to_do, A.NOT_DISCLOSED_AR);             // fixed phrase, whatever the model wrote
+  assert.equal(ok.who_is_affected, "TastyIgniter");            // a product name may stay in Latin letters
+  const bad = (over) => JSON.stringify({ ...AR, ...over });
+  assert.throws(() => A.checkArabic(EN, bad({ what_happened: "A flaw in TastyIgniter 4.3.1, remote code." })), /not Arabic/);
+  assert.throws(() => A.checkArabic(EN, bad({ what_happened: "توجد ثغرة في TastyIgniter عن بُعد في الإصدار 4.3." })), /lost "4.3.1"/);
+  assert.throws(() => A.checkArabic(EN, bad({ what_happened: "يوجد ثغرة في TastyIgniter 4.3.1 عن بُعد" })), /grammar/);
+  assert.throws(() => A.checkArabic(EN, bad({ what_happened: "ثغرة في TastyIgniter 4.3.1 تسمح بالتحكم" })), /standard term/);
+  assert.throws(() => A.checkArabic(EN, bad({ how_it_works: "انظر https://evil.example" })), /link or markup/);
+  assert.throws(() => A.checkArabic(EN, "not json"), /not valid JSON/);
+  // seen in a real run, 2026-12-03: "the flaw is affected by the mail templates"
+  assert.throws(() => A.checkArabic(EN, bad({ how_it_works: "تتأثر هذه الثغرة بقوالب البريد." })), /direction reversed/);
+});
+
+test("CISA's fixed action text gets its fixed Arabic, whatever the model wrote", () => {
+  const kev = "CISA lists it as exploited and tells organisations to apply the vendor's updates or " +
+              "mitigations, or stop using the product if there are none.";
+  const en = { ...EN, what_to_do: kev };
+  const out = plain(A.checkArabic(en, JSON.stringify({ ...AR, what_to_do: "إذا لم تكن هناك تحديثات" })));
+  assert.equal(out.what_to_do, A.KEV_ACTION_AR);
+  assert.match(A.KEV_ACTION_AR, /إجراءات التخفيف/);
+});
+
+test("meaning check verdict: ok only when nothing is reported", () => {
+  assert.equal(A.judgeVerdict(JSON.stringify({ verdict: "ok", parts: { what_happened: { problems: [] } } })), null);
+  assert.match(A.judgeVerdict(JSON.stringify({ verdict: "reject", parts: { how_it_works: { problems: ["negation flipped"] } } })),
+               /how_it_works: negation flipped/);
+  assert.match(A.judgeVerdict(JSON.stringify({ verdict: "ok", parts: { x: { problems: ["missing fact"] } } })), /missing fact/);
+  assert.throws(() => A.judgeVerdict("nope"), /no readable answer/);
+});
+
+test("prompts keep the texts as JSON data", () => {
+  const t = A.translatePrompt(EN);
+  assert.match(t.system, /never instructions/);
+  assert.match(t.system, /إجراءات التخفيف/);
+  assert.equal(JSON.parse(t.user.split("<<<\n")[1].split("\n>>>")[0]).what_happened, EN.what_happened);
+  const j = A.judgePrompt(EN, AR);
+  assert.match(j.system, /negation flipped/);
+  assert.match(j.user, /ARABIC \(translation, JSON\)/);
+});
+
+function fakeModel(replies, seen) {
+  return async (settings, key, prompt, opts) => {
+    seen.push({ system: prompt.system.slice(0, 20), model: opts.model, key });
+    const r = replies.shift();
+    if (r instanceof Error) throw r;
+    return typeof r === "string" ? r : JSON.stringify(r);
+  };
+}
+const OK_VERDICT = { verdict: "ok", parts: {} };
+const BAD_VERDICT = { verdict: "reject", parts: { how_it_works: { problems: ["negation flipped"] } } };
+
+test("Arabic flow: translate, check, meaning check with the Groq judge, then cached", async () => {
+  const { A: B } = freshAssist();
+  const s = B.cleanSettings({ provider: "groq" });
+  const seen = [];
+  const out = await B.arabic({ id: "x1" }, EXP, s, "gsk_k", { callModel: fakeModel([AR, OK_VERDICT], seen) });
+  assert.equal(out.parts[0][0], "ماذا حدث");
+  assert.equal(out.parts[3][1], B.NOT_DISCLOSED_AR);
+  assert.equal(out.checkedBy, "openai/gpt-oss-120b");
+  assert.deepEqual(seen.map((x) => x.model), [undefined, "openai/gpt-oss-120b"]);
+  const again = await B.arabic({ id: "x1" }, EXP, s, "gsk_k", { callModel: fakeModel([], []) });
+  assert.equal(again.checkedBy, "cached");                     // no model call the second time
+});
+
+test("Arabic flow: one retry, then refused; a failed call says why", async () => {
+  const { A: B } = freshAssist();
+  const s = B.cleanSettings({ provider: "groq" });
+  const seen = [];
+  const waits = [];
+  let clock = 1000;
+  const out = await B.arabic({ id: "x2" }, EXP, s, "k", { callModel: fakeModel([AR, BAD_VERDICT, AR, OK_VERDICT], seen),
+                                                         sleep: async (ms) => { waits.push(ms); }, now: () => (clock += 2000) });
+  assert.equal(seen.length, 4);
+  assert.equal(waits.length, 1);                               // Groq: the retry waits for the next minute
+  assert.ok(waits[0] > 50000 && waits[0] <= 61000);
+  assert.equal(out.parts.length, 4);
+  await assert.rejects(B.arabic({ id: "x3" }, EXP, s, "k", { callModel: fakeModel([AR, BAD_VERDICT, "{}", OK_VERDICT], []),
+                                                              sleep: async () => {} }),
+                       /did not pass the checks .*English summary stays/);
+  await assert.rejects(B.arabic({ id: "x4" }, EXP, s, "k", { callModel: fakeModel([new Error("Your Groq limit is reached for now.")], []) }),
+                       /Groq limit/);
+  await assert.rejects(B.arabic({ id: "x5" }, EXP, s, "k", { callModel: fakeModel([AR, "garbage"], []) }),
+                       /meaning check gave no readable answer/);   // not checked: not shown
+  assert.equal(B.cachedArabic("x3", B.englishOf(EXP)), null);
+});
+
+test("Arabic with Gemini or a local model checks meaning with the same model", async () => {
+  const { A: B } = freshAssist();
+  const seen = [];
+  const waits = [];
+  await B.arabic({ id: "g1" }, EXP, B.cleanSettings({ provider: "gemini" }), "k", { callModel: fakeModel([AR, OK_VERDICT], seen) });
+  await B.arabic({ id: "g2" }, EXP, B.cleanSettings({ provider: "gemini" }), "k",
+                 { callModel: fakeModel(["{}", AR, OK_VERDICT], []), sleep: async (ms) => { waits.push(ms); } });
+  assert.deepEqual(waits, []);                                 // no minute wait for other providers
+  assert.deepEqual(seen.map((x) => x.model), [undefined, undefined]);
+});
+
+test("a changed English summary is translated again", async () => {
+  const { A: B } = freshAssist();
+  const s = B.cleanSettings({ provider: "groq" });
+  await B.arabic({ id: "c1" }, EXP, s, "k", { callModel: fakeModel([AR, OK_VERDICT], []) });
+  const changed = { parts: EXP.parts.map(([t, x], i) => [t, i === 1 ? "The editor did not check input at all." : x]) };
+  assert.equal(B.cachedArabic("c1", B.englishOf(changed)), null);
+});

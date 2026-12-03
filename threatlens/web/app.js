@@ -610,6 +610,40 @@ function explanationBox(ai, local, id) {
   return sec;
 }
 
+// Arabic for a summary (1.2): on request only, with the reader's own model; checked before it is shown.
+function arabicBox(item, ai, settings) {
+  const box = el("div", "ai-ar-box");
+  const btn = el("button", "ai-go ai-ar-go", "العربية");
+  btn.type = "button";
+  btn.lang = "ar";
+  btn.title = "Show this summary in Arabic";
+  const msg = el("p", "tiny", "");
+  msg.setAttribute("role", "status");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    msg.textContent = "Translating with your model, then checking terms, facts and meaning. This can take up to a minute…";
+    try {
+      const ar = await TLAssist.arabic(item, ai, settings);
+      const out = el("div", "ai-text ai-ar");
+      out.dir = "rtl";
+      out.lang = "ar";
+      for (const [title, text] of ar.parts) out.append(el("h4", null, title), el("p", null, text));
+      const note = el("p", "tiny ai-note",
+        `Arabic translation by an AI model (${ar.model}), checked for terms, versions and meaning` +
+        `${ar.checkedBy && ar.checkedBy !== "cached" ? ` (${ar.checkedBy})` : ""}. It can be wrong: check the sources before acting.`);
+      note.dir = "ltr";
+      note.lang = "en";
+      out.append(note);
+      box.replaceChildren(out);
+    } catch (e) {
+      msg.textContent = e.message;
+      btn.disabled = false;
+    }
+  });
+  box.append(btn, msg);
+  return box;
+}
+
 // Thumbs up/down, kept in this browser (Export my ratings under "AI assistant").
 function ratingRow(id, source, model) {
   const row = el("div", "ai-rate");
@@ -655,32 +689,41 @@ function aiSection(item) {
   sec.append(body);
   if (ai) {
     body.append(explanationBox(ai, Boolean(local), item.id));
+    if (on) body.append(arabicBox(item, ai, settings));
   } else if (on) {
     const btn = el("button", "ai-go", "Explain with my AI model");
     btn.type = "button";
+    const btnAr = el("button", "ai-go", "اشرح بالعربية");
+    btnAr.type = "button";
+    btnAr.lang = "ar";
+    btnAr.title = "Explain in Arabic";
     const msg = el("p", "tiny", "");
     msg.setAttribute("role", "status");
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
+    async function go(withArabic) {
+      btn.disabled = btnAr.disabled = true;
       msg.textContent = "Asking your model…";
       try {
         ai = await TLAssist.explain(item, settings);
         body.replaceChildren(explanationBox(ai, true, item.id));
+        const box = arabicBox(item, ai, settings);
+        body.append(box);
+        if (withArabic) box.querySelector("button").click();
       } catch (e) {
         msg.textContent = `No summary: ${e.message}`;
-        btn.disabled = false;
+        btn.disabled = btnAr.disabled = false;
       }
-    });
-    body.append(el("p", "tiny", "No automatic summary for this item. Your own model can make one:"), btn, msg);
+    }
+    btn.addEventListener("click", () => go(false));
+    btnAr.addEventListener("click", () => go(true));
+    body.append(el("p", "tiny", "No AI summary for this item yet. Your own model can make one, in English or Arabic:"),
+      btn, " ", btnAr, msg);
   } else {
-    // Most items never get an automatic summary (the free quota covers the newest, most important
-    // ones), so say why and offer the reader's own model in one tap instead of a dead end.
+    // Summaries come from the reader's own model (1.2): offer it in one tap instead of a dead end.
     const setup = el("button", "ai-go", "Set up AI assistant");
     setup.type = "button";
     setup.addEventListener("click", openAssist);
-    body.append(el("p", "tiny", "No automatic summary for this item. Every hour ThreatLens summarises new items, " +
-      "most important first: exploited flaws, news, breaches, then critical ones. For any other item, " +
-      "use your own free AI model (a Gemini key, or a local model):"), setup);
+    body.append(el("p", "tiny", "No AI summary for this item yet. Use your own free AI model to get one, " +
+      "in English or Arabic: your own Gemini or Groq key (each person makes their own, free), or a local model."), setup);
   }
 
   if (on) {
@@ -737,29 +780,33 @@ function setupAssist() {
   const form = document.getElementById("ai-form");
   const summary = document.getElementById("ai-summary");
   const saved = document.getElementById("ai-saved");
-  const NAMES = { off: "off", gemini: "Gemini (your key)", ollama: "local model" };
+  const NAMES = { off: "off", gemini: "Gemini (your key)", groq: "Groq (your key)", ollama: "local model" };
+  const WHERE = { gemini: "From aistudio.google.com", groq: "From console.groq.com (free)" };
+  function showFor(provider) {
+    for (const box of form.querySelectorAll(".ai-opts")) box.hidden = !box.dataset.for.split(" ").includes(provider);
+    form.elements.key.value = "";
+    form.elements.key.placeholder = TLAssist.loadKey(provider) ? "Key saved (type to replace)" : (WHERE[provider] || "");
+  }
   function show(s) {
     form.elements.provider.value = s.provider;
     form.elements.geminiModel.value = s.geminiModel;
+    form.elements.groqModel.value = s.groqModel;
     form.elements.remember.checked = s.remember;
     form.elements.ollamaUrl.value = s.ollamaUrl;
     form.elements.ollamaModel.value = s.ollamaModel;
-    form.elements.key.value = "";
-    form.elements.key.placeholder = TLAssist.loadKey() ? "Key saved (type to replace)" : "From aistudio.google.com";
-    for (const box of form.querySelectorAll(".ai-opts")) box.hidden = box.dataset.for !== form.elements.provider.value;
+    showFor(s.provider);
     summary.textContent = `AI assistant: ${NAMES[s.provider]}`;
   }
-  form.elements.provider.addEventListener("change", () => {
-    for (const box of form.querySelectorAll(".ai-opts")) box.hidden = box.dataset.for !== form.elements.provider.value;
-  });
+  form.elements.provider.addEventListener("change", () => showFor(form.elements.provider.value));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const typed = form.elements.key.value.trim();
+    const provider = form.elements.provider.value;
     const s = TLAssist.saveSettings({
-      provider: form.elements.provider.value, geminiModel: form.elements.geminiModel.value.trim(),
+      provider, geminiModel: form.elements.geminiModel.value.trim(), groqModel: form.elements.groqModel.value.trim(),
       remember: form.elements.remember.checked, ollamaUrl: form.elements.ollamaUrl.value,
       ollamaModel: form.elements.ollamaModel.value.trim(),
-    }, typed || TLAssist.loadKey());
+    }, typed || TLAssist.loadKey(provider));
     show(s);
     saved.textContent = "Saved.";
     if (selected) selected.click();                    // redraw the open item with the new settings

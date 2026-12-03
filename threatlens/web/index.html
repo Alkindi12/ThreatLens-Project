@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only this page's own files may load; no inline code, no outside scripts, fonts or trackers. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:11434 http://localhost:11434; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>ThreatLens</title>
   <script src="prefs.js"></script>
@@ -63,13 +63,19 @@
             <select name="provider">
               <option value="off">Off</option>
               <option value="gemini">Gemini, with my own API key</option>
+              <option value="groq">Groq, with my own free API key</option>
               <option value="ollama">A local model on this computer (Ollama)</option>
             </select>
           </label>
-          <div class="ai-opts" data-for="gemini">
-            <label>Gemini API key <input name="key" type="password" maxlength="200" spellcheck="false" placeholder="From aistudio.google.com"></label>
-            <label>Model name <input name="geminiModel" maxlength="64" spellcheck="false"></label>
+          <div class="ai-opts" data-for="gemini groq">
+            <label>Your API key <input name="key" type="password" maxlength="200" spellcheck="false" placeholder="From aistudio.google.com"></label>
             <label class="chip"><input type="checkbox" name="remember"> Remember the key on this device</label>
+          </div>
+          <div class="ai-opts" data-for="gemini">
+            <label>Model name <input name="geminiModel" maxlength="64" spellcheck="false"></label>
+          </div>
+          <div class="ai-opts" data-for="groq">
+            <label>Model name <input name="groqModel" maxlength="80" spellcheck="false" placeholder="qwen/qwen3.8-27b"></label>
           </div>
           <div class="ai-opts" data-for="ollama">
             <label>Address <select name="ollamaUrl"><option>http://127.0.0.1:11434</option><option>http://localhost:11434</option></select></label>
@@ -81,8 +87,9 @@
             <button type="button" id="ai-export">Export my ratings (0)</button>
             <span class="tiny" id="ai-saved" role="status"></span>
           </div>
-          <p class="tiny">Used to explain items that have no AI summary yet and to answer your questions about an item.
-            Your key, questions and answers go only to the model you choose, never to ThreatLens.
+          <p class="tiny">Used to explain items that have no AI summary yet, to show a summary in Arabic, and to answer
+            your questions about an item. Use your own key: each person makes their own (Gemini at aistudio.google.com,
+            Groq at console.groq.com, both free). Your key, questions and answers go only to the model you choose, never to ThreatLens.
             Without "remember", the key is forgotten when this tab closes.
             A local model must allow this page: start Ollama with OLLAMA_ORIGINS set to this page's address.</p>
         </form>

@@ -95,9 +95,31 @@ settings with Gemini picked and the cursor in the key box.
 | --- | --- | --- |
 | Off (default) | nowhere | Hourly summaries still show. |
 | Gemini, own key | `generativelanguage.googleapis.com`, key in the `x-goog-api-key` header | Key kept for this tab only, unless "Remember on this device" (then `localStorage`). "Forget key" removes it. |
+| Groq, own free key (1.2) | `api.groq.com`, key in the `Authorization` header | Same key rules; each provider has its own key slot. Default model `qwen/qwen3.8-27b`, answers capped at 900 tokens (the free plan's output limit). |
 | Local model (Ollama) | `http://127.0.0.1:11434` or `http://localhost:11434` only | No key. Ollama must allow the page: `OLLAMA_ORIGINS=<page address> ollama serve`. |
 
-- The page's CSP `connect-src` allows exactly those three origins besides itself.
+- The page's CSP `connect-src` allows exactly those four origins besides itself.
+- Keys are never shared: each reader uses their own key, and it goes only to the provider they chose.
+
+### Arabic on request (1.2)
+
+Every summary (from the site or from the reader's model) has an **العربية** button; items without
+a summary also get **اشرح بالعربية** (explain, then translate). Nothing is translated automatically.
+
+1. The reader's model translates the four English parts with a fixed term list (terms only: example
+   sentences made a model flip meanings in the 2026-12-03 tests).
+2. Word checks in the browser: Arabic script, known wrong terms and slips (هذا الثغرة، يُتأثر، التنازلات،
+   "تتأثر الثغرة ب" ...), the standard term for XSS, mitigations, SQL injection and remote code
+   execution, and every version number and CVE ID kept. "Not yet disclosed." and CISA's action
+   sentence get fixed, person-checked Arabic instead of a model's.
+3. A meaning check: a second call translates back and compares (negation, direction, missing or
+   added facts, severity). On Groq it uses `openai/gpt-oss-120b` (its own free quota); otherwise the
+   same model. If the check cannot run, the Arabic is not shown.
+4. One retry (on Groq after a minute, for the output limit); then a clear message and the English stays.
+
+A passed translation is kept in this browser for the same English text. Tests (2026-12-03): the
+checks stopped every wrong translation seen (flipped negation, reversed direction, repeated word,
+dropped "or mitigations"); the meaning check alone missed some, which is why both run.
 - Same prompt and checks as the server (`tests/test_assist_parity.py` keeps them identical).
   A browser-made summary is kept in this browser only (last 200 items) and labelled as made
   with the reader's own model; it is never sent to ThreatLens.
