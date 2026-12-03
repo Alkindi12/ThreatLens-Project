@@ -36,7 +36,7 @@ TYPES = {
 # connect-src: the page itself, plus the reader's own AI model (Stage 4 step 4.4): Google's Gemini
 # API with the reader's key, or Ollama on this computer's loopback address. Nothing else.
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
-       "connect-src 'self' https://generativelanguage.googleapis.com http://127.0.0.1:11434 http://localhost:11434; "
+       "connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 HEADERS = {
     "Content-Security-Policy": CSP,

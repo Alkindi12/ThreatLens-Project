@@ -204,6 +204,11 @@ main { padding: 14px 18px; }
 .ai-ask textarea { font: inherit; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: inherit; resize: vertical; }
 .ai-ask button { justify-self: start; padding: 5px 14px; }
 .ai-reply { white-space: pre-line; overflow-wrap: anywhere; }
+/* Arabic (1.2): right to left, a little larger; the English note under it stays left to right */
+.ai-ar { direction: rtl; text-align: right; font-size: 1.06em; line-height: 1.85;
+         font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", serif; }
+.ai-ar .ai-note { direction: ltr; text-align: left; font-size: 12px; line-height: 1.4; }
+.ai-ar-go { margin: 8px 0 0; }
 .ai-rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .ai-rate button { padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
 .ai-rate button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }

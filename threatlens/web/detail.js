@@ -114,7 +114,7 @@
       if (typeof text !== "string" || !text.trim() || text.length > 1000) return null;
       parts.push([title, text]);
     }
-    const model = typeof e.model === "string" && /^[\w.-]{1,64}$/.test(e.model) ? e.model : null;
+    const model = typeof e.model === "string" && /^[\w./:-]{1,80}$/.test(e.model) ? e.model : null;   // e.g. qwen/qwen3.8-27b (1.2)
     const created = typeof e.created === "string" && /^\d{4}-\d{2}-\d{2}/.test(e.created) ? e.created.slice(0, 10) : null;
     return { parts, model, created };
   }
