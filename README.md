@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/logo.png" alt="ThreatLens logo" width="372">
+</p>
+
 # ThreatLens
 
 **ThreatLens** is an open-source cyber threat news platform. It collects new
