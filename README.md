@@ -1,8 +1,29 @@
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+    <img src="docs/images/logo.png" alt="ThreatLens" width="440">
+  </picture>
+</h1>
+
 <p align="center">
-  <img src="docs/images/logo.png" alt="ThreatLens logo" width="372">
+  <b>Cyber threat news from trusted public sources, in one self-updating feed.</b><br>
+  New CVEs · exploited flaws · vendor patches · data breaches · security news
 </p>
 
-# ThreatLens
+<p align="center">
+  <a href="https://github.com/Alkindi12/ThreatLens-Project/actions/workflows/tests.yml"><img src="https://github.com/Alkindi12/ThreatLens-Project/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/Alkindi12/ThreatLens-Project/releases/latest"><img src="https://img.shields.io/github/v/release/Alkindi12/ThreatLens-Project?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-3776ab" alt="Python 3.12 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2ea44f" alt="MIT licence"></a>
+</p>
+
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="docs/self-hosting.md">Run your own copy</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
 **ThreatLens** is an open-source cyber threat news platform. It collects new
 vulnerabilities (CVEs), flaws confirmed as exploited, vendor patches and
