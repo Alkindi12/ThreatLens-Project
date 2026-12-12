@@ -32,10 +32,10 @@ common format, and shows them on a single public page that updates itself
 twice an hour — with no server to run and no dependence on anyone's
 computer.
 
-> **Version 1.1.** 12 collectors (13 public sources) running unattended in the cloud, a dashboard with
-> filters, search, watchlist and themes, a category model, plain-language AI summaries,
-> RSS/JSON feeds, encrypted backups and a status page. The weekly summary email is included
-> as **beta**. Set up your own copy with [`docs/self-hosting.md`](docs/self-hosting.md).
+> **Version 1.2.** 12 collectors (13 public sources) running unattended in the cloud, a dashboard with
+> filters, search, watchlist and themes, a category model, plain-language AI summaries (Gemini, with
+> Groq as a backup), RSS/JSON feeds, encrypted backups, a status page and a weekly summary email.
+> Set up your own copy with [`docs/self-hosting.md`](docs/self-hosting.md).
 
 ## Screenshots
 
@@ -139,7 +139,7 @@ anything to use the public page.
 **To run your own copy**, follow the step-by-step guide
 [`docs/self-hosting.md`](docs/self-hosting.md). Every command is copy and paste: make your copy,
 create a free Neon database, set the limited logins, add the optional keys (NVD, Gemini, Gmail
-for the beta weekly email), check everything with `python -m threatlens.doctor --github`, and
+for the weekly email), check everything with `python -m threatlens.doctor --github`, and
 switch the scheduled runs on.
 
 Local development needs Python 3.12+ and a PostgreSQL database; see
@@ -174,8 +174,9 @@ Found a problem in ThreatLens itself? See [SECURITY.md](SECURITY.md).
 | Version | What |
 | --- | --- |
 | 1.0 | Collectors, dashboard, category model, AI summaries, feeds, backups, status page; weekly email as beta |
-| **1.1** (this release) | A "Briefing" view that shows what to read first; "Fix available" labels; plain-word update notes; same-day repeats folded under one card; cleaner titles and text; CISA industrial control system advisories; weekly check of locked packages |
-| 2.0 (planned) | Weekly email out of beta after weeks of live use; Docker Compose install; "use the public feed" option so a private copy needs no collectors |
+| 1.1 | A "Briefing" view that shows what to read first; "Fix available" labels; plain-word update notes; same-day repeats folded under one card; cleaner titles and text; CISA industrial control system advisories; weekly check of locked packages |
+| **1.2** (this release) | Weekly email out of beta, with an AI "The week in short" paragraph; Groq as a backup AI model and AI usage on the admin page; the reader's own AI assistant with Groq keys and Arabic answers; a Newspaper theme |
+| 2.0 (planned) | Docker Compose install; "use the public feed" option so a private copy needs no collectors |
 
 ## View the feed on your own machine
 
