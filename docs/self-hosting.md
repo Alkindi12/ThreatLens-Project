@@ -22,7 +22,7 @@ and never prints a secret.
 | [NVD API key](https://nvd.nist.gov/developers/request-an-api-key) | Faster NVD fetching | Free | Optional (advised) |
 | [Gemini API key](https://aistudio.google.com/apikey) | Plain-language AI summaries (`docs/explain.md`) | Free tier; leave billing off | Optional |
 | A [Cloudflare](https://dash.cloudflare.com) account | Starts the runs on time + the `/admin` pause switch; your private phone site | Free | Optional (strongly advised: GitHub drops many scheduled runs) |
-| A Gmail account with 2-Step Verification | The weekly summary email (**beta**) | Free | Optional |
+| A Gmail account with 2-Step Verification | The weekly summary email | Free | Optional |
 | A password manager | The backup passphrase | — | Advised |
 
 Install the tools on Debian/Ubuntu/Kali:
@@ -135,12 +135,11 @@ gh run watch "$(gh run list -w maintenance.yml -L 1 --json databaseId -q '.[0].d
 
 3. Test a restore once the first backup exists (`docs/backup.md`).
 
-## 6. Weekly summary email (beta)
+## 6. Weekly summary email
 
 Once a week (Friday 13:00 UTC) one email sums up the week: newly exploited flaws, breaches, the
 vendors with the most serious flaws and rising topics. It is sent only in weeks when something
-worth telling happened. Details: `docs/digest.md`. **Beta:** finished and tested, first weeks of
-live use still running.
+worth telling happened. Details: `docs/digest.md`.
 
 1. On the Gmail account that will **send** the email: turn on
    [2-Step Verification](https://myaccount.google.com/signinoptions/twosv), then create an
@@ -219,7 +218,7 @@ optional `/admin` page (pause and resume) is in `docs/admin.md`.
 | `GROQ_API_KEY` (backup AI model) | secret | optional | 4 |
 | `THREATLENS_SITE_URL` | variable | optional | 4 |
 | `THREATLENS_BACKUP_PASSPHRASE` + variable `THREATLENS_BACKUP=on` | secret + variable | advised | 5 |
-| `SMTP_USER`, `SMTP_PASSWORD`, `DIGEST_TO` + variable `DIGEST_ENABLED=true` | secret + variable | optional (beta) | 6 |
+| `SMTP_USER`, `SMTP_PASSWORD`, `DIGEST_TO` + variable `DIGEST_ENABLED=true` | secret + variable | optional | 6 |
 | variable `DIGEST_AI=true` (AI overview and missing summaries in the email) | variable | optional | 6, `docs/digest.md` |
 | `SMTP_HOST`, `SMTP_PORT`, `DIGEST_FROM`, `GEMINI_MODEL`, `GROQ_MODEL`, `EXPLAIN_ARABIC` | variable | optional | 4, 6 |
 | Cloudflare: `GITHUB_TOKEN` (secret), `GITHUB_REPO` (text) | Worker settings | advised | 8 |
