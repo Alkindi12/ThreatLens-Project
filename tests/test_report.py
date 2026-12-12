@@ -199,7 +199,9 @@ def test_render_formats(history):
 
 def test_cli(dsn, history, capsys):
     assert report.main(["--dsn", dsn, "--days", "0"]) == 2
-    assert report.main(["--dsn", dsn, "--format", "json", "--days", "30"]) == 0
+    # the CLI counts back from the real clock: reach back past the fixed test runs (oldest NOW - 9 days)
+    days = (datetime.now(timezone.utc) - NOW).days + 30
+    assert report.main(["--dsn", dsn, "--format", "json", "--days", str(days)]) == 0
     doc = json.loads(capsys.readouterr().out)
     assert doc["totals"]["runs"] == 5 and len(doc["budget"]) == 4
 

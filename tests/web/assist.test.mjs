@@ -114,6 +114,7 @@ test("replies and errors are read safely", () => {
   assert.equal(A.replyText(A.cleanSettings({ provider: "ollama" }), { message: { content: "hi" } }), "hi");
   assert.match(A.httpError(g, 429), /quota/);
   assert.match(A.httpError(g, 403), /key/);
+  assert.match(A.httpError(g, 401), /refused the key/);
   assert.match(A.httpError(g, 503), /busy/);
   assert.match(A.httpError(A.cleanSettings({ provider: "ollama" }), 404), /ollama list/);
 });
@@ -304,4 +305,15 @@ test("a changed English summary is translated again", async () => {
   await B.arabic({ id: "c1" }, EXP, s, "k", { callModel: fakeModel([AR, OK_VERDICT], []) });
   const changed = { parts: EXP.parts.map(([t, x], i) => [t, i === 1 ? "The editor did not check input at all." : x]) };
   assert.equal(B.cachedArabic("c1", B.englishOf(changed)), null);
+});
+
+test("key hint and key shape warning (iPhone filled the key box with the login password, 2026-12-08)", () => {
+  assert.equal(A.keyHint("AIzaSyExampleExampleExample0123seuA"), "AIza…seuA");
+  assert.equal(A.keyHint("short"), "");
+  assert.equal(A.keyWarning("gemini", "AIzaSyExampleExampleExample0123456789"), "");   // pragma: allowlist secret
+  assert.match(A.keyWarning("gemini", "my-login-password"), /AIza/);
+  assert.match(A.keyWarning("gemini", "AIzaSy Example"), /spaces/);
+  assert.equal(A.keyWarning("groq", "gsk_ExampleExampleExample0123"), "");   // pragma: allowlist secret
+  assert.match(A.keyWarning("groq", "AIzaSyExampleExampleExample0123456789"), /gsk_/);
+  assert.equal(A.keyWarning("ollama", "anything"), "");
 });

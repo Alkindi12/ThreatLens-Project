@@ -1,0 +1,271 @@
+/* ThreatLens "Newspaper" theme: an old printed broadsheet. MOCKUP (branch theme-newspaper).
+   Applies only when <html data-theme="paper"> (Display menu). Colours are tokens in style.css,
+   checked for contrast like every theme. The masthead uses one bundled open-licence blackletter
+   font (UnifrakturMaguntia, SIL OFL 1.1, licence in paper-masthead-OFL.txt), served from this
+   site only; headlines and reading text use serif fonts already on the device. */
+
+@font-face {
+  font-family: "TL Masthead";
+  src: url("paper-masthead.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root[data-theme="paper"] {
+  --paper-masthead: "TL Masthead", "UnifrakturMaguntia", "Old English Text MT", serif;
+  --paper-head: "Playfair Display", "Bodoni 72", Didot, "Bodoni MT", Georgia, "Times New Roman",
+    "Liberation Serif", "Noto Serif", "DejaVu Serif", serif;
+  --paper-body: Georgia, "Iowan Old Style", "Times New Roman", "Liberation Serif", "Noto Serif", "DejaVu Serif", serif;
+}
+
+/* Aged paper: a darker edge, a few faint stains and a fine grain. Text sits on the cards. */
+:root[data-theme="paper"] body {
+  font-family: var(--paper-body);
+  font-size: 15px;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 18% 22%, rgba(120, 80, 30, .10), transparent 32%),
+    radial-gradient(ellipse at 82% 68%, rgba(120, 80, 30, .08), transparent 28%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(90, 60, 20, .22) 100%),
+    repeating-linear-gradient(0deg, rgba(60, 40, 10, .025) 0 1px, transparent 1px 3px);
+  background-attachment: fixed;
+}
+:root[data-theme="paper"] input,
+:root[data-theme="paper"] select,
+:root[data-theme="paper"] textarea,
+:root[data-theme="paper"] button { font-family: var(--paper-body); }
+
+/* ---------- Masthead ---------- */
+:root[data-theme="paper"] header.top {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px 16px;
+  background: transparent;
+  border-bottom: 0;
+  padding: 8px 22px 0;
+}
+:root[data-theme="paper"] .brand {
+  grid-column: 1 / -1; grid-row: 1;
+  flex-direction: column; gap: 0; justify-content: center; text-align: center;
+  padding-bottom: 6px;
+  border-bottom: 3px double var(--paper-ink);
+}
+:root[data-theme="paper"] .brand > span:last-child {
+  font-family: var(--paper-masthead); font-weight: 400;
+  font-size: clamp(44px, 5.5vw, 68px); line-height: 1; letter-spacing: .01em;
+  color: var(--paper-ink);
+  text-shadow: 1px 1px 0 rgba(42, 29, 18, .18);
+}
+/* Small print above and below the title, like the line over a paper's name. */
+:root[data-theme="paper"] .brand::before {
+  content: "Est. 2026  ·  Read every hour  ·  Free of charge";
+  order: -1; white-space: pre;
+  font: italic 13px/1.6 var(--paper-head); color: var(--text-2);
+  border-bottom: 1px solid var(--paper-ink); width: 100%; margin-bottom: 6px;
+}
+:root[data-theme="paper"] .brand::after {
+  content: "The Cyber Threat Gazette  ·  Vulnerabilities, Exploits & Breaches from Trusted Sources";
+  font: 700 12px/1.4 var(--paper-head); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2);
+  border-top: 1px solid var(--paper-ink); width: 100%; margin-top: 8px; padding-top: 5px;
+}
+/* The TL badge becomes a red wax seal beside the title. */
+:root[data-theme="paper"] .brand .logo {
+  position: absolute; left: 50%; top: 22px; margin-left: min(-30vw, -290px);
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--paper-red) radial-gradient(circle at 35% 30%, #b0301f, var(--paper-red) 55%, #5e120b);
+  color: #f6e7c8; font: 700 18px/1 var(--paper-head); font-style: italic;
+  box-shadow: 0 0 0 3px rgba(138, 26, 16, .35), 1px 2px 3px rgba(0, 0, 0, .35);
+  transform: rotate(-12deg);
+}
+:root[data-theme="paper"] header.top { position: relative; }
+
+:root[data-theme="paper"] main,
+:root[data-theme="paper"] .detail { scrollbar-color: var(--paper-ink) var(--paper-shade); }
+:root[data-theme="paper"] footer .credits { font-size: 11px; }
+
+/* Second row: sections on the left, the counters as the paper's index on the right. */
+:root[data-theme="paper"] .tabs { grid-column: 1; grid-row: 2; padding: 6px 0; }
+:root[data-theme="paper"] .tabs a {
+  font-family: var(--paper-head); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--text-2); border-radius: 0; border: 0; padding: 4px 10px;
+}
+:root[data-theme="paper"] .tabs a[aria-current="page"] {
+  background: transparent; color: var(--text); border-bottom: 2px solid var(--paper-ink);
+}
+:root[data-theme="paper"] .counters { grid-column: 2; grid-row: 2; justify-content: center; padding: 6px 0; gap: 0; }
+:root[data-theme="paper"] .counter {
+  background: transparent; border: 0; border-left: 1px solid var(--paper-ink); border-radius: 0;
+  padding: 2px 14px; min-width: 0; align-items: center;
+}
+:root[data-theme="paper"] .counter:first-child { border-left: 0; }
+:root[data-theme="paper"] .counter b { font-family: var(--paper-head); font-size: 22px; }
+:root[data-theme="paper"] .counter span { font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .06em; font-size: 12px; }
+:root[data-theme="paper"] button.counter[aria-pressed="true"] { outline: 0; background: var(--paper-shade); }
+:root[data-theme="paper"] .display { grid-column: 3; grid-row: 2; justify-self: end; }
+:root[data-theme="paper"] .display-btn {
+  background: transparent; border: 1px solid var(--paper-ink); border-radius: 0;
+  font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .06em;
+}
+:root[data-theme="paper"] .layout { border-top: 1px solid var(--paper-ink); margin: 0 22px; }
+
+/* ---------- Articles ---------- */
+:root[data-theme="paper"] .card {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  border-bottom: 1px solid var(--paper-ink);
+  padding: 14px 4px 12px; margin: 0;
+}
+:root[data-theme="paper"] .card:hover,
+:root[data-theme="paper"] .card:focus-visible { background: rgba(243, 233, 207, .7); border-color: var(--paper-ink); }
+:root[data-theme="paper"] .card.selected {
+  background: var(--surface); border-color: var(--paper-ink); box-shadow: inset 4px 0 0 var(--paper-red);
+}
+:root[data-theme="paper"] .card .title {
+  font-family: var(--paper-head); font-weight: 800; font-size: 20px; line-height: 1.2; letter-spacing: -.005em;
+}
+:root[data-theme="paper"] .card .title .cve { font-family: var(--paper-body); font-style: italic; }
+:root[data-theme="paper"] .card .lead { font-size: 15px; line-height: 1.5; text-align: justify; hyphens: auto; }
+:root[data-theme="paper"] .card .meta { font-style: italic; }
+/* The first story of the day reads as the front-page headline. */
+:root[data-theme="paper"] #feed > .card:first-child .title,
+:root[data-theme="paper"] #feed > .group-head-item:first-child + .card .title {
+  font-size: 30px; line-height: 1.12; -webkit-line-clamp: 4; line-clamp: 4;
+}
+:root[data-theme="paper"] #feed > .card:first-child .lead::first-letter,
+:root[data-theme="paper"] #feed > .group-head-item:first-child + .card .lead::first-letter {
+  font-family: var(--paper-masthead); float: left; font-size: 3.1em; line-height: .9; padding: 4px 6px 0 0; color: var(--paper-red);
+}
+
+/* Section headings between groups, set between ornaments. */
+:root[data-theme="paper"] .group-head,
+:root[data-theme="paper"] .feed-head h1 {
+  font-family: var(--paper-head); font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--text); text-align: center;
+  display: flex; align-items: center; gap: 12px; margin: 22px 0 4px;
+}
+:root[data-theme="paper"] .group-head::before,
+:root[data-theme="paper"] .group-head::after,
+:root[data-theme="paper"] .feed-head h1::before,
+:root[data-theme="paper"] .feed-head h1::after {
+  content: ""; flex: 1; border-top: 3px double var(--paper-ink);
+}
+:root[data-theme="paper"] .feed-head h1 { flex: 1 1 100%; font-size: 18px; margin: 4px 0 6px; }
+:root[data-theme="paper"] .feed-head h1 { gap: 14px; }
+
+/* Labels: type in small capitals, severity as a printed tag. */
+:root[data-theme="paper"] .type { font-family: var(--paper-head); font-variant: small-caps; text-transform: none; font-size: 14px; letter-spacing: .08em; }
+:root[data-theme="paper"] .sev {
+  border-radius: 0; font-family: var(--paper-head); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  padding: 1px 7px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+:root[data-theme="paper"] .sev::before { content: "◆"; width: auto; height: auto; background: none; font-size: 9px; }
+:root[data-theme="paper"] .pill { border-radius: 0; background: transparent; border-color: var(--paper-ink); color: var(--text-2); font-family: var(--paper-head); }
+:root[data-theme="paper"] .updated { background: var(--paper-shade); color: var(--text); border: 1px solid var(--paper-ink); font-style: italic; }
+:root[data-theme="paper"] .ai-mark { border-radius: 0; border-color: var(--paper-ink); color: var(--text-2); }
+
+/* "Exploited" as a red rubber stamp. */
+:root[data-theme="paper"] .exploited {
+  display: inline-block; color: var(--crit-text); padding: 0 6px;
+  border: 2px solid var(--crit-text); outline: 1px solid var(--crit-text); outline-offset: 1px;
+  font-family: var(--paper-head); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+/* ---------- Boxes and forms ---------- */
+:root[data-theme="paper"] .filters,
+:root[data-theme="paper"] .watch,
+:root[data-theme="paper"] .panel,
+:root[data-theme="paper"] .notice,
+:root[data-theme="paper"] .display-panel {
+  border-radius: 0; border: 1px solid var(--paper-ink); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--paper-ink);
+  background: var(--surface);
+}
+:root[data-theme="paper"] .display-panel { box-shadow: 0 8px 24px rgba(40, 25, 10, .3), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--paper-ink); }
+:root[data-theme="paper"] .filters { padding: 12px 14px; }
+:root[data-theme="paper"] .filters .chip,
+:root[data-theme="paper"] .filters select,
+:root[data-theme="paper"] .searchbar input[type="search"],
+:root[data-theme="paper"] .watch-row input,
+:root[data-theme="paper"] .watch-row select,
+:root[data-theme="paper"] .watch-row button,
+:root[data-theme="paper"] .feed-head .sort select,
+:root[data-theme="paper"] .more,
+:root[data-theme="paper"] .ai-go,
+:root[data-theme="paper"] .ai-rate button,
+:root[data-theme="paper"] .repeat,
+:root[data-theme="paper"] .close {
+  border-radius: 0; border-color: var(--paper-ink); background: var(--surface);
+}
+:root[data-theme="paper"] .searchbar input[type="search"] { border-width: 0 0 2px; background: transparent; font-size: 16px; font-style: italic; }
+:root[data-theme="paper"] .watch-box > summary,
+:root[data-theme="paper"] .filters label,
+:root[data-theme="paper"] .filters legend,
+:root[data-theme="paper"] .searchbar .search,
+:root[data-theme="paper"] .feed-head .sort,
+:root[data-theme="paper"] .display-panel legend { font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .05em; }
+:root[data-theme="paper"] select,
+:root[data-theme="paper"] input { font-variant: normal; letter-spacing: normal; }
+:root[data-theme="paper"] select { min-height: 28px; }
+:root[data-theme="paper"] .more { font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .1em; font-size: 15px; }
+
+/* ---------- The story (details pane) ---------- */
+:root[data-theme="paper"] .detail {
+  background: var(--surface); border-left: 3px double var(--paper-ink);
+}
+:root[data-theme="paper"] .detail h2 { font-family: var(--paper-head); font-weight: 800; font-size: 26px; line-height: 1.15; }
+:root[data-theme="paper"] .detail h3 {
+  font-family: var(--paper-head); color: var(--text); letter-spacing: .16em;
+  border-bottom: 1px solid var(--paper-ink); padding-bottom: 3px;
+}
+:root[data-theme="paper"] .detail .summary { line-height: 1.6; text-align: justify; hyphens: auto; }
+:root[data-theme="paper"] .detail .summary::first-letter {
+  font-family: var(--paper-masthead); float: left; font-size: 3.4em; line-height: .85; padding: 6px 6px 0 0; color: var(--paper-red);
+}
+:root[data-theme="paper"] .facts dt { font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .04em; }
+:root[data-theme="paper"] .ai { border-radius: 0; border: 1px solid var(--paper-ink); border-left: 4px double var(--paper-ink); background: var(--bg); }
+:root[data-theme="paper"] .ai h4 { font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .06em; font-size: 15px; }
+
+/* ---------- Status page ---------- */
+:root[data-theme="paper"] .tile,
+:root[data-theme="paper"] .verdict { border-radius: 0; border: 1px solid var(--paper-ink); box-shadow: none; background: var(--surface); }
+:root[data-theme="paper"] .verdict { border-left: 8px double var(--paper-ink); }
+:root[data-theme="paper"] .verdict b,
+:root[data-theme="paper"] .tile b { font-family: var(--paper-head); font-weight: 800; }
+:root[data-theme="paper"] .tile span,
+:root[data-theme="paper"] .graph figcaption,
+:root[data-theme="paper"] table.sources th { font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .06em; }
+:root[data-theme="paper"] .verdict.lvl-ok { border-left-color: var(--ok); }
+:root[data-theme="paper"] .verdict.lvl-warn { border-left-color: var(--warn); }
+:root[data-theme="paper"] .verdict.lvl-bad { border-left-color: var(--bad); }
+:root[data-theme="paper"] .badge { border-radius: 0; border-color: var(--paper-ink); background: transparent; }
+:root[data-theme="paper"] .graph .col { fill: var(--paper-ink); }
+:root[data-theme="paper"] .graph .col-bad,
+:root[data-theme="paper"] .graph .slot-bad { fill: var(--bad); }
+:root[data-theme="paper"] .graph .slot-ok { fill: var(--ok); }
+:root[data-theme="paper"] .graph .slot-warn { fill: var(--warn); }
+:root[data-theme="paper"] .bar { border-radius: 0; }
+:root[data-theme="paper"] .sources th,
+:root[data-theme="paper"] .sources td { border-bottom: 1px solid var(--paper-ink); }
+
+/* ---------- Footer: the small print ---------- */
+:root[data-theme="paper"] footer {
+  background: transparent; border-top: 3px double var(--paper-ink); margin: 0 22px; padding: 8px 0;
+  color: var(--text-2); font-size: 12px;
+}
+:root[data-theme="paper"] footer .credits { font-style: italic; color: var(--text-2); text-align: justify; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 900px) {
+  :root[data-theme="paper"] header.top { grid-template-columns: 1fr; padding: 10px 12px 0; }
+  :root[data-theme="paper"] .tabs,
+  :root[data-theme="paper"] .counters { grid-column: 1; justify-content: center; }
+  :root[data-theme="paper"] .counters { grid-row: 3; }
+  :root[data-theme="paper"] .display { grid-column: 1; grid-row: 2; align-self: center; }
+  :root[data-theme="paper"] .brand .logo { display: none; }
+  :root[data-theme="paper"] .brand::before { content: "Est. 2026  ·  Every hour"; }
+  :root[data-theme="paper"] .brand::after { content: "The Cyber Threat Gazette"; }
+  :root[data-theme="paper"] .layout,
+  :root[data-theme="paper"] footer { margin: 0 10px; }
+  :root[data-theme="paper"] .counters { display: grid; grid-template-columns: 1fr 1fr; row-gap: 6px; }
+  :root[data-theme="paper"] .counter { padding: 2px 8px; border-left: 0; }
+  :root[data-theme="paper"] .counter:nth-child(even) { border-left: 1px solid var(--paper-ink); }
+  :root[data-theme="paper"] .filter-box > summary { border-radius: 0; border-color: var(--paper-ink); background: var(--surface);
+    font-family: var(--paper-head); font-variant: small-caps; letter-spacing: .06em; }
+  :root[data-theme="paper"] .card .title { font-size: 18px; }
+}
