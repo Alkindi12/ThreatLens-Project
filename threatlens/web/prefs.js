@@ -6,7 +6,7 @@
 (() => {
   const KEY = "threatlens-display";
   const OPTIONS = {
-    theme: { label: "Theme", choices: [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"], ["comic", "Comic"]] },
+    theme: { label: "Theme", choices: [["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"], ["comic", "Comic"], ["paper", "Newspaper"]] },
     text: { label: "Text size", choices: [["normal", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]] },
     contrast: { label: "Contrast", choices: [["normal", "Normal"], ["high", "High"]] },
   };

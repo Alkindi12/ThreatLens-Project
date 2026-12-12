@@ -785,7 +785,8 @@ function setupAssist() {
   function showFor(provider) {
     for (const box of form.querySelectorAll(".ai-opts")) box.hidden = !box.dataset.for.split(" ").includes(provider);
     form.elements.key.value = "";
-    form.elements.key.placeholder = TLAssist.loadKey(provider) ? "Key saved (type to replace)" : (WHERE[provider] || "");
+    const hint = TLAssist.keyHint(TLAssist.loadKey(provider));
+    form.elements.key.placeholder = TLAssist.loadKey(provider) ? `Key saved${hint ? `: ${hint}` : ""} (type to replace)` : (WHERE[provider] || "");
   }
   function show(s) {
     form.elements.provider.value = s.provider;
@@ -808,7 +809,8 @@ function setupAssist() {
       ollamaModel: form.elements.ollamaModel.value.trim(),
     }, typed || TLAssist.loadKey(provider));
     show(s);
-    saved.textContent = "Saved.";
+    const warn = typed ? TLAssist.keyWarning(provider, typed) : "";
+    saved.textContent = warn ? `Saved. ${warn}` : "Saved.";
     if (selected) selected.click();                    // redraw the open item with the new settings
   });
   document.getElementById("ai-export").addEventListener("click", () => {

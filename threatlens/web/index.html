@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only this page's own files may load; no inline code, no outside scripts, fonts or trackers. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>ThreatLens</title>
   <script src="prefs.js"></script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="theme-comic.css">
+  <link rel="stylesheet" href="theme-paper.css">
   <script src="filters.js" defer></script>
   <script src="store.js" defer></script>
   <script src="detail.js" defer></script>
@@ -68,7 +69,7 @@
             </select>
           </label>
           <div class="ai-opts" data-for="gemini groq">
-            <label>Your API key <input name="key" type="password" maxlength="200" spellcheck="false" placeholder="From aistudio.google.com"></label>
+            <label>Your API key <input name="key" type="text" class="secret" maxlength="200" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="From aistudio.google.com"></label>
             <label class="chip"><input type="checkbox" name="remember"> Remember the key on this device</label>
           </div>
           <div class="ai-opts" data-for="gemini">

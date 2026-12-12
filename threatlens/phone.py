@@ -44,7 +44,7 @@ MARKER = ".threatlens-phone"           # written into the build folder; only suc
 DEFAULT_DAYS = 14
 MAX_FILE_BYTES = 25 * 1024 * 1024      # Cloudflare static assets, every plan
 MAX_FILES = 20_000                     # free plan
-WEB_TYPES = {".html", ".js", ".css", ".svg"}
+WEB_TYPES = {".html", ".js", ".css", ".svg", ".woff2"}   # .woff2: newspaper theme masthead font
 DATA_COPIES = ("status.json", "feed.xml", "feed.json", "critical.xml", "critical.json")
 KEY_RE = re.compile(r"^\d{4}-\d{2}(-\d{2})?$")    # the page accepts exactly these file names
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
@@ -58,6 +58,7 @@ CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
     ".xml": "application/rss+xml; charset=utf-8", ".svg": "image/svg+xml",
+    ".woff2": "font/woff2",
 }
 
 

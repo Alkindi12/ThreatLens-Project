@@ -101,6 +101,8 @@ def test_page_has_no_inline_code_or_outside_resources(page):
     assert not re.search(r"<script(?![^>]*\bsrc=)", html), "no inline scripts"
     assert not re.search(r"<style|\sstyle=|\son[a-z]+=", html), "no inline styles or event handlers"
     for f in WEB_DIR.iterdir():
+        if f.suffix == ".woff2":   # binary font file (newspaper theme)
+            continue
         text = f.read_text()
         assert not re.search(r"(src|href)=[\"']?(https?:)?//", text), f"outside resource in {f.name}"
         assert "@import" not in text and "url(http" not in text
@@ -150,7 +152,8 @@ def test_colour_tokens_meet_contrast():
     light = tokens(block(":root {"))
     dark = {**light, **tokens(block(':root[data-theme="dark"]'))}
     comic = {**light, **tokens(block(':root[data-theme="comic"]'))}
-    for name, t in (("light", light), ("dark", dark), ("comic", comic)):
+    paper = {**light, **tokens(block(':root[data-theme="paper"]'))}
+    for name, t in (("light", light), ("dark", dark), ("comic", comic), ("paper", paper)):
         for fg in ("text", "text-2", "text-3", "accent", "crit-text", "ok-text", "warn-text", "bad-text"):
             for bg in ("bg", "surface", "surface-2"):
                 assert ratio(t[fg], t[bg]) >= 4.5, f"{name}: --{fg} on --{bg} is {ratio(t[fg], t[bg]):.2f}"

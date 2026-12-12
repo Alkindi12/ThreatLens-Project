@@ -32,10 +32,11 @@ TYPES = {
     ".xml": "application/rss+xml; charset=utf-8",   # data/feed.xml, data/critical.xml (Stage 5)
     ".svg": "image/svg+xml",
     ".ico": "image/x-icon",
+    ".woff2": "font/woff2",   # bundled masthead font (newspaper theme)
 }
 # connect-src: the page itself, plus the reader's own AI model (Stage 4 step 4.4): Google's Gemini
 # API with the reader's key, or Ollama on this computer's loopback address. Nothing else.
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
        "connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 HEADERS = {

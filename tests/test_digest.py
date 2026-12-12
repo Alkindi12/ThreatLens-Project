@@ -242,3 +242,18 @@ def test_weekly_from_env_sends_when_something_was_exploited(tmp_path):
     out = digest.run(data, None, now=NOW, env=AENV, sender=sent)
     assert out.startswith("weekly summary sent to 2 address(es)") and len(sent) == 1
     assert "1 newly exploited" in sent[0]["Subject"]
+
+
+def test_test_from_env_sends_the_weekly_design_marked_test(tmp_path):
+    data = site(tmp_path, [card(1, exploited=True, since="2026-11-26")])
+    sent = Sent()
+    out = digest.run(data, None, now=NOW, env=AENV, test=True, sender=sent)
+    assert out.startswith("weekly summary sent") and len(sent) == 1
+    assert sent[0]["Subject"].startswith("[TEST] ThreatLens week")
+
+
+def test_test_from_env_quiet_week_falls_back_to_the_short_test(tmp_path):
+    data = site(tmp_path, [card(1)])
+    sent = Sent()
+    out = digest.run(data, None, now=NOW, env=AENV, test=True, sender=sent)
+    assert out.startswith("test email sent") and sent[0]["Subject"] == "ThreatLens: test email"

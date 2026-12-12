@@ -294,6 +294,9 @@ def subject(w: Week) -> str:
 # outside fonts and images, so the poster face falls back to the device's heavy fonts.
 INK, PAPER, CARD = "#141414", "#fff4d6", "#ffffff"
 DISPLAY = "Bangers,'Luckiest Guy',Impact,Haettenschweiler,'Arial Narrow Bold','Arial Black',sans-serif"
+# Small labels (badges, buttons, the TL seal) use a bold system face: at 12-15px the poster
+# fallback (Impact, one weight only) gets fake-bolded by mail apps and smears.
+LABEL = "'Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif"
 BODY = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 SEV_COLOR = {"critical": ("#c8102e", "#ffffff"), "high": ("#ff7a1a", INK), "medium": ("#ffd23f", INK),
              "low": ("#1645a8", "#ffffff"), "unrated": ("#575757", "#ffffff")}
@@ -306,8 +309,8 @@ GOOD, WARN = ("#129a4a", "#ffffff"), ("#e08a00", INK)
 def _badge(text: str, colors: tuple[str, str]) -> str:
     bg, fg = colors
     return (f'<span style="display:inline-block;background:{bg};color:{fg};border:2px solid {INK};'
-            f'border-radius:4px;padding:1px 7px;margin:0 4px 4px 0;font:800 12px/1.5 {DISPLAY};'
-            f'letter-spacing:.04em;text-transform:uppercase">{html.escape(text)}</span>')
+            f'border-radius:4px;padding:1px 7px;margin:0 4px 4px 0;font:700 12px/1.5 {LABEL};'
+            f'letter-spacing:.03em;text-transform:uppercase">{html.escape(text)}</span>')
 
 
 class _Doc:
@@ -346,7 +349,7 @@ class _Doc:
                      f'<b style="color:#1645a8">{html.escape(label)}:</b> {html.escape(t)}</div>')
         a = [f'<a href="{html.escape(u, quote=True)}" style="display:inline-block;background:#1645a8;color:#ffffff;'
              f'text-decoration:none;border:2px solid {INK};border-radius:4px;padding:3px 10px;margin:4px 6px 0 0;'
-             f'font:800 12px/1.5 {DISPLAY};letter-spacing:.04em;text-transform:uppercase">{html.escape(label)}</a>'
+             f'font:700 12px/1.5 {LABEL};letter-spacing:.03em;text-transform:uppercase">{html.escape(label)}</a>'
              for label, u in links if u]
         if a:
             h.append("<div>" + "".join(a) + "</div>")
@@ -506,11 +509,11 @@ def render(w: Week, full: Mapping[str, Mapping[str, Any]], site: str | None,
     masthead = (f'<div style="background:#ffd23f;border:3px solid {INK};border-radius:6px;box-shadow:4px 4px 0 {INK};'
                 f'padding:12px 16px;margin:0 0 18px">'
                 f'<span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;'
-                f'background:#c8102e;color:#ffffff;border:3px solid {INK};border-radius:50%;font:800 15px/34px {DISPLAY};'
+                f'background:#c8102e;color:#ffffff;border:3px solid {INK};border-radius:50%;font:700 14px/34px {LABEL};'
                 f'vertical-align:middle;margin-right:10px">TL</span>'
-                f'<span style="font:800 26px/1 {DISPLAY};color:{INK};letter-spacing:.04em;text-transform:uppercase;'
+                f'<span style="font:400 28px/1 {DISPLAY};color:{INK};letter-spacing:.04em;text-transform:uppercase;'
                 f'vertical-align:middle">ThreatLens</span>'
-                f'<div style="font:800 14px/1.4 {DISPLAY};color:{INK};letter-spacing:.06em;text-transform:uppercase;'
+                f'<div style="font:700 13px/1.4 {LABEL};color:{INK};letter-spacing:.05em;text-transform:uppercase;'
                 f'margin-top:6px">Weekly summary · {html.escape(span)}</div></div>')
     body = masthead + "".join(d.html)
     return "\n".join(["THREATLENS WEEKLY SUMMARY", ""] + d.text).strip() + "\n", (

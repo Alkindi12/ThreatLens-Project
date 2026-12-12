@@ -374,9 +374,25 @@ verdict is "reject" if any part has a problem.`;
     return m && typeof m.content === "string" ? m.content : "";
   }
 
+  // What a saved key looks like, to compare with the provider's key list: first 4 and last 4.
+  function keyHint(key) {
+    const k = String(key || "");
+    return k.length >= 12 ? `${k.slice(0, 4)}…${k.slice(-4)}` : "";
+  }
+
+  // A warning when a key does not look like the provider's keys (it is still saved: formats change).
+  const KEY_SHAPES = { gemini: [/^AIza[\w-]{30,}$/, "Gemini keys start with AIza"],
+                       groq: [/^gsk_\w{20,}$/, "Groq keys start with gsk_"] };
+  function keyWarning(provider, key) {
+    const shape = KEY_SHAPES[provider];
+    if (!shape || !key) return "";
+    if (/\s/.test(key)) return "The key has spaces in it: paste it again.";
+    return shape[0].test(key) ? "" : `This does not look like the key: ${shape[1]}. Paste it again if the AI fails.`;
+  }
+
   function httpError(settings, status) {
     if (settings.provider === "gemini") {
-      if (status === 400 || status === 403) return "Gemini refused the key or the model name. Check them in the settings.";
+      if (status === 400 || status === 401 || status === 403) return "Gemini refused the key or the model name. Check them in the settings.";
       if (status === 429) return "Your Gemini quota is used up for now. Try again later.";
       if (status >= 500) return "Gemini is busy. Try again in a minute.";
     }
@@ -590,7 +606,7 @@ verdict is "reject" if any part has a problem.`;
     DEFAULTS, OLLAMA_URLS, MAX_QUESTION, NOT_DISCLOSED, NOT_DISCLOSED_AR, KEV_ACTION_AR, REASONS, GROQ_JUDGE,
     translatePrompt, judgePrompt, englishOf, checkArabic, judgeVerdict, arabic, cachedArabic, modelOf,
     cleanRating, ratingsDoc, loadRatings, rate, exportRatings,
-    advisory, explainPrompt, questionPrompt, checkExplanation, checkAnswer, cleanSettings, request, replyText, httpError,
+    advisory, explainPrompt, questionPrompt, checkExplanation, checkAnswer, cleanSettings, request, replyText, httpError, keyHint, keyWarning,
     loadSettings, saveSettings, loadKey, forgetKey, cached, explain, ask,
   };
 })(typeof window !== "undefined" ? window : globalThis);

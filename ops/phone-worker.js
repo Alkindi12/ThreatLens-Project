@@ -30,7 +30,7 @@ const MIN_PASSWORD = 16;
 const MAX_FIELD = 200;
 const enc = new TextEncoder();
 
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
   "connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com http://127.0.0.1:11434 http://localhost:11434; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const LOGIN_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; " +
@@ -48,6 +48,7 @@ const COMMON = {
 const TYPES = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8",
   json: "application/json; charset=utf-8", xml: "application/rss+xml; charset=utf-8", svg: "image/svg+xml",
+  woff2: "font/woff2",
 };
 
 // --- password and session ----------------------------------------------------------------------

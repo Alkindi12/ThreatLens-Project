@@ -720,7 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + String.fromCharCode(10)], { type: "application/json" }));
     const a = el("a"); a.href = url; a.download = "tag-corrections.json"; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    msg("Downloaded tag-corrections.json: send it to Claude to add by pull request.", "ok");
+    msg("Downloaded tag-corrections.json: add it to the repository by pull request.", "ok");
   });
   $("confirm-cancel").addEventListener("click", () => { pending = null; $("confirm").close(); });
   $("confirm-ok").addEventListener("click", () => {

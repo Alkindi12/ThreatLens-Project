@@ -48,6 +48,19 @@
   --comic-yellow: #ffd23f; --comic-red: #e63946; --comic-blue: #1645a8; --comic-cyan: #3ec1d3;
   --radius: 6px; --shadow: 4px 4px 0 #141414;
 }
+/* Newspaper: an old printed broadsheet. Aged paper, brown-black ink, oxblood red (decoration in theme-paper.css). */
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #e8d9b5; --surface: #f3e9cf; --surface-2: #e4d3a7; --border: #2a1d12;
+  --text: #1e150c; --text-2: #3b2c1b; --text-3: #584430;
+  --accent: #5a2d0c; --accent-fill: #4a2a10; --accent-ink: #ffffff;
+  --sev-critical: #8a1a10; --sev-high: #c97733; --sev-medium: #cfa23c; --sev-low: #2c4766; --sev-unrated: #5c5244;
+  --crit-text: #7c160e;
+  --ok: #3d6b2a; --warn: #a8701a; --bad: #8a1a10;
+  --ok-text: #2c4f1d; --warn-text: #6a4206; --bad-text: #7c160e;
+  --paper-ink: #2a1d12; --paper-red: #8a1a10; --paper-gold: #a8842c; --paper-shade: #d9c597;
+  --radius: 0; --shadow: none;
+}
 /* Higher contrast: secondary text as strong as main text, firmer borders. */
 :root[data-contrast="high"] { --text-2: var(--text); --text-3: var(--text); --border: #8d8c86; }
 /* Text size: the whole page scales, graphs included. */
@@ -216,6 +229,10 @@ main { padding: 14px 18px; }
 .ai-form { display: grid; gap: 8px; padding: 8px 0; }
 .ai-form label { display: grid; gap: 4px; font-size: 13px; }
 .ai-form .chip { display: inline-flex; gap: 6px; align-items: center; }
+.ai-form select { min-height: 32px; }
+/* The API key box is a masked text field, not a password field: Safari (iCloud Keychain) filled
+   password fields on the phone site with the site's login password (2026-12-08, HTTP 401). */
+.ai-form .secret { -webkit-text-security: disc; }   /* tap target: was 19 px tall on phones (page audit 2026-12-08) */
 .ai-opts { display: grid; gap: 8px; }
 .ai-opts[hidden] { display: none; }
 .links { padding-left: 18px; }

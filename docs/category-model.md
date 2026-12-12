@@ -72,7 +72,7 @@ Wrong or missing category on an item? Fix it in the admin page (`/admin`, card *
 
 1. Enter the item id or just the CVE number, set each category to keep, add or remove, and give a
    reason. Saved in the Worker's KV only, and logged in the action log: **the site does not change yet**.
-2. **Download corrections file** gives `tag-corrections.json`. Send it to Claude (or commit it) as
+2. **Download corrections file** gives `tag-corrections.json`. Commit it as
    `threatlens/tagging/data/tag-corrections.json` in a pull request; CI checks every entry (known
    categories only, an id like `cve:CVE-2026-1234`, at most 5,000).
 3. After the merge, run the maintenance task **retag-corrections**: it re-tags only the corrected

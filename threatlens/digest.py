@@ -401,7 +401,8 @@ def load_ai(data: Path) -> tuple[str | None, dict[str, dict[str, str]]]:
     return overview, exps
 
 
-def run_weekly(data: Path, s: Settings, *, now: datetime, dry_run: bool = False, sender=send) -> str:
+def run_weekly(data: Path, s: Settings, *, now: datetime, dry_run: bool = False, sender=send,
+               tag: str = "") -> str:
     """The weekly summary: the 7 days before `now`; no email when nothing interesting happened."""
     w = weekly.analyse(load_cards(data), now)
     if not w.interesting:
@@ -424,9 +425,9 @@ def run_weekly(data: Path, s: Settings, *, now: datetime, dry_run: bool = False,
     text, page = weekly.render(w, full, s.site_url, status, overview=overview)
     if dry_run:           # subject and text only: no addresses in a log
         return f"Subject: {weekly.subject(w)}\n\n{text}"
-    msg = build_message(s, weekly.subject(w), text, page)
+    msg = build_message(s, tag + weekly.subject(w), text, page)
     sender(s, msg)
-    return f"weekly summary sent to {len(s.to)} address(es): {weekly.subject(w)}"
+    return f"weekly summary sent to {len(s.to)} address(es): {tag}{weekly.subject(w)}"
 
 
 def run(data: Path, config: Path | None, *, now: datetime, dry_run: bool = False, test: bool = False,
@@ -435,7 +436,13 @@ def run(data: Path, config: Path | None, *, now: datetime, dry_run: bool = False
     config None = settings from the environment (GitHub Actions), weekly summary only."""
     env = os.environ if env is None else env
     s = settings_from_env(env) if config is None else load_settings(config, env)
-    if test:
+    if test and config is None and (data / "index.json").is_file():
+        # GitHub Actions test: this week's summary in the real design, marked [TEST]; it does not
+        # count as the weekly send (the workflow only counts "digest send" runs).
+        out = run_weekly(data, s, now=now, dry_run=dry_run, sender=sender, tag="[TEST] ")
+        if not out.startswith("nothing interesting"):
+            return out
+    if test:                  # quiet week or local settings: the short test email
         msg = build_message(s, "ThreatLens: test email",
                             "This is a test from your ThreatLens digest settings. They work.\n", None)
         if not dry_run:
